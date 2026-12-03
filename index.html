@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#071a36">
+  <title>Lousic Entertainment</title>
+  <link rel="stylesheet" href="styles.css">
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="config.js"></script>
+  <script defer src="app.js"></script>
+</head>
+<body>
+  <header class="site-header">
+    <a class="brand" href="index.html"><span class="brand-mark">L</span><span>LOUSIC <small>ENTERTAINMENT</small></span></a>
+    <nav><a href="#music">Music</a><a href="#news">News</a><a href="admin.html" class="nav-admin">Admin</a></nav>
+  </header>
+  <main>
+    <section class="hero">
+      <div class="hero-copy">
+        <p class="eyebrow">INDEPENDENT MUSIC • NEWS • CULTURE</p>
+        <h1>New sounds.<br><span>New stories.</span></h1>
+        <p class="hero-intro">Discover the latest music, releases and updates from Lousic Entertainment.</p>
+        <a class="button button-light" href="#music">Explore music <span>↘</span></a>
+      </div>
+      <div class="hero-art" aria-hidden="true"><div class="orbit orbit-one"></div><div class="orbit orbit-two"></div><div class="hero-letter">L</div><div class="hero-tag">LOUDER<br>TOGETHER</div></div>
+    </section>
+    <section class="section" id="music">
+      <div class="section-heading"><div><p class="eyebrow">THE SOUND</p><h2>Latest music</h2></div><p class="section-note">Fresh releases from our artists.</p></div>
+      <div id="music-list" class="music-grid"><p class="empty-state">Loading music…</p></div>
+    </section>
+    <section class="news-band" id="news">
+      <div class="section-heading"><div><p class="eyebrow">WHAT'S HAPPENING</p><h2>Latest news</h2></div><p class="section-note">Announcements, stories and updates.</p></div>
+      <div id="news-list" class="news-grid"><p class="empty-state">Loading news…</p></div>
+    </section>
+  </main>
+  <footer><a class="brand footer-brand" href="index.html"><span class="brand-mark">L</span><span>LOUSIC <small>ENTERTAINMENT</small></span></a><p>© <span id="year"></span> Lousic Entertainment. All rights reserved.</p><a href="admin.html">Admin login</a></footer>
+</body>
+</html>
