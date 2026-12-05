@@ -1,59 +1,57 @@
+<!doctype html>  <html lang="en">  
+<head>  
+  <meta charset="utf-8">  
+  <meta name="viewport" content="width=device-width,initial-scale=1">  
+  <meta name="theme-color" content="#071a36">  
+  <title>Admin | Lousic Entertainment</title>  
+  <link rel="stylesheet" href="styles.css">  
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>  
+  <script src="config.js"></script>  
+  <script defer src="admin.js"></script>  
+</head>  
+<body class="admin-body">  
+  <header class="site-header"><a class="brand" href="index.html"><span class="brand-mark">L</span><span>LOUSIC <small>ENTERTAINMENT</small></span></a><nav><a href="index.html">View website ↗</a></nav></header>  
+  <main class="admin-wrap">  
+    <section id="login-panel" class="admin-panel narrow">  
+      <p class="eyebrow">PRIVATE AREA</p><h1>Admin login</h1>  
+      <p class="muted">Sign in with the administrator account authorised for this website.</p>  
+      <form id="login-form" class="form-stack">  
+        <label>Email address<input id="email" type="email" autocomplete="username" required></label>  
+        <label>Password<input id="password" type="password" autocomplete="current-password" required></label>  
+        <button class="button button-primary" type="submit">Sign in</button>  
+      </form>  
+      <p id="login-message" class="message" role="status"></p>  
+      <a class="small-link" href="index.html">← Back to website</a>  
+    </section>  <section id="dashboard" hidden>  
+  <div class="dashboard-top"><div><p class="eyebrow">LOUSIC CONTROL ROOM</p><h1>Dashboard</h1><p class="muted">Publish music and news without editing the website code.</p></div><button id="logout-btn" class="button button-outline" type="button">Sign out</button></div>  
+  <div class="admin-columns">  
+    <section class="admin-panel">  
+      <p class="eyebrow">NEW RELEASE</p><h2>Upload music</h2>  
+      <form id="song-form" class="form-stack">  
+        <label>Song title<input id="song-title" required maxlength="100"></label>  
+        <label>Artist<input id="song-artist" required maxlength="100"></label>  
+        <label>Cover image<input id="song-cover" type="file" accept="image/*"></label>  
+        <label>Audio file (MP3, WAV, M4A)<input id="song-audio" type="file" accept="audio/mpeg,audio/mp3,audio/wav,audio/x-wav,audio/mp4,audio/aac" required></label>  
+        <label>Spotify link (optional)<input id="song-spotify" type="url" placeholder="https://open.spotify.com/…"></label>  
+        <label>YouTube link (optional)<input id="song-youtube" type="url" placeholder="https://youtube.com/…"></label>  
+        <label>Audiomack link (optional)<input id="song-audiomack" type="url" placeholder="https://audiomack.com/…"></label>  
+        <button class="button button-primary" type="submit">Publish song</button>  
+      </form><p id="song-message" class="message" role="status"></p>  
+    </section>  
+    <section class="admin-panel">  
+      <p class="eyebrow">ANNOUNCEMENT</p><h2>Publish news</h2>  
+      <form id="news-form" class="form-stack">  
+        <label>Headline<input id="news-title" required maxlength="150"></label>  
+        <label>News text<textarea id="news-body" rows="6" required maxlength="5000"></textarea></label>  
+        <label>News image (optional)<input id="news-image" type="file" accept="image/*"></label>  
+        <button class="button button-primary" type="submit">Publish news</button>  
+      </form><p id="news-message" class="message" role="status"></p>  
+    </section>  
+  </div>  
+  <section class="admin-panel content-manager"><p class="eyebrow">PUBLISHED CONTENT</p><h2>Manage posts</h2><div id="manage-list"><p class="muted">Loading…</p></div></section>  
+</section>
 
-<!doctype html>
-<html lang="en">
-<head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width,initial-scale=1">
-  <meta name="theme-color" content="#071a36">
-  <title>Admin | Lousic Entertainment</title>
-  <link rel="stylesheet" href="styles.css">
-  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-  <script src="config.js"></script>
-</head>
-<body class="admin-body">
-  <header class="site-header"><a class="brand" href="index.html"><span class="brand-mark">L</span><span>LOUSIC <small>ENTERTAINMENT</small></span></a><nav><a href="index.html">View website ↗</a></nav></header>
-  <main class="admin-wrap">
-    <section id="login-panel" class="admin-panel narrow">
-      <p class="eyebrow">PRIVATE AREA</p><h1>Admin login</h1>
-      <p class="muted">Sign in with the administrator account authorised for this website.</p>
-      <form id="login-form" class="form-stack">
-        <label>Email address<input id="email" type="email" autocomplete="username" required></label>
-        <label>Password<input id="password" type="password" autocomplete="current-password" required></label>
-        <button class="button button-primary" type="submit">Sign in</button>
-      </form>
-      <p id="login-message" class="message" role="status"></p>
-      <a class="small-link" href="index.html">← Back to website</a>
-    </section>
-
-    <section id="dashboard" hidden>
-      <div class="dashboard-top"><div><p class="eyebrow">LOUSIC CONTROL ROOM</p><h1>Dashboard</h1><p class="muted">Publish music and news without editing the website code.</p></div><button id="logout-btn" class="button button-outline" type="button">Sign out</button></div>
-      <div class="admin-columns">
-        <section class="admin-panel">
-          <p class="eyebrow">NEW RELEASE</p><h2>Upload music</h2>
-          <form id="song-form" class="form-stack">
-            <label>Song title<input id="song-title" required maxlength="100"></label>
-            <label>Artist<input id="song-artist" required maxlength="100"></label>
-            <label>Cover image<input id="song-cover" type="file" accept="image/*"></label>
-            <label>Audio file (MP3, WAV, M4A)<input id="song-audio" type="file" accept="audio/mpeg,audio/mp3,audio/wav,audio/x-wav,audio/mp4,audio/aac" required></label>
-            <label>Spotify link (optional)<input id="song-spotify" type="url" placeholder="https://open.spotify.com/…"></label>
-            <label>YouTube link (optional)<input id="song-youtube" type="url" placeholder="https://youtube.com/…"></label>
-            <label>Audiomack link (optional)<input id="song-audiomack" type="url" placeholder="https://audiomack.com/…"></label>
-            <button class="button button-primary" type="submit">Publish song</button>
-          </form><p id="song-message" class="message" role="status"></p>
-        </section>
-        <section class="admin-panel">
-          <p class="eyebrow">ANNOUNCEMENT</p><h2>Publish news</h2>
-          <form id="news-form" class="form-stack">
-            <label>Headline<input id="news-title" required maxlength="150"></label>
-            <label>News text<textarea id="news-body" rows="6" required maxlength="5000"></textarea></label>
-            <label>News image (optional)<input id="news-image" type="file" accept="image/*"></label>
-            <button class="button button-primary" type="submit">Publish news</button>
-          </form><p id="news-message" class="message" role="status"></p>
-        </section>
-      </div>
-      <section class="admin-panel content-manager"><p class="eyebrow">PUBLISHED CONTENT</p><h2>Manage posts</h2><div id="manage-list"><p class="muted">Loading…</p></div></section>
-    </section>
-  </main>
-  <footer><p>© <span id="year"></span> Lousic Entertainment</p><a href="index.html">Public website</a></footer>
-</body>
-</html>
+  </main>  
+  <footer><p>© <span id="year"></span> Lousic Entertainment</p><a href="index.html">Public website</a></footer>  
+</body>  
+</html>  
