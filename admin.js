@@ -3,6 +3,7 @@
   const cfg = window.LOUSIC_CONFIG || {};
   const ready = window.supabase && cfg.supabaseUrl && cfg.supabaseAnonKey &&
     !cfg.supabaseAnonKey.includes("PASTE_");
+
   const $ = id => document.getElementById(id);
 
   $("year").textContent = new Date().getFullYear();
@@ -32,6 +33,7 @@
   }
 
   const db = window.supabase.createClient(cfg.supabaseUrl, cfg.supabaseAnonKey);
+
   let busy = false;
   let ffmpeg = null;
   let ffmpegLoading = null;
@@ -50,7 +52,8 @@
 
         const engine = window.FFmpeg.createFFmpeg({
           log: false,
-          corePath: "https://unpkg.com/@ffmpeg/core@0.11.0/dist/ffmpeg-core.js"
+          mainName: "main",
+          corePath: "https://unpkg.com/@ffmpeg/core-st@0.11.1/dist/ffmpeg-core.js"
         });
 
         await engine.load();
@@ -98,6 +101,7 @@
     say("song-message", "Preparing producer tag…");
 
     const tagResponse = await fetch(TAG_URL);
+
     if (!tagResponse.ok) {
       throw new Error("Could not download the producer tag. Check its Supabase storage file.");
     }
@@ -156,11 +160,13 @@
       }
 
       const originalName = originalFile.name.replace(/\.[^.]+$/, "");
+
       return new File(
         [mixedBlob],
         `${safeName(originalName)}.mp3`,
         { type: "audio/mpeg" }
       );
+
     } finally {
       for (const name of [inputName, tagName, outputName]) {
         try {
@@ -187,6 +193,7 @@
       $("login-panel").hidden = true;
       $("dashboard").hidden = false;
       await loadManage();
+
     } else {
       $("login-panel").hidden = false;
       $("dashboard").hidden = true;
@@ -279,11 +286,16 @@
 
       audioPath = await upload(mixedAudio,"audio");
 
-      try {
-        coverPath = await upload($("song-cover").files[0],"covers");
-      } catch (err) {
-        await db.storage.from("media").remove([audioPath]);
-        throw err;
+      coverPath = await upload($("song-cover").files[0],"covers");
+
+      const links = [
+        $("song-spotify").value,
+        $("song-youtube").value,
+        $("song-audiomack").value
+      ];
+
+      if (links.some(v => v.trim() && !validUrl(v.trim()))) {
+        throw new Error("One of your streaming links is not a valid http/https URL.");
       }
 
       const payload = {
@@ -296,16 +308,6 @@
         audiomack_url:validUrl($("song-audiomack").value.trim())
       };
 
-      const links = [
-        $("song-spotify").value,
-        $("song-youtube").value,
-        $("song-audiomack").value
-      ];
-
-      if (links.some(v => v.trim() && !validUrl(v.trim()))) {
-        throw new Error("One of your streaming links is not a valid http/https URL.");
-      }
-
       const {error} = await db.from("songs").insert(payload);
 
       if (error) throw error;
@@ -315,8 +317,9 @@
       await loadManage();
 
     } catch(err) {
-      if (audioPath || coverPath) {
-        const paths = [audioPath, coverPath].filter(Boolean);
+      const paths = [audioPath, coverPath].filter(Boolean);
+
+      if (paths.length) {
         await db.storage.from("media").remove(paths);
       }
 
