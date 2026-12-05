@@ -5,7 +5,6 @@
     !cfg.supabaseAnonKey.includes("PASTE_");
 
   const $ = id => document.getElementById(id);
-
   $("year").textContent = new Date().getFullYear();
 
   const say = (id, message, bad=false) => {
@@ -37,23 +36,27 @@
   let busy = false;
   let ffmpeg = null;
   let ffmpegLoading = null;
+  let ffmpegLogs = [];
 
   const TAG_URL =
     "https://oktaqblyphsgbmhxogfj.supabase.co/storage/v1/object/public/media/tags/lousic-producer-tag.mp3";
 
   async function getFFmpeg() {
-    if (ffmpeg) return ffmpeg;
+    if (ffmpeg && ffmpeg.isLoaded()) return ffmpeg;
+
+    if (!window.FFmpeg || !window.FFmpeg.createFFmpeg) {
+      throw new Error("FFmpeg script is missing. Check the FFmpeg script in admin.html.");
+    }
 
     if (!ffmpegLoading) {
       ffmpegLoading = (async () => {
-        if (!window.FFmpeg || !window.FFmpeg.createFFmpeg) {
-          throw new Error("Audio processor did not load. Refresh the page and try again.");
-        }
-
         const engine = window.FFmpeg.createFFmpeg({
-          log: false,
-          mainName: "main",
-          corePath: "https://unpkg.com/@ffmpeg/core-st@0.11.1/dist/ffmpeg-core.js"
+          log: true,
+          corePath: "https://unpkg.com/@ffmpeg/core@0.11.0/dist/ffmpeg-core.js",
+          logger: ({message}) => {
+            ffmpegLogs.push(message);
+            if (ffmpegLogs.length > 30) ffmpegLogs.shift();
+          }
         });
 
         await engine.load();
@@ -64,9 +67,9 @@
 
     try {
       return await ffmpegLoading;
-    } catch (err) {
+    } catch (error) {
       ffmpegLoading = null;
-      throw err;
+      throw new Error("FFmpeg could not load: " + error.message);
     }
   }
 
@@ -90,7 +93,7 @@
 
       audio.onerror = () => {
         URL.revokeObjectURL(url);
-        reject(new Error("This audio format could not be read by your browser."));
+        reject(new Error("Your browser could not read this audio file."));
       };
 
       audio.src = url;
@@ -98,15 +101,20 @@
   }
 
   async function mixProducerTag(originalFile) {
-    say("song-message", "Preparing producer tag…");
+    ffmpegLogs = [];
 
-    const tagResponse = await fetch(TAG_URL);
+    say("song-message", "Downloading producer tag…");
 
-    if (!tagResponse.ok) {
-      throw new Error("Could not download the producer tag. Check its Supabase storage file.");
+    const response = await fetch(TAG_URL);
+    if (!response.ok) {
+      throw new Error("Could not download the producer tag from Supabase.");
     }
 
-    const tagBlob = await tagResponse.blob();
+    const tagBlob = await response.blob();
+
+    if (!tagBlob.size) {
+      throw new Error("The producer tag file is empty.");
+    }
 
     const [songDuration, tagDuration] = await Promise.all([
       getAudioDuration(originalFile),
@@ -117,16 +125,19 @@
       throw new Error("This song is too short for the producer tag.");
     }
 
-    say("song-message", "Loading audio processor. This may take a moment…");
+    say("song-message", "Loading audio processor…");
 
     const engine = await getFFmpeg();
     const fetchFile = window.FFmpeg.fetchFile;
 
     if (!fetchFile) {
-      throw new Error("Audio processor file reader is unavailable.");
+      throw new Error("FFmpeg file reader is unavailable.");
     }
 
-    const inputName = "lousic-original";
+    const extension = (originalFile.name.split(".").pop() || "mp3")
+      .toLowerCase().replace(/[^a-z0-9]/g, "");
+
+    const inputName = "lousic-input." + extension;
     const tagName = "lousic-tag.mp3";
     const outputName = "lousic-mixed.mp3";
 
@@ -139,33 +150,49 @@
         Math.floor((songDuration - tagDuration) * 1000)
       );
 
-      say("song-message", "Mixing producer tag into the beginning and ending…");
+      say("song-message", "Mixing producer tag into the song…");
 
       await engine.run(
+        "-y",
         "-i", inputName,
         "-i", tagName,
+        "-i", tagName,
         "-filter_complex",
-        `[1:a]asplit=2[tagstart][tagend];[tagend]adelay=${endDelay}:all=1[late];[0:a][tagstart][late]amix=inputs=3:duration=first:dropout_transition=0:normalize=0,alimiter=limit=0.95[out]`,
+        `[2:a]adelay=${endDelay}|${endDelay}[endtag];[0:a][1:a][endtag]amix=inputs=3:duration=first:dropout_transition=0[out]`,
         "-map", "[out]",
         "-c:a", "libmp3lame",
         "-b:a", "192k",
         outputName
       );
 
-      const output = engine.FS("readFile", outputName);
-      const mixedBlob = new Blob([output], { type: "audio/mpeg" });
+      const files = engine.FS("readdir", "/");
 
-      if (!mixedBlob.size) {
-        throw new Error("The mixed audio file is empty.");
+      if (!files.includes(outputName)) {
+        const details = ffmpegLogs.slice(-8).join(" | ");
+        throw new Error(
+          "FFmpeg did not create the mixed MP3. " +
+          (details || "No additional FFmpeg information was returned.")
+        );
       }
 
-      const originalName = originalFile.name.replace(/\.[^.]+$/, "");
+      const output = engine.FS("readFile", outputName);
+
+      if (!output || !output.length) {
+        throw new Error("FFmpeg created an empty audio file.");
+      }
+
+      const mixedBlob = new Blob([output], {type:"audio/mpeg"});
+
+      const baseName = originalFile.name.replace(/\.[^.]+$/, "");
 
       return new File(
         [mixedBlob],
-        `${safeName(originalName)}.mp3`,
-        { type: "audio/mpeg" }
+        safeName(baseName) + ".mp3",
+        {type:"audio/mpeg"}
       );
+
+    } catch (error) {
+      throw new Error("Audio mixing failed: " + error.message);
 
     } finally {
       for (const name of [inputName, tagName, outputName]) {
@@ -193,7 +220,6 @@
       $("login-panel").hidden = true;
       $("dashboard").hidden = false;
       await loadManage();
-
     } else {
       $("login-panel").hidden = false;
       $("dashboard").hidden = true;
@@ -202,15 +228,15 @@
 
   $("login-form").addEventListener("submit", async e => {
     e.preventDefault();
-    say("login-message","Signing in…");
+    say("login-message", "Signing in…");
 
     const {error} = await db.auth.signInWithPassword({
-      email:$("email").value.trim(),
-      password:$("password").value
+      email: $("email").value.trim(),
+      password: $("password").value
     });
 
     if (error) {
-      say("login-message",error.message,true);
+      say("login-message", error.message, true);
       return;
     }
 
@@ -249,10 +275,7 @@
     const {error} = await db.storage.from("media").upload(
       path,
       file,
-      {
-        upsert:false,
-        contentType:file.type || undefined
-      }
+      {upsert:false, contentType:file.type || undefined}
     );
 
     if (error) throw error;
@@ -264,7 +287,6 @@
     if (busy) return;
 
     busy = true;
-
     const button = $("song-form").querySelector("button[type=submit]");
     button.disabled = true;
 
@@ -278,16 +300,6 @@
         throw new Error("Please choose a song first.");
       }
 
-      say("song-message","Mixing producer tag…");
-
-      const mixedAudio = await mixProducerTag(originalAudio);
-
-      say("song-message","Uploading mixed song…");
-
-      audioPath = await upload(mixedAudio,"audio");
-
-      coverPath = await upload($("song-cover").files[0],"covers");
-
       const links = [
         $("song-spotify").value,
         $("song-youtube").value,
@@ -298,32 +310,41 @@
         throw new Error("One of your streaming links is not a valid http/https URL.");
       }
 
+      const mixedAudio = await mixProducerTag(originalAudio);
+
+      say("song-message", "Uploading mixed song…");
+      audioPath = await upload(mixedAudio, "audio");
+
+      coverPath = await upload($("song-cover").files[0], "covers");
+
       const payload = {
-        title:$("song-title").value.trim(),
-        artist:$("song-artist").value.trim(),
-        audio_path:audioPath,
-        cover_path:coverPath,
-        spotify_url:validUrl($("song-spotify").value.trim()),
-        youtube_url:validUrl($("song-youtube").value.trim()),
-        audiomack_url:validUrl($("song-audiomack").value.trim())
+        title: $("song-title").value.trim(),
+        artist: $("song-artist").value.trim(),
+        audio_path: audioPath,
+        cover_path: coverPath,
+        spotify_url: validUrl($("song-spotify").value.trim()),
+        youtube_url: validUrl($("song-youtube").value.trim()),
+        audiomack_url: validUrl($("song-audiomack").value.trim())
       };
 
       const {error} = await db.from("songs").insert(payload);
-
       if (error) throw error;
 
+      audioPath = null;
+      coverPath = null;
+
       $("song-form").reset();
-      say("song-message","Song published successfully with producer tag.");
+      say("song-message", "Song published successfully with producer tag.");
       await loadManage();
 
-    } catch(err) {
+    } catch (err) {
       const paths = [audioPath, coverPath].filter(Boolean);
 
       if (paths.length) {
         await db.storage.from("media").remove(paths);
       }
 
-      say("song-message",err.message || "Upload failed.",true);
+      say("song-message", err.message || "Upload failed.", true);
 
     } finally {
       busy = false;
@@ -336,19 +357,18 @@
     if (busy) return;
 
     busy = true;
-
     const button = $("news-form").querySelector("button[type=submit]");
     button.disabled = true;
 
     try {
-      say("news-message","Publishing news…");
+      say("news-message", "Publishing news…");
 
-      const imagePath = await upload($("news-image").files[0],"news");
+      const imagePath = await upload($("news-image").files[0], "news");
 
       const {error} = await db.from("news").insert({
-        title:$("news-title").value.trim(),
-        body:$("news-body").value.trim(),
-        image_path:imagePath
+        title: $("news-title").value.trim(),
+        body: $("news-body").value.trim(),
+        image_path: imagePath
       });
 
       if (error) {
@@ -357,11 +377,11 @@
       }
 
       $("news-form").reset();
-      say("news-message","News published successfully.");
+      say("news-message", "News published successfully.");
       await loadManage();
 
-    } catch(err) {
-      say("news-message",err.message || "Publishing failed.",true);
+    } catch (err) {
+      say("news-message", err.message || "Publishing failed.", true);
 
     } finally {
       busy = false;
@@ -370,11 +390,11 @@
   });
 
   async function loadManage() {
-    const [songs,news] = await Promise.all([
+    const [songs, news] = await Promise.all([
       db.from("songs").select("id,title,artist,created_at")
-        .order("created_at",{ascending:false}),
+        .order("created_at", {ascending:false}),
       db.from("news").select("id,title,created_at")
-        .order("created_at",{ascending:false})
+        .order("created_at", {ascending:false})
     ]);
 
     if (songs.error || news.error) {
@@ -426,7 +446,7 @@
     btn.disabled = true;
 
     const table = btn.dataset.type === "Song" ? "songs" : "news";
-    const {error} = await db.from(table).delete().eq("id",btn.dataset.id);
+    const {error} = await db.from(table).delete().eq("id", btn.dataset.id);
 
     if (error) {
       alert(error.message);
@@ -438,7 +458,7 @@
   }
 
   db.auth.onAuthStateChange(() => {
-    setTimeout(checkSession,0);
+    setTimeout(checkSession, 0);
   });
 
   checkSession();
