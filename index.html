@@ -22,20 +22,46 @@
       <a href="#music">Music</a>
       <a href="#news">News</a>
       <a href="mailto:lousicentertainment@gmail.com?subject=Music%20Submission">Submit Music</a>
-      <a href="https://youtube.com/@lousic816?si=S-GPf7uNLvqoHZlx" target="_blank" rel="noopener noreferrer">YouTube</a>
-      <a href="https://www.facebook.com/share/1F8PQPMZUb/" target="_blank" rel="noopener noreferrer">Facebook</a>
+      <a class="social-link" href="https://youtube.com/@lousic816?si=S-GPf7uNLvqoHZlx" target="_blank" rel="noopener noreferrer">YouTube</a>
+      <a class="social-link" href="https://www.facebook.com/share/1F8PQPMZUb/" target="_blank" rel="noopener noreferrer">Facebook</a>
       <a href="admin.html" class="nav-admin">Admin</a>
       <button type="button" id="theme-toggle" aria-label="Switch theme">🌙 Dark mode</button>
     </nav>
   </header>
+
+  <!-- UNDER CONSTRUCTION ANNOUNCEMENT -->
+  <section class="construction-banner" id="construction-banner">
+    <div class="construction-content">
+      <span class="construction-icon">🚧</span>
+
+      <div class="construction-text">
+        <h2>Something new is coming!</h2>
+        <p>
+          Lousic Entertainment is currently under construction.
+          We're working to bring you an even better experience.
+          Some features may change while we improve the website.
+        </p>
+      </div>
+
+      <button
+        type="button"
+        id="close-construction"
+        aria-label="Dismiss announcement"
+      >×</button>
+    </div>
+  </section>
 
   <main>
     <section class="hero">
       <div class="hero-copy">
         <p class="eyebrow">INDEPENDENT MUSIC • NEWS • CULTURE</p>
         <h1>New sounds.<br><span>New stories.</span></h1>
-        <p class="hero-intro">Discover the latest music, releases and updates from Lousic Entertainment.</p>
-        <a class="button button-light" href="#music">Explore music <span>↘</span></a>
+        <p class="hero-intro">
+          Discover the latest music, releases and updates from Lousic Entertainment.
+        </p>
+        <a class="button button-light" href="#music">
+          Explore music <span>↘</span>
+        </a>
       </div>
 
       <div class="hero-art" aria-hidden="true">
@@ -90,5 +116,27 @@
       <a href="admin.html">Admin login</a>
     </div>
   </footer>
+
+  <script>
+    (() => {
+      const banner = document.getElementById("construction-banner");
+      const closeButton = document.getElementById("close-construction");
+
+      try {
+        if (localStorage.getItem("lousic-construction-dismissed") === "true") {
+          banner.hidden = true;
+        }
+
+        closeButton.addEventListener("click", () => {
+          banner.hidden = true;
+          localStorage.setItem("lousic-construction-dismissed", "true");
+        });
+      } catch (error) {
+        closeButton.addEventListener("click", () => {
+          banner.hidden = true;
+        });
+      }
+    })();
+  </script>
 </body>
 </html>
