@@ -685,3 +685,74 @@ body[data-theme="dark"] .form-stack textarea {
     max-height:230px;
   }
 }
+
+/* UNDER CONSTRUCTION BANNER */
+
+.construction-banner {
+  background:#dceaff;
+  color:#071a36;
+  border-bottom:1px solid #b8d2ff;
+  padding:18px max(6vw,22px);
+}
+
+.construction-content {
+  max-width:1200px;
+  margin:0 auto;
+  display:flex;
+  align-items:center;
+  gap:15px;
+}
+
+.construction-icon {
+  font-size:28px;
+  flex-shrink:0;
+}
+
+.construction-text { flex:1; }
+
+.construction-text h2 {
+  margin:0 0 5px;
+  font:700 18px "Space Grotesk",sans-serif;
+}
+
+.construction-text p {
+  margin:0;
+  font-size:13px;
+  line-height:1.6;
+  color:#40536d;
+}
+
+#close-construction {
+  border:0;
+  background:transparent;
+  color:#071a36;
+  font-size:28px;
+  cursor:pointer;
+  padding:4px 10px;
+}
+
+body[data-theme="dark"] .construction-banner {
+  background:#152b49;
+  color:#edf3ff;
+  border-color:#263650;
+}
+
+body[data-theme="dark"] .construction-text p {
+  color:#c4d2e8;
+}
+
+body[data-theme="dark"] #close-construction {
+  color:#edf3ff;
+}
+
+@media(max-width:600px) {
+  .construction-banner { padding:15px 18px; }
+
+  .construction-content {
+    align-items:flex-start;
+    gap:10px;
+  }
+
+  .construction-text h2 { font-size:16px; }
+  .construction-text p { font-size:12px; }
+}
