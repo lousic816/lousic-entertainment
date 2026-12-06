@@ -3,39 +3,78 @@
 <html lang="en">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#071a36">
+  <meta name="description" content="Discover the latest music, releases, news and updates from Lousic Entertainment.">
+
   <title>Lousic Entertainment</title>
+
   <link rel="stylesheet" href="styles.css">
+
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="config.js"></script>
   <script defer src="app.js"></script>
 </head>
+
 <body>
+
+  <!-- HEADER -->
   <header class="site-header">
+
     <a class="brand" href="index.html">
       <span class="brand-mark">L</span>
-      <span>LOUSIC <small>ENTERTAINMENT</small></span>
+      <span>
+        LOUSIC
+        <small>ENTERTAINMENT</small>
+      </span>
     </a>
 
     <nav>
       <a href="#music">Music</a>
       <a href="#news">News</a>
-      <a href="mailto:lousicentertainment@gmail.com?subject=Music%20Submission">Submit Music</a>
-      <a class="social-link" href="https://youtube.com/@lousic816?si=S-GPf7uNLvqoHZlx" target="_blank" rel="noopener noreferrer">YouTube</a>
-      <a class="social-link" href="https://www.facebook.com/share/1F8PQPMZUb/" target="_blank" rel="noopener noreferrer">Facebook</a>
+
+      <a href="mailto:lousicentertainment@gmail.com?subject=Music%20Submission">
+        Submit Music
+      </a>
+
+      <a
+        class="social-link"
+        href="https://youtube.com/@lousic816?si=S-GPf7uNLvqoHZlx"
+        target="_blank"
+        rel="noopener noreferrer"
+      >YouTube</a>
+
+      <a
+        class="social-link"
+        href="https://www.facebook.com/share/1F8PQPMZUb/"
+        target="_blank"
+        rel="noopener noreferrer"
+      >Facebook</a>
+
       <a href="admin.html" class="nav-admin">Admin</a>
-      <button type="button" id="theme-toggle" aria-label="Switch theme">🌙 Dark mode</button>
+
+      <button
+        type="button"
+        id="theme-toggle"
+        aria-label="Switch theme"
+      >🌙 Dark mode</button>
     </nav>
+
   </header>
 
   <!-- UNDER CONSTRUCTION ANNOUNCEMENT -->
-  <section class="construction-banner" id="construction-banner">
+  <section
+    class="construction-banner"
+    id="construction-banner"
+    aria-label="Website announcement"
+  >
     <div class="construction-content">
-      <span class="construction-icon">🚧</span>
+
+      <span class="construction-icon" aria-hidden="true">🚧</span>
 
       <div class="construction-text">
         <h2>Something new is coming!</h2>
+
         <p>
           Lousic Entertainment is currently under construction.
           We're working to bring you an even better experience.
@@ -48,20 +87,35 @@
         id="close-construction"
         aria-label="Dismiss announcement"
       >×</button>
+
     </div>
   </section>
 
+  <!-- MAIN CONTENT -->
   <main>
+
+    <!-- HERO -->
     <section class="hero">
+
       <div class="hero-copy">
-        <p class="eyebrow">INDEPENDENT MUSIC • NEWS • CULTURE</p>
-        <h1>New sounds.<br><span>New stories.</span></h1>
+
+        <p class="eyebrow">
+          INDEPENDENT MUSIC • NEWS • CULTURE
+        </p>
+
+        <h1>
+          New sounds.<br>
+          <span>New stories.</span>
+        </h1>
+
         <p class="hero-intro">
           Discover the latest music, releases and updates from Lousic Entertainment.
         </p>
+
         <a class="button button-light" href="#music">
           Explore music <span>↘</span>
         </a>
+
       </div>
 
       <div class="hero-art" aria-hidden="true">
@@ -70,73 +124,124 @@
         <div class="hero-letter">L</div>
         <div class="hero-tag">LOUDER<br>TOGETHER</div>
       </div>
+
     </section>
 
+    <!-- MUSIC -->
     <section class="section" id="music">
+
       <div class="section-heading">
+
         <div>
           <p class="eyebrow">THE SOUND</p>
           <h2>Latest music</h2>
         </div>
-        <p class="section-note">Fresh releases from our artists.</p>
+
+        <p class="section-note">
+          Fresh releases from our artists.
+        </p>
+
       </div>
 
       <div id="music-list" class="music-grid">
         <p class="empty-state">Loading music…</p>
       </div>
+
     </section>
 
+    <!-- NEWS -->
     <section class="news-band" id="news">
+
       <div class="section-heading">
+
         <div>
           <p class="eyebrow">WHAT'S HAPPENING</p>
           <h2>Latest news</h2>
         </div>
-        <p class="section-note">Announcements, stories and updates.</p>
+
+        <p class="section-note">
+          Announcements, stories and updates.
+        </p>
+
       </div>
 
       <div id="news-list" class="news-grid">
         <p class="empty-state">Loading news…</p>
       </div>
+
     </section>
+
   </main>
 
+  <!-- FOOTER -->
   <footer>
+
     <a class="brand footer-brand" href="index.html">
       <span class="brand-mark">L</span>
-      <span>LOUSIC <small>ENTERTAINMENT</small></span>
+      <span>
+        LOUSIC
+        <small>ENTERTAINMENT</small>
+      </span>
     </a>
 
-    <p>© <span id="year"></span> Lousic Entertainment. All rights reserved.</p>
+    <p>
+      © <span id="year"></span>
+      Lousic Entertainment. All rights reserved.
+    </p>
 
     <div class="footer-links">
-      <a href="mailto:lousicentertainment@gmail.com?subject=Music%20Submission">Submit your music</a>
-      <a href="https://youtube.com/@lousic816?si=S-GPf7uNLvqoHZlx" target="_blank" rel="noopener noreferrer">YouTube</a>
-      <a href="https://www.facebook.com/share/1F8PQPMZUb/" target="_blank" rel="noopener noreferrer">Facebook</a>
+
+      <a href="mailto:lousicentertainment@gmail.com?subject=Music%20Submission">
+        Submit your music
+      </a>
+
+      <a
+        href="https://youtube.com/@lousic816?si=S-GPf7uNLvqoHZlx"
+        target="_blank"
+        rel="noopener noreferrer"
+      >YouTube</a>
+
+      <a
+        href="https://www.facebook.com/share/1F8PQPMZUb/"
+        target="_blank"
+        rel="noopener noreferrer"
+      >Facebook</a>
+
       <a href="admin.html">Admin login</a>
+
     </div>
+
   </footer>
 
+  <!-- CONSTRUCTION BANNER SCRIPT -->
   <script>
     (() => {
       const banner = document.getElementById("construction-banner");
       const closeButton = document.getElementById("close-construction");
 
+      if (!banner || !closeButton) return;
+
       try {
-        if (localStorage.getItem("lousic-construction-dismissed") === "true") {
+        if (
+          localStorage.getItem("lousic-construction-dismissed") === "true"
+        ) {
           banner.hidden = true;
         }
-
-        closeButton.addEventListener("click", () => {
-          banner.hidden = true;
-          localStorage.setItem("lousic-construction-dismissed", "true");
-        });
       } catch (error) {
-        closeButton.addEventListener("click", () => {
-          banner.hidden = true;
-        });
+        // Continue normally if browser storage is unavailable.
       }
+
+      closeButton.addEventListener("click", () => {
+        banner.hidden = true;
+
+        try {
+          localStorage.setItem("lousic-construction-dismissed", "true");
+        } catch (error) {
+          // The banner still closes for the current page.
+        }
+      });
     })();
   </script>
+
 </body>
 </html>
