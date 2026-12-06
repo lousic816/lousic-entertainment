@@ -67,6 +67,76 @@
         </button>
       </div>
 
+      <!-- ANALYTICS DASHBOARD -->
+      <section class="admin-panel content-manager" id="analytics-panel">
+
+        <div class="dashboard-top">
+          <div>
+            <p class="eyebrow">PERFORMANCE OVERVIEW</p>
+            <h2>LOUSIC Analytics</h2>
+            <p class="muted">See how your music and news are performing.</p>
+          </div>
+
+          <button id="refresh-analytics-btn" class="button button-outline" type="button">
+            Refresh
+          </button>
+        </div>
+
+        <p id="analytics-message" class="message" role="status">
+          Loading analytics…
+        </p>
+
+        <div class="admin-columns">
+
+          <div class="admin-panel">
+            <p class="eyebrow">TOTAL STREAMS</p>
+            <h2 id="analytics-streams">—</h2>
+          </div>
+
+          <div class="admin-panel">
+            <p class="eyebrow">TOTAL DOWNLOADS</p>
+            <h2 id="analytics-downloads">—</h2>
+          </div>
+
+          <div class="admin-panel">
+            <p class="eyebrow">NEWS VIEWS</p>
+            <h2 id="analytics-views">—</h2>
+          </div>
+
+          <div class="admin-panel">
+            <p class="eyebrow">PUBLISHED SONGS</p>
+            <h2 id="analytics-songs">—</h2>
+          </div>
+
+          <div class="admin-panel">
+            <p class="eyebrow">PUBLISHED NEWS</p>
+            <h2 id="analytics-news">—</h2>
+          </div>
+
+        </div>
+
+        <div class="admin-columns">
+
+          <section class="admin-panel">
+            <p class="eyebrow">TOP PERFORMERS</p>
+            <h2>Most-streamed songs</h2>
+            <div id="analytics-top-streams">
+              <p class="muted">Loading…</p>
+            </div>
+          </section>
+
+          <section class="admin-panel">
+            <p class="eyebrow">TOP PERFORMERS</p>
+            <h2>Most-downloaded songs</h2>
+            <div id="analytics-top-downloads">
+              <p class="muted">Loading…</p>
+            </div>
+          </section>
+
+        </div>
+
+      </section>
+
       <div class="admin-columns">
 
         <section class="admin-panel">
