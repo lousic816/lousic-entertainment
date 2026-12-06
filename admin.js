@@ -35,6 +35,9 @@
       "'": "&#39;"
     }[c]));
 
+  const numberFormat = value =>
+    Number(value || 0).toLocaleString();
+
   if (!ready) {
     say("login-message", "Set your Supabase anon/publishable key in config.js first.", true);
     $("login-form").addEventListener("submit", e => e.preventDefault());
@@ -64,7 +67,11 @@
 
       $("login-panel").hidden = true;
       $("dashboard").hidden = false;
-      await loadManage();
+
+      await Promise.all([
+        loadManage(),
+        loadAnalytics()
+      ]);
     } else {
       $("login-panel").hidden = false;
       $("dashboard").hidden = true;
@@ -95,6 +102,7 @@
     $("login-panel").hidden = false;
   });
 
+  // FILE UPLOAD
   async function upload(file, folder) {
     if (!file) return null;
 
@@ -136,6 +144,109 @@
     return path;
   }
 
+  // ANALYTICS DASHBOARD
+  async function loadAnalytics() {
+    say("analytics-message", "Loading analytics…");
+
+    const [songsResult, newsResult] = await Promise.all([
+      db.from("songs")
+        .select("id,title,artist,stream_count,download_count,published"),
+
+      db.from("news")
+        .select("id,view_count,published")
+    ]);
+
+    if (songsResult.error || newsResult.error) {
+      say(
+        "analytics-message",
+        songsResult.error?.message || newsResult.error?.message ||
+          "Could not load analytics.",
+        true
+      );
+      return;
+    }
+
+    const songs = songsResult.data || [];
+    const news = newsResult.data || [];
+
+    // Include published records only.
+    const publishedSongs = songs.filter(song => song.published !== false);
+    const publishedNews = news.filter(item => item.published !== false);
+
+    const totalStreams = publishedSongs.reduce(
+      (sum, song) => sum + Number(song.stream_count || 0), 0
+    );
+
+    const totalDownloads = publishedSongs.reduce(
+      (sum, song) => sum + Number(song.download_count || 0), 0
+    );
+
+    const totalViews = publishedNews.reduce(
+      (sum, item) => sum + Number(item.view_count || 0), 0
+    );
+
+    $("analytics-streams").textContent = numberFormat(totalStreams);
+    $("analytics-downloads").textContent = numberFormat(totalDownloads);
+    $("analytics-views").textContent = numberFormat(totalViews);
+    $("analytics-songs").textContent = numberFormat(publishedSongs.length);
+    $("analytics-news").textContent = numberFormat(publishedNews.length);
+
+    // TOP STREAMED SONGS
+    const topStreams = [...publishedSongs]
+      .sort((a, b) =>
+        Number(b.stream_count || 0) - Number(a.stream_count || 0)
+      )
+      .slice(0, 5);
+
+    $("analytics-top-streams").innerHTML = topStreams.length
+      ? topStreams.map((song, index) => `
+          <div class="manage-row">
+            <span>
+              <b>${index + 1}. ${escapeHtml(song.title)}</b>
+              <br>
+              <small>${escapeHtml(song.artist)}</small>
+            </span>
+            <b>${numberFormat(song.stream_count)}</b>
+          </div>
+        `).join("")
+      : '<p class="muted">No songs published yet.</p>';
+
+    // TOP DOWNLOADED SONGS
+    const topDownloads = [...publishedSongs]
+      .sort((a, b) =>
+        Number(b.download_count || 0) - Number(a.download_count || 0)
+      )
+      .slice(0, 5);
+
+    $("analytics-top-downloads").innerHTML = topDownloads.length
+      ? topDownloads.map((song, index) => `
+          <div class="manage-row">
+            <span>
+              <b>${index + 1}. ${escapeHtml(song.title)}</b>
+              <br>
+              <small>${escapeHtml(song.artist)}</small>
+            </span>
+            <b>${numberFormat(song.download_count)}</b>
+          </div>
+        `).join("")
+      : '<p class="muted">No songs published yet.</p>';
+
+    say("analytics-message", "Analytics updated successfully.");
+  }
+
+  $("refresh-analytics-btn").addEventListener("click", async () => {
+    const button = $("refresh-analytics-btn");
+    button.disabled = true;
+    button.textContent = "Refreshing…";
+
+    try {
+      await loadAnalytics();
+    } finally {
+      button.disabled = false;
+      button.textContent = "Refresh";
+    }
+  });
+
   // UPLOAD NEW SONG
   $("song-form").addEventListener("submit", async e => {
     e.preventDefault();
@@ -148,6 +259,7 @@
 
     let audioPath = null;
     let coverPath = null;
+    let inserted = false;
 
     try {
       say("song-message", "Uploading files…");
@@ -181,12 +293,15 @@
 
       if (error) throw error;
 
+      inserted = true;
+
       $("song-form").reset();
       say("song-message", "Song published successfully.");
-      await loadManage();
+
+      await Promise.all([loadManage(), loadAnalytics()]);
 
     } catch (err) {
-      if (audioPath || coverPath) {
+      if (!inserted && (audioPath || coverPath)) {
         await db.storage.from("media").remove(
           [audioPath, coverPath].filter(Boolean)
         );
@@ -211,6 +326,7 @@
     button.disabled = true;
 
     let imagePath = null;
+    let inserted = false;
 
     try {
       say("news-message", "Publishing news…");
@@ -225,12 +341,15 @@
 
       if (error) throw error;
 
+      inserted = true;
+
       $("news-form").reset();
       say("news-message", "News published successfully.");
-      await loadManage();
+
+      await Promise.all([loadManage(), loadAnalytics()]);
 
     } catch (err) {
-      if (imagePath) {
+      if (!inserted && imagePath) {
         await db.storage.from("media").remove([imagePath]);
       }
 
@@ -380,12 +499,11 @@
         audiomack_url: validUrl(links[2])
       };
 
-      // Only change the cover if a new one was uploaded.
       if (newCoverPath) {
         updates.cover_path = newCoverPath;
       }
 
-      // Notice: audio_path and counters are deliberately NOT updated.
+      // Audio path and counters are deliberately not changed.
       const { error } = await db
         .from("songs")
         .update(updates)
@@ -397,7 +515,8 @@
       $("edit-song-panel").hidden = true;
 
       say("edit-song-message", "Song updated successfully.");
-      await loadManage();
+
+      await Promise.all([loadManage(), loadAnalytics()]);
 
     } catch (err) {
       if (newCoverPath) {
@@ -438,7 +557,7 @@
       return;
     }
 
-    await loadManage();
+    await Promise.all([loadManage(), loadAnalytics()]);
   }
 
   db.auth.onAuthStateChange(() => {
