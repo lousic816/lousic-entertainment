@@ -150,6 +150,7 @@
 
       <div class="admin-columns">
 
+        <!-- UPLOAD MUSIC -->
         <section class="admin-panel">
           <p class="eyebrow">NEW RELEASE</p>
           <h2>Upload music</h2>
@@ -164,6 +165,33 @@
             <label>
               Artist
               <input id="song-artist" required maxlength="100">
+            </label>
+
+            <label>
+              Music genre
+              <select id="song-genre">
+                <option value="">Choose a genre</option>
+                <option value="Dancehall">Dancehall</option>
+                <option value="Afrobeats">Afrobeats</option>
+                <option value="Hip-Hop/Rap">Hip-Hop/Rap</option>
+                <option value="R&B">R&B</option>
+                <option value="Gospel">Gospel</option>
+                <option value="Reggae">Reggae</option>
+                <option value="Amapiano">Amapiano</option>
+                <option value="Pop">Pop</option>
+                <option value="Local/Malawian">Local/Malawian</option>
+                <option value="Other">Other</option>
+              </select>
+            </label>
+
+            <label>
+              Lyrics (optional)
+              <textarea
+                id="song-lyrics"
+                rows="8"
+                maxlength="15000"
+                placeholder="Paste the song lyrics here..."
+              ></textarea>
             </label>
 
             <label>
@@ -205,6 +233,7 @@
           <p id="song-message" class="message" role="status"></p>
         </section>
 
+        <!-- PUBLISH NEWS -->
         <section class="admin-panel">
           <p class="eyebrow">ANNOUNCEMENT</p>
           <h2>Publish news</h2>
@@ -244,7 +273,7 @@
         <h2>Edit song</h2>
 
         <p class="muted">
-          Change the song information, cover artwork or streaming links.
+          Change the song information, genre, lyrics, cover artwork or streaming links.
           Your existing audio file and counters will remain untouched.
         </p>
 
@@ -260,6 +289,33 @@
           <label>
             Artist
             <input id="edit-song-artist" required maxlength="100">
+          </label>
+
+          <label>
+            Music genre
+            <select id="edit-song-genre">
+              <option value="">Choose a genre</option>
+              <option value="Dancehall">Dancehall</option>
+              <option value="Afrobeats">Afrobeats</option>
+              <option value="Hip-Hop/Rap">Hip-Hop/Rap</option>
+              <option value="R&B">R&B</option>
+              <option value="Gospel">Gospel</option>
+              <option value="Reggae">Reggae</option>
+              <option value="Amapiano">Amapiano</option>
+              <option value="Pop">Pop</option>
+              <option value="Local/Malawian">Local/Malawian</option>
+              <option value="Other">Other</option>
+            </select>
+          </label>
+
+          <label>
+            Lyrics
+            <textarea
+              id="edit-song-lyrics"
+              rows="8"
+              maxlength="15000"
+              placeholder="Paste or edit the song lyrics..."
+            ></textarea>
           </label>
 
           <label>
