@@ -317,5 +317,18 @@
     <a href="index.html">Public website</a>
   </footer>
 
+  <!-- ADMIN APP SERVICE WORKER -->
+  <script>
+    if ("serviceWorker" in navigator) {
+      window.addEventListener("load", () => {
+        navigator.serviceWorker
+          .register("./admin-sw.js")
+          .catch(error => {
+            console.error("Admin app registration failed:", error);
+          });
+      });
+    }
+  </script>
+
 </body>
 </html>
