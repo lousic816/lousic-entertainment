@@ -5,8 +5,18 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <meta name="theme-color" content="#071a36">
-  <title>Admin | Lousic Entertainment</title>
+  <meta name="description" content="Lousic Entertainment private administration dashboard.">
+
+  <meta name="application-name" content="Lousic Admin">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="Lousic Admin">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+
+  <title>Lousic Admin</title>
+
+  <link rel="manifest" href="admin-manifest.json">
   <link rel="stylesheet" href="styles.css">
+
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="config.js"></script>
   <script defer src="admin.js"></script>
@@ -15,10 +25,11 @@
 <body class="admin-body">
 
   <header class="site-header">
-    <a class="brand" href="index.html">
+    <a class="brand" href="admin.html">
       <span class="brand-mark">L</span>
-      <span>LOUSIC <small>ENTERTAINMENT</small></span>
+      <span>LOUSIC <small>ADMIN</small></span>
     </a>
+
     <nav>
       <a href="index.html">View website ↗</a>
     </nav>
