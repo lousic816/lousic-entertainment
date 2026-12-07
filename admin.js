@@ -80,7 +80,6 @@
 
   $("login-form").addEventListener("submit", async e => {
     e.preventDefault();
-
     say("login-message", "Signing in…");
 
     const { error } = await db.auth.signInWithPassword({
@@ -140,7 +139,6 @@
       });
 
     if (error) throw error;
-
     return path;
   }
 
@@ -191,7 +189,6 @@
     $("analytics-songs").textContent = numberFormat(publishedSongs.length);
     $("analytics-news").textContent = numberFormat(publishedNews.length);
 
-    // TOP STREAMED SONGS
     const topStreams = [...publishedSongs]
       .sort((a, b) =>
         Number(b.stream_count || 0) - Number(a.stream_count || 0)
@@ -211,7 +208,6 @@
         `).join("")
       : '<p class="muted">No songs published yet.</p>';
 
-    // TOP DOWNLOADED SONGS
     const topDownloads = [...publishedSongs]
       .sort((a, b) =>
         Number(b.download_count || 0) - Number(a.download_count || 0)
@@ -266,7 +262,6 @@
 
       const audio = $("song-audio").files[0];
       audioPath = await upload(audio, "audio");
-
       coverPath = await upload($("song-cover").files[0], "covers");
 
       const links = [
@@ -282,6 +277,8 @@
       const payload = {
         title: $("song-title").value.trim(),
         artist: $("song-artist").value.trim(),
+        genre: $("song-genre").value.trim() || null,
+        lyrics: $("song-lyrics").value.trim() || null,
         audio_path: audioPath,
         cover_path: coverPath,
         spotify_url: validUrl(links[0]),
@@ -290,11 +287,9 @@
       };
 
       const { error } = await db.from("songs").insert(payload);
-
       if (error) throw error;
 
       inserted = true;
-
       $("song-form").reset();
       say("song-message", "Song published successfully.");
 
@@ -330,7 +325,6 @@
 
     try {
       say("news-message", "Publishing news…");
-
       imagePath = await upload($("news-image").files[0], "news");
 
       const { error } = await db.from("news").insert({
@@ -342,7 +336,6 @@
       if (error) throw error;
 
       inserted = true;
-
       $("news-form").reset();
       say("news-message", "News published successfully.");
 
@@ -433,7 +426,7 @@
 
     const { data: song, error } = await db
       .from("songs")
-      .select("id,title,artist,cover_path,spotify_url,youtube_url,audiomack_url")
+      .select("id,title,artist,genre,lyrics,cover_path,spotify_url,youtube_url,audiomack_url")
       .eq("id", id)
       .single();
 
@@ -445,13 +438,14 @@
     $("edit-song-id").value = song.id;
     $("edit-song-title").value = song.title || "";
     $("edit-song-artist").value = song.artist || "";
+    $("edit-song-genre").value = song.genre || "";
+    $("edit-song-lyrics").value = song.lyrics || "";
     $("edit-song-spotify").value = song.spotify_url || "";
     $("edit-song-youtube").value = song.youtube_url || "";
     $("edit-song-audiomack").value = song.audiomack_url || "";
     $("edit-song-cover").value = "";
 
     $("edit-song-panel").hidden = false;
-
     say("edit-song-message", "Editing: " + song.title);
 
     $("edit-song-panel").scrollIntoView({
@@ -494,6 +488,8 @@
       const updates = {
         title: $("edit-song-title").value.trim(),
         artist: $("edit-song-artist").value.trim(),
+        genre: $("edit-song-genre").value.trim() || null,
+        lyrics: $("edit-song-lyrics").value.trim() || null,
         spotify_url: validUrl(links[0]),
         youtube_url: validUrl(links[1]),
         audiomack_url: validUrl(links[2])
