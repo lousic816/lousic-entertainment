@@ -99,6 +99,110 @@
     return true;
   }
 
+  // CREATE A BROWSER ID FOR VISITOR RATINGS
+  function getVisitorId() {
+    const key = "lousic-rating-visitor";
+
+    try {
+      let id = localStorage.getItem(key);
+
+      if (!id) {
+        id = crypto.randomUUID();
+        localStorage.setItem(key, id);
+      }
+
+      return id;
+    } catch (error) {
+      let id = sessionStorage.getItem(key);
+
+      if (!id) {
+        id = crypto.randomUUID();
+        sessionStorage.setItem(key, id);
+      }
+
+      return id;
+    }
+  }
+
+  const visitorId = getVisitorId();
+
+  // LOAD RATINGS
+  async function getRatings(songIds) {
+    if (!songIds.length) return [];
+
+    const { data, error } = await db
+      .from("song_ratings")
+      .select("song_id,rating,visitor_id")
+      .in("song_id", songIds);
+
+    if (error) {
+      console.error("Could not load song ratings:", error.message);
+      return [];
+    }
+
+    return data || [];
+  }
+
+  function ratingSummary(songId, ratings) {
+    const songRatings = ratings.filter(r => r.song_id === songId);
+
+    const total = songRatings.length;
+
+    const average = total
+      ? songRatings.reduce((sum, item) => sum + Number(item.rating), 0) / total
+      : 0;
+
+    const ownRating = songRatings.find(
+      item => item.visitor_id === visitorId
+    )?.rating || 0;
+
+    return {
+      total,
+      average,
+      ownRating
+    };
+  }
+
+  function ratingMarkup(song, ratings) {
+    const summary = ratingSummary(song.id, ratings);
+    const average = summary.average.toFixed(1);
+
+    return `
+      <div class="song-rating" data-song-rating="${escapeHtml(song.id)}">
+        <div class="rating-summary">
+          <span class="rating-average">${summary.total ? average : "—"}</span>
+          <span class="rating-stars-display" aria-label="${summary.total ? average + " out of 5 stars" : "Not rated yet"}">
+            ${summary.total ? "★".repeat(Math.round(summary.average)) + "☆".repeat(5 - Math.round(summary.average)) : "☆☆☆☆☆"}
+          </span>
+          <span class="rating-total">
+            ${summary.total} ${summary.total === 1 ? "rating" : "ratings"}
+          </span>
+        </div>
+
+        <div class="rating-controls">
+          <span>Rate this song:</span>
+
+          <div class="rating-buttons" role="group" aria-label="Rate ${escapeHtml(song.title)}">
+            ${[1, 2, 3, 4, 5].map(number => `
+              <button
+                type="button"
+                class="rating-star ${number <= summary.ownRating ? "selected" : ""}"
+                data-rating="${number}"
+                aria-label="${number} star${number === 1 ? "" : "s"}"
+                aria-pressed="${number === Number(summary.ownRating)}"
+                title="${number} star${number === 1 ? "" : "s"}"
+              >★</button>
+            `).join("")}
+          </div>
+        </div>
+
+        <p class="rating-message" aria-live="polite">
+          ${summary.ownRating ? "Your rating: " + summary.ownRating + "/5" : "Choose a star to rate."}
+        </p>
+      </div>
+    `;
+  }
+
   // FORMAT PLAYER TIME
   function formatTime(seconds) {
     if (!Number.isFinite(seconds)) return "0:00";
@@ -152,7 +256,6 @@
       playButton.setAttribute("aria-label", "Pause song");
 
       if (streamCounted) return;
-
       streamCounted = true;
 
       const counter = card.querySelector(".stream-count");
@@ -260,7 +363,6 @@
   // SHARE SONG
   async function shareSong(song, button) {
     const songUrl = new URL(window.location.href);
-
     songUrl.hash = `song-${song.id}`;
 
     const shareData = {
@@ -290,6 +392,54 @@
     }
   }
 
+  // SAVE A SONG RATING
+  async function saveRating(song, rating, card) {
+    const message = card.querySelector(".rating-message");
+    const buttons = card.querySelectorAll(".rating-star");
+
+    buttons.forEach(button => button.disabled = true);
+    message.textContent = "Saving your rating…";
+
+    const { error } = await db
+      .from("song_ratings")
+      .upsert({
+        song_id: song.id,
+        visitor_id: visitorId,
+        rating
+      }, {
+        onConflict: "song_id,visitor_id"
+      });
+
+    if (error) {
+      console.error("Rating save failed:", error.message);
+      message.textContent = "Could not save your rating. Please try again.";
+      buttons.forEach(button => button.disabled = false);
+      return;
+    }
+
+    const { data, error: loadError } = await db
+      .from("song_ratings")
+      .select("song_id,rating,visitor_id")
+      .eq("song_id", song.id);
+
+    if (!loadError) {
+      const ratingContainer = card.querySelector(".song-rating");
+      ratingContainer.outerHTML = ratingMarkup(song, data || []);
+      attachRatingEvents(card, song);
+    } else {
+      message.textContent = "Your rating was saved.";
+      buttons.forEach(button => button.disabled = false);
+    }
+  }
+
+  function attachRatingEvents(card, song) {
+    card.querySelectorAll(".rating-star").forEach(button => {
+      button.addEventListener("click", () => {
+        saveRating(song, Number(button.dataset.rating), card);
+      });
+    });
+  }
+
   // LOAD MUSIC AND NEWS
   async function load() {
     const [songs, news] = await Promise.all([
@@ -312,6 +462,8 @@
         '<p class="empty-state">No releases published yet. Check back soon.</p>';
 
     } else {
+      const ratings = await getRatings(songs.data.map(song => song.id));
+
       musicEl.innerHTML = songs.data.map(s => `
         <article class="music-card" id="song-${escapeHtml(s.id)}">
           <div class="cover">
@@ -325,6 +477,12 @@
 
             <h3>${escapeHtml(s.title)}</h3>
             <p class="muted">${escapeHtml(s.artist)}</p>
+
+            ${s.genre ? `
+              <p class="song-genre">
+                <span class="genre-label">${escapeHtml(s.genre)}</span>
+              </p>
+            ` : ""}
 
             <audio
               class="song-audio"
@@ -362,6 +520,15 @@
               ·
               <span>↓ <span class="download-count">${Number(s.download_count || 0)}</span> downloads</span>
             </p>
+
+            ${ratingMarkup(s, ratings)}
+
+            ${s.lyrics ? `
+              <details class="lyrics-panel">
+                <summary>View lyrics</summary>
+                <div class="lyrics-text">${escapeHtml(s.lyrics)}</div>
+              </details>
+            ` : ""}
 
             <button
               type="button"
@@ -402,6 +569,8 @@
         shareButton.addEventListener("click", () =>
           shareSong(song, shareButton)
         );
+
+        attachRatingEvents(card, song);
       });
 
       // Open the correct song when someone visits a shared link.
@@ -418,7 +587,6 @@
       }
 
       scrollToSharedSong();
-
       window.addEventListener("hashchange", scrollToSharedSong);
     }
 
@@ -462,7 +630,6 @@
 
         const recordView = async () => {
           if (counted) return;
-
           counted = true;
 
           const success = await countEvent(
