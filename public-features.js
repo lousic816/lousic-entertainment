@@ -28,9 +28,7 @@
   const safeHttpUrl = value => {
     try {
       const url = new URL(value);
-      return ["https:", "http:"].includes(url.protocol)
-        ? url.href
-        : null;
+      return ["https:", "http:"].includes(url.protocol) ? url.href : null;
     } catch {
       return null;
     }
@@ -38,21 +36,15 @@
 
   const dateText = value => {
     const date = new Date(value);
-    return Number.isNaN(date.getTime())
-      ? ""
-      : date.toLocaleString();
+    return Number.isNaN(date.getTime()) ? "" : date.toLocaleString();
   };
 
-  // Load the additional feature styles automatically.
   const stylesheet = document.createElement("link");
   stylesheet.rel = "stylesheet";
   stylesheet.href = "public-features.css";
   document.head.appendChild(stylesheet);
 
-  // --------------------------------------------------
   // UPCOMING RELEASES
-  // --------------------------------------------------
-
   let countdownTimer = null;
 
   function countdownText(premiereAt) {
@@ -60,7 +52,6 @@
     const difference = target - Date.now();
 
     if (!Number.isFinite(target)) return "Premiere date unavailable";
-
     if (difference <= 0) return "Premiere time reached";
 
     const seconds = Math.floor(difference / 1000);
@@ -86,14 +77,12 @@
 
     if (error) {
       console.error("Upcoming releases:", error.message);
-      container.innerHTML =
-        '<p class="empty-state">Upcoming releases are temporarily unavailable.</p>';
+      container.innerHTML = '<p class="empty-state">Upcoming releases are temporarily unavailable.</p>';
       return;
     }
 
     if (!data || !data.length) {
-      container.innerHTML =
-        '<p class="empty-state">No upcoming releases announced yet. Check back soon!</p>';
+      container.innerHTML = '<p class="empty-state">No upcoming releases announced yet. Check back soon!</p>';
       return;
     }
 
@@ -107,35 +96,22 @@
         <article class="release-card">
           ${image
             ? `<img class="release-image" src="${escapeHtml(image)}" alt="${escapeHtml(release.title)} cover" loading="lazy">`
-            : `<div class="release-image release-placeholder">L</div>`
-          }
-
+            : `<div class="release-image release-placeholder">L</div>`}
           <div class="release-copy">
             <p class="eyebrow">UPCOMING RELEASE</p>
             <h3>${escapeHtml(release.title)}</h3>
             <p class="muted">${escapeHtml(release.artist)}</p>
-
-            ${release.genre
-              ? `<span class="genre-label">${escapeHtml(release.genre)}</span>`
-              : ""
-            }
-
+            ${release.genre ? `<span class="genre-label">${escapeHtml(release.genre)}</span>` : ""}
             ${description}
-
-            <p class="premiere-date">
-              Premiere: ${escapeHtml(dateText(release.premiere_at))}
-            </p>
-
+            <p class="premiere-date">Premiere: ${escapeHtml(dateText(release.premiere_at))}</p>
             <div class="countdown-box">
               <span class="countdown-label">COUNTDOWN</span>
-              <strong class="release-countdown"
-                data-premiere="${escapeHtml(release.premiere_at)}">
+              <strong class="release-countdown" data-premiere="${escapeHtml(release.premiere_at)}">
                 ${escapeHtml(countdownText(release.premiere_at))}
               </strong>
             </div>
           </div>
-        </article>
-      `;
+        </article>`;
     }).join("");
 
     if (countdownTimer) clearInterval(countdownTimer);
@@ -150,16 +126,12 @@
     countdownTimer = setInterval(updateCountdowns, 1000);
   }
 
-  // --------------------------------------------------
   // ARTIST OF THE WEEK
-  // --------------------------------------------------
-
   async function loadArtistOfWeek() {
     const container = $("artist-week-content");
     if (!container) return;
 
-    container.innerHTML =
-      '<p class="empty-state">Loading featured artist…</p>';
+    container.innerHTML = '<p class="empty-state">Loading featured artist…</p>';
 
     const { data, error } = await db
       .from("artist_of_week")
@@ -170,14 +142,12 @@
 
     if (error) {
       console.error("Artist of the Week:", error.message);
-      container.innerHTML =
-        '<p class="empty-state">The featured artist is temporarily unavailable.</p>';
+      container.innerHTML = '<p class="empty-state">The featured artist is temporarily unavailable.</p>';
       return;
     }
 
     if (!data || !data.length) {
-      container.innerHTML =
-        '<p class="empty-state">Our next featured artist will be announced soon.</p>';
+      container.innerHTML = '<p class="empty-state">Our next featured artist will be announced soon.</p>';
       return;
     }
 
@@ -190,38 +160,46 @@
         <div class="artist-feature-image">
           ${image
             ? `<img src="${escapeHtml(image)}" alt="${escapeHtml(artist.artist_name)}" loading="lazy">`
-            : `<div class="artist-placeholder">L</div>`
-          }
+            : `<div class="artist-placeholder">L</div>`}
         </div>
-
         <div class="artist-feature-copy">
           <p class="eyebrow">THIS WEEK'S FEATURED ARTIST</p>
           <h3>${escapeHtml(artist.artist_name)}</h3>
           <p class="artist-week-date">Week starting ${escapeHtml(artist.week_start)}</p>
-
           <p class="artist-biography">${escapeHtml(artist.biography)}</p>
-
-          ${artist.featured_song_title
-            ? `<div class="artist-feature-song">
-                <span class="eyebrow">FEATURED SONG</span>
-                <p>${escapeHtml(artist.featured_song_title)}</p>
-                ${songUrl
-                  ? `<a class="button button-primary" href="${escapeHtml(songUrl)}" target="_blank" rel="noopener noreferrer">Listen to song ↗</a>`
-                  : ""
-                }
-              </div>`
-            : ""
-          }
+          ${artist.featured_song_title ? `
+            <div class="artist-feature-song">
+              <span class="eyebrow">FEATURED SONG</span>
+              <p>${escapeHtml(artist.featured_song_title)}</p>
+              ${songUrl
+                ? `<a class="button button-primary" href="${escapeHtml(songUrl)}" target="_blank" rel="noopener noreferrer">Listen to song ↗</a>`
+                : ""}
+            </div>` : ""}
         </div>
-      </article>
-    `;
+      </article>`;
   }
 
-  // --------------------------------------------------
-  // PUBLIC MUSIC SUBMISSIONS
-  // --------------------------------------------------
-
+  // AUDIO FILE SUBMISSIONS
   const submissionForm = $("public-submission-form");
+
+  function safeUploadName(name) {
+    const cleaned = String(name || "file")
+      .normalize("NFKD")
+      .replace(/[^a-zA-Z0-9._-]/g, "-")
+      .slice(-80);
+
+    return cleaned || "file";
+  }
+
+  function validAudioFile(file) {
+    const extension = file.name.split(".").pop().toLowerCase();
+    return ["mp3", "wav", "m4a", "aac"].includes(extension);
+  }
+
+  function validCoverFile(file) {
+    const extension = file.name.split(".").pop().toLowerCase();
+    return ["jpg", "jpeg", "png", "webp"].includes(extension);
+  }
 
   submissionForm?.addEventListener("submit", async event => {
     event.preventDefault();
@@ -231,7 +209,6 @@
 
     if (!button || !status) return;
 
-    // Simple honeypot check.
     if ($("submission-website")?.value.trim()) {
       submissionForm.reset();
       status.textContent = "Thank you. Your submission has been received.";
@@ -242,72 +219,131 @@
     const title = $("submission-title").value.trim();
     const genre = $("submission-genre").value.trim();
     const email = $("submission-email").value.trim();
-    const demoInput = $("submission-demo").value.trim();
     const note = $("submission-message").value.trim();
+    const audioFile = $("submission-audio").files[0];
+    const coverFile = $("submission-cover").files[0];
 
-    if (!artist || !title || !email || !demoInput) {
-      status.textContent = "Please complete all required fields.";
+    if (!artist || !title || !email || !audioFile) {
+      status.textContent = "Please complete all required fields and choose an audio file.";
       status.className = "message error";
       return;
     }
 
-    const demoUrl = safeHttpUrl(demoInput);
+    if (!validAudioFile(audioFile)) {
+      status.textContent = "Choose an MP3, WAV, M4A or AAC audio file.";
+      status.className = "message error";
+      return;
+    }
 
-    if (!demoUrl) {
-      status.textContent = "Please enter a valid demo link beginning with http:// or https://.";
+    if (audioFile.size > 30 * 1024 * 1024) {
+      status.textContent = "Your audio file must be 30 MB or smaller.";
+      status.className = "message error";
+      return;
+    }
+
+    if (coverFile && !validCoverFile(coverFile)) {
+      status.textContent = "Cover artwork must be JPG, PNG or WebP.";
+      status.className = "message error";
+      return;
+    }
+
+    if (coverFile && coverFile.size > 8 * 1024 * 1024) {
+      status.textContent = "Cover artwork must be 8 MB or smaller.";
       status.className = "message error";
       return;
     }
 
     if (artist.length > 100 || title.length > 120 ||
-        email.length > 254 || demoUrl.length > 1000 ||
-        note.length > 1500) {
+        email.length > 254 || note.length > 1500) {
       status.textContent = "One or more fields are too long.";
       status.className = "message error";
       return;
     }
 
     button.disabled = true;
-    button.textContent = "Sending…";
-    status.textContent = "Submitting your music…";
+    button.textContent = "Uploading…";
+    status.textContent = "Uploading your files. Please keep this page open.";
     status.className = "message";
 
+    const folder = `incoming/${crypto.randomUUID()}`;
+    const uploadedPaths = [];
+
     try {
-      const { error } = await db
+      const audioPath = `${folder}/${safeUploadName(audioFile.name)}`;
+
+      const { error: audioError } = await db.storage
+        .from("music-submissions")
+        .upload(audioPath, audioFile, {
+          upsert: false,
+          contentType: audioFile.type || "application/octet-stream"
+        });
+
+      if (audioError) throw audioError;
+      uploadedPaths.push(audioPath);
+
+      let coverPath = null;
+
+      if (coverFile) {
+        button.textContent = "Uploading artwork…";
+        coverPath = `${folder}/cover-${safeUploadName(coverFile.name)}`;
+
+        const { error: coverError } = await db.storage
+          .from("music-submissions")
+          .upload(coverPath, coverFile, {
+            upsert: false,
+            contentType: coverFile.type
+          });
+
+        if (coverError) throw coverError;
+        uploadedPaths.push(coverPath);
+      }
+
+      button.textContent = "Sending submission…";
+
+      const { error: insertError } = await db
         .from("music_submissions")
         .insert({
           artist_name: artist,
           song_title: title,
           genre: genre || null,
           contact_email: email,
-          demo_url: demoUrl,
+          demo_url: null,
+          audio_path: audioPath,
+          cover_path: coverPath,
           message: note || null,
           status: "pending"
         });
 
-      if (error) throw error;
+      if (insertError) throw insertError;
 
       submissionForm.reset();
       status.textContent =
-        "Submission received! Thank you for sharing your music with Lousic Entertainment.";
+        "Your music has been submitted successfully! Our team will review it.";
       status.className = "message";
 
     } catch (error) {
       console.error("Music submission:", error);
 
+      // Remove any files uploaded before a later step failed.
+      if (uploadedPaths.length) {
+        const { error: cleanupError } = await db.storage
+          .from("music-submissions")
+          .remove(uploadedPaths);
+
+        if (cleanupError) {
+          console.warn("Some unlinked upload files may need admin cleanup:", cleanupError.message);
+        }
+      }
+
       status.textContent =
-        "We couldn't send your submission right now. Please try again later.";
+        error.message || "We couldn't submit your music. Please try again.";
       status.className = "message error";
 
     } finally {
       button.disabled = false;
-      button.textContent = "Send music submission";
+      button.textContent = "Submit audio file";
     }
   });
-
-  // --------------------------------------------------
-  // START FEATURES
-  // --------------------------------------------------
 
   async function start() {
     await Promise.all([
@@ -317,5 +353,4 @@
   }
 
   start();
-
 })();
