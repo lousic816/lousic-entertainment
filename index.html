@@ -5,13 +5,15 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#071a36">
-  <meta name="description" content="Discover the latest music, releases, news and artists from Lousic Entertainment.">
+  <meta name="description" content="Discover the latest music, releases, albums, EPs, news and artists from Lousic Entertainment.">
   <title>Lousic Entertainment</title>
   <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="albums.css">
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="config.js"></script>
   <script defer src="app.js"></script>
   <script defer src="public-features.js"></script>
+  <script defer src="albums.js"></script>
 </head>
 <body>
 <header class="site-header">
@@ -21,6 +23,7 @@
   </a>
   <nav>
     <a href="#music">Music</a>
+    <a href="#albums">Albums &amp; EPs</a>
     <a href="#upcoming">Upcoming</a>
     <a href="#artist-week">Artist</a>
     <a href="#submit-music">Submit Music</a>
@@ -64,6 +67,16 @@
       <p class="section-note">Fresh releases from our artists.</p>
     </div>
     <div id="music-list" class="music-grid"><p class="empty-state">Loading music…</p></div>
+  </section>
+
+  <section class="section" id="albums">
+    <div class="section-heading">
+      <div><p class="eyebrow">FULL PROJECTS</p><h2>Albums &amp; EPs</h2></div>
+      <p class="section-note">Explore complete projects and their tracklists.</p>
+    </div>
+    <div id="albums-list" class="album-grid">
+      <p class="empty-state">Loading albums…</p>
+    </div>
   </section>
 
   <section class="section feature-section" id="upcoming">
