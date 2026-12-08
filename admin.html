@@ -6,7 +6,6 @@
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <meta name="theme-color" content="#071a36">
   <meta name="description" content="Lousic Entertainment private administration dashboard.">
-
   <meta name="application-name" content="Lousic Admin">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-title" content="Lousic Admin">
@@ -20,371 +19,286 @@
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="config.js"></script>
   <script defer src="admin.js"></script>
+  <script defer src="admin-features.js"></script>
 </head>
 
 <body class="admin-body">
 
-  <header class="site-header">
-    <a class="brand" href="admin.html">
-      <span class="brand-mark">L</span>
-      <span>LOUSIC <small>ADMIN</small></span>
-    </a>
+<header class="site-header">
+  <a class="brand" href="admin.html">
+    <span class="brand-mark">L</span>
+    <span>LOUSIC <small>ADMIN</small></span>
+  </a>
+  <nav><a href="index.html">View website ↗</a></nav>
+</header>
 
-    <nav>
-      <a href="index.html">View website ↗</a>
-    </nav>
-  </header>
+<main class="admin-wrap">
 
-  <main class="admin-wrap">
+  <section id="login-panel" class="admin-panel narrow">
+    <p class="eyebrow">PRIVATE AREA</p>
+    <h1>Admin login</h1>
+    <p class="muted">Sign in with the administrator account authorised for this website.</p>
 
-    <section id="login-panel" class="admin-panel narrow">
-      <p class="eyebrow">PRIVATE AREA</p>
-      <h1>Admin login</h1>
-      <p class="muted">
-        Sign in with the administrator account authorised for this website.
-      </p>
+    <form id="login-form" class="form-stack">
+      <label>Email address
+        <input id="email" type="email" autocomplete="username" required>
+      </label>
+      <label>Password
+        <input id="password" type="password" autocomplete="current-password" required>
+      </label>
+      <button class="button button-primary" type="submit">Sign in</button>
+    </form>
 
-      <form id="login-form" class="form-stack">
-        <label>
-          Email address
-          <input id="email" type="email" autocomplete="username" required>
-        </label>
+    <p id="login-message" class="message" role="status"></p>
+    <a class="small-link" href="index.html">← Back to website</a>
+  </section>
 
-        <label>
-          Password
-          <input id="password" type="password" autocomplete="current-password" required>
-        </label>
+  <section id="dashboard" hidden>
 
-        <button class="button button-primary" type="submit">Sign in</button>
-      </form>
+    <div class="dashboard-top">
+      <div>
+        <p class="eyebrow">LOUSIC CONTROL ROOM</p>
+        <h1>Dashboard</h1>
+        <p class="muted">Manage your music, news and website features.</p>
+      </div>
+      <button id="logout-btn" class="button button-outline" type="button">Sign out</button>
+    </div>
 
-      <p id="login-message" class="message" role="status"></p>
-      <a class="small-link" href="index.html">← Back to website</a>
-    </section>
-
-    <section id="dashboard" hidden>
-
+    <!-- ANALYTICS -->
+    <section class="admin-panel content-manager" id="analytics-panel">
       <div class="dashboard-top">
         <div>
-          <p class="eyebrow">LOUSIC CONTROL ROOM</p>
-          <h1>Dashboard</h1>
-          <p class="muted">
-            Publish music and news without editing the website code.
-          </p>
+          <p class="eyebrow">PERFORMANCE OVERVIEW</p>
+          <h2>LOUSIC Analytics</h2>
+          <p class="muted">See how your music and news are performing.</p>
         </div>
-
-        <button id="logout-btn" class="button button-outline" type="button">
-          Sign out
-        </button>
+        <button id="refresh-analytics-btn" class="button button-outline" type="button">Refresh</button>
       </div>
 
-      <!-- ANALYTICS DASHBOARD -->
-      <section class="admin-panel content-manager" id="analytics-panel">
-
-        <div class="dashboard-top">
-          <div>
-            <p class="eyebrow">PERFORMANCE OVERVIEW</p>
-            <h2>LOUSIC Analytics</h2>
-            <p class="muted">See how your music and news are performing.</p>
-          </div>
-
-          <button id="refresh-analytics-btn" class="button button-outline" type="button">
-            Refresh
-          </button>
-        </div>
-
-        <p id="analytics-message" class="message" role="status">
-          Loading analytics…
-        </p>
-
-        <div class="admin-columns">
-
-          <div class="admin-panel">
-            <p class="eyebrow">TOTAL STREAMS</p>
-            <h2 id="analytics-streams">—</h2>
-          </div>
-
-          <div class="admin-panel">
-            <p class="eyebrow">TOTAL DOWNLOADS</p>
-            <h2 id="analytics-downloads">—</h2>
-          </div>
-
-          <div class="admin-panel">
-            <p class="eyebrow">NEWS VIEWS</p>
-            <h2 id="analytics-views">—</h2>
-          </div>
-
-          <div class="admin-panel">
-            <p class="eyebrow">PUBLISHED SONGS</p>
-            <h2 id="analytics-songs">—</h2>
-          </div>
-
-          <div class="admin-panel">
-            <p class="eyebrow">PUBLISHED NEWS</p>
-            <h2 id="analytics-news">—</h2>
-          </div>
-
-        </div>
-
-        <div class="admin-columns">
-
-          <section class="admin-panel">
-            <p class="eyebrow">TOP PERFORMERS</p>
-            <h2>Most-streamed songs</h2>
-            <div id="analytics-top-streams">
-              <p class="muted">Loading…</p>
-            </div>
-          </section>
-
-          <section class="admin-panel">
-            <p class="eyebrow">TOP PERFORMERS</p>
-            <h2>Most-downloaded songs</h2>
-            <div id="analytics-top-downloads">
-              <p class="muted">Loading…</p>
-            </div>
-          </section>
-
-        </div>
-
-      </section>
+      <p id="analytics-message" class="message" role="status">Loading analytics…</p>
 
       <div class="admin-columns">
-
-        <!-- UPLOAD MUSIC -->
-        <section class="admin-panel">
-          <p class="eyebrow">NEW RELEASE</p>
-          <h2>Upload music</h2>
-
-          <form id="song-form" class="form-stack">
-
-            <label>
-              Song title
-              <input id="song-title" required maxlength="100">
-            </label>
-
-            <label>
-              Artist
-              <input id="song-artist" required maxlength="100">
-            </label>
-
-            <label>
-              Music genre
-              <select id="song-genre">
-                <option value="">Choose a genre</option>
-                <option value="Dancehall">Dancehall</option>
-                <option value="Afrobeats">Afrobeats</option>
-                <option value="Hip-Hop/Rap">Hip-Hop/Rap</option>
-                <option value="R&B">R&B</option>
-                <option value="Gospel">Gospel</option>
-                <option value="Reggae">Reggae</option>
-                <option value="Amapiano">Amapiano</option>
-                <option value="Pop">Pop</option>
-                <option value="Local/Malawian">Local/Malawian</option>
-                <option value="Other">Other</option>
-              </select>
-            </label>
-
-            <label>
-              Lyrics (optional)
-              <textarea
-                id="song-lyrics"
-                rows="8"
-                maxlength="15000"
-                placeholder="Paste the song lyrics here..."
-              ></textarea>
-            </label>
-
-            <label>
-              Cover image
-              <input id="song-cover" type="file" accept="image/*">
-            </label>
-
-            <label>
-              Audio file (MP3, WAV, M4A)
-              <input
-                id="song-audio"
-                type="file"
-                accept="audio/mpeg,audio/mp3,audio/wav,audio/x-wav,audio/mp4,audio/aac"
-                required
-              >
-            </label>
-
-            <label>
-              Spotify link (optional)
-              <input id="song-spotify" type="url" placeholder="https://open.spotify.com/…">
-            </label>
-
-            <label>
-              YouTube link (optional)
-              <input id="song-youtube" type="url" placeholder="https://youtube.com/…">
-            </label>
-
-            <label>
-              Audiomack link (optional)
-              <input id="song-audiomack" type="url" placeholder="https://audiomack.com/…">
-            </label>
-
-            <button class="button button-primary" type="submit">
-              Publish song
-            </button>
-
-          </form>
-
-          <p id="song-message" class="message" role="status"></p>
-        </section>
-
-        <!-- PUBLISH NEWS -->
-        <section class="admin-panel">
-          <p class="eyebrow">ANNOUNCEMENT</p>
-          <h2>Publish news</h2>
-
-          <form id="news-form" class="form-stack">
-
-            <label>
-              Headline
-              <input id="news-title" required maxlength="150">
-            </label>
-
-            <label>
-              News text
-              <textarea id="news-body" rows="6" required maxlength="5000"></textarea>
-            </label>
-
-            <label>
-              News image (optional)
-              <input id="news-image" type="file" accept="image/*">
-            </label>
-
-            <button class="button button-primary" type="submit">
-              Publish news
-            </button>
-
-          </form>
-
-          <p id="news-message" class="message" role="status"></p>
-        </section>
-
+        <div class="admin-panel"><p class="eyebrow">TOTAL STREAMS</p><h2 id="analytics-streams">—</h2></div>
+        <div class="admin-panel"><p class="eyebrow">TOTAL DOWNLOADS</p><h2 id="analytics-downloads">—</h2></div>
+        <div class="admin-panel"><p class="eyebrow">NEWS VIEWS</p><h2 id="analytics-views">—</h2></div>
+        <div class="admin-panel"><p class="eyebrow">PUBLISHED SONGS</p><h2 id="analytics-songs">—</h2></div>
+        <div class="admin-panel"><p class="eyebrow">PUBLISHED NEWS</p><h2 id="analytics-news">—</h2></div>
       </div>
 
-      <!-- EDIT SONG PANEL -->
-      <section id="edit-song-panel" class="admin-panel content-manager" hidden>
+      <div class="admin-columns">
+        <section class="admin-panel">
+          <p class="eyebrow">TOP PERFORMERS</p>
+          <h2>Most-streamed songs</h2>
+          <div id="analytics-top-streams"><p class="muted">Loading…</p></div>
+        </section>
+        <section class="admin-panel">
+          <p class="eyebrow">TOP PERFORMERS</p>
+          <h2>Most-downloaded songs</h2>
+          <div id="analytics-top-downloads"><p class="muted">Loading…</p></div>
+        </section>
+      </div>
+    </section>
 
-        <p class="eyebrow">UPDATE RELEASE</p>
-        <h2>Edit song</h2>
+    <div class="admin-columns">
 
-        <p class="muted">
-          Change the song information, genre, lyrics, cover artwork or streaming links.
-          Your existing audio file and counters will remain untouched.
-        </p>
+      <!-- UPLOAD MUSIC -->
+      <section class="admin-panel">
+        <p class="eyebrow">NEW RELEASE</p>
+        <h2>Upload music</h2>
 
-        <form id="edit-song-form" class="form-stack">
+        <form id="song-form" class="form-stack">
+          <label>Song title<input id="song-title" required maxlength="100"></label>
+          <label>Artist<input id="song-artist" required maxlength="100"></label>
 
-          <input id="edit-song-id" type="hidden">
-
-          <label>
-            Song title
-            <input id="edit-song-title" required maxlength="100">
-          </label>
-
-          <label>
-            Artist
-            <input id="edit-song-artist" required maxlength="100">
-          </label>
-
-          <label>
-            Music genre
-            <select id="edit-song-genre">
+          <label>Music genre
+            <select id="song-genre">
               <option value="">Choose a genre</option>
-              <option value="Dancehall">Dancehall</option>
-              <option value="Afrobeats">Afrobeats</option>
-              <option value="Hip-Hop/Rap">Hip-Hop/Rap</option>
-              <option value="R&B">R&B</option>
-              <option value="Gospel">Gospel</option>
-              <option value="Reggae">Reggae</option>
-              <option value="Amapiano">Amapiano</option>
-              <option value="Pop">Pop</option>
-              <option value="Local/Malawian">Local/Malawian</option>
-              <option value="Other">Other</option>
+              <option>Dancehall</option><option>Afrobeats</option>
+              <option>Hip-Hop/Rap</option><option>R&amp;B</option>
+              <option>Gospel</option><option>Reggae</option>
+              <option>Amapiano</option><option>Pop</option>
+              <option>Local/Malawian</option><option>Other</option>
             </select>
           </label>
 
-          <label>
-            Lyrics
-            <textarea
-              id="edit-song-lyrics"
-              rows="8"
-              maxlength="15000"
-              placeholder="Paste or edit the song lyrics..."
-            ></textarea>
+          <label>Lyrics (optional)
+            <textarea id="song-lyrics" rows="8" maxlength="15000" placeholder="Paste the song lyrics here..."></textarea>
           </label>
 
-          <label>
-            Change cover artwork (optional)
-            <input id="edit-song-cover" type="file" accept="image/*">
+          <label>Cover image<input id="song-cover" type="file" accept="image/*"></label>
+          <label>Audio file (MP3, WAV, M4A)
+            <input id="song-audio" type="file" accept="audio/mpeg,audio/mp3,audio/wav,audio/x-wav,audio/mp4,audio/aac" required>
           </label>
+          <label>Spotify link (optional)<input id="song-spotify" type="url" placeholder="https://open.spotify.com/…"></label>
+          <label>YouTube link (optional)<input id="song-youtube" type="url" placeholder="https://youtube.com/…"></label>
+          <label>Audiomack link (optional)<input id="song-audiomack" type="url" placeholder="https://audiomack.com/…"></label>
 
-          <label>
-            Spotify link (optional)
-            <input id="edit-song-spotify" type="url" placeholder="https://open.spotify.com/…">
-          </label>
-
-          <label>
-            YouTube link (optional)
-            <input id="edit-song-youtube" type="url" placeholder="https://youtube.com/…">
-          </label>
-
-          <label>
-            Audiomack link (optional)
-            <input id="edit-song-audiomack" type="url" placeholder="https://audiomack.com/…">
-          </label>
-
-          <div class="link-row">
-            <button class="button button-primary" type="submit">
-              Save changes
-            </button>
-
-            <button id="cancel-edit-btn" class="button button-outline" type="button">
-              Cancel
-            </button>
-          </div>
-
+          <button class="button button-primary" type="submit">Publish song</button>
         </form>
-
-        <p id="edit-song-message" class="message" role="status"></p>
-
+        <p id="song-message" class="message" role="status"></p>
       </section>
 
-      <!-- CONTENT MANAGEMENT -->
-      <section class="admin-panel content-manager">
-        <p class="eyebrow">PUBLISHED CONTENT</p>
-        <h2>Manage posts</h2>
+      <!-- NEWS -->
+      <section class="admin-panel">
+        <p class="eyebrow">ANNOUNCEMENT</p>
+        <h2>Publish news</h2>
 
-        <div id="manage-list">
-          <p class="muted">Loading…</p>
-        </div>
+        <form id="news-form" class="form-stack">
+          <label>Headline<input id="news-title" required maxlength="150"></label>
+          <label>News text<textarea id="news-body" rows="6" required maxlength="5000"></textarea></label>
+          <label>News image (optional)<input id="news-image" type="file" accept="image/*"></label>
+          <button class="button button-primary" type="submit">Publish news</button>
+        </form>
+        <p id="news-message" class="message" role="status"></p>
       </section>
+    </div>
 
+    <!-- MUSIC SUBMISSIONS -->
+    <section class="admin-panel content-manager" id="submissions-panel">
+      <p class="eyebrow">ARTIST DEMOS</p>
+      <h2>Music submissions</h2>
+      <p class="muted">Review demos sent by visitors. Approving a submission does not automatically publish its song.</p>
+      <button id="refresh-submissions-btn" class="button button-outline" type="button">Refresh submissions</button>
+      <p id="submissions-message" class="message" role="status"></p>
+      <div id="submissions-list"><p class="muted">Loading submissions…</p></div>
     </section>
 
-  </main>
+    <!-- UPCOMING RELEASES -->
+    <section class="admin-panel content-manager" id="releases-panel">
+      <p class="eyebrow">COMING SOON</p>
+      <h2>Schedule an upcoming release</h2>
+      <p class="muted">Set the exact premiere date and time. Visitors will see a countdown.</p>
 
-  <footer>
-    <p>© <span id="year"></span> Lousic Entertainment</p>
-    <a href="index.html">Public website</a>
-  </footer>
+      <form id="release-form" class="form-stack">
+        <input id="release-id" type="hidden">
 
-  <!-- ADMIN APP SERVICE WORKER -->
-  <script>
-    if ("serviceWorker" in navigator) {
-      window.addEventListener("load", () => {
-        navigator.serviceWorker
-          .register("./admin-sw.js")
-          .catch(error => {
-            console.error("Admin app registration failed:", error);
-          });
-      });
-    }
-  </script>
+        <label>Song title<input id="release-title" maxlength="120" required></label>
+        <label>Artist<input id="release-artist" maxlength="100" required></label>
+
+        <label>Genre
+          <select id="release-genre">
+            <option value="">Choose a genre</option>
+            <option>Dancehall</option><option>Afrobeats</option>
+            <option>Hip-Hop/Rap</option><option>R&amp;B</option>
+            <option>Gospel</option><option>Reggae</option>
+            <option>Amapiano</option><option>Pop</option>
+            <option>Local/Malawian</option><option>Other</option>
+          </select>
+        </label>
+
+        <label>Description (optional)
+          <textarea id="release-description" rows="4" maxlength="2000"></textarea>
+        </label>
+
+        <label>Premiere date and time
+          <input id="release-premiere" type="datetime-local" required>
+        </label>
+
+        <label>Cover artwork (optional)
+          <input id="release-cover" type="file" accept="image/*">
+        </label>
+
+        <label><input id="release-published" type="checkbox" checked> Show this release on the public website</label>
+
+        <div class="link-row">
+          <button class="button button-primary" type="submit">Save release</button>
+          <button id="cancel-release-btn" class="button button-outline" type="button">Clear form</button>
+        </div>
+      </form>
+
+      <p id="release-message" class="message" role="status"></p>
+      <h3>Scheduled releases</h3>
+      <div id="admin-releases-list"><p class="muted">Loading releases…</p></div>
+    </section>
+
+    <!-- ARTIST OF THE WEEK -->
+    <section class="admin-panel content-manager" id="artist-week-panel">
+      <p class="eyebrow">SPOTLIGHT</p>
+      <h2>Artist of the Week</h2>
+      <p class="muted">Feature an artist, their biography and one of their songs.</p>
+
+      <form id="artist-week-form" class="form-stack">
+        <input id="artist-week-id" type="hidden">
+
+        <label>Artist name<input id="artist-week-name" maxlength="100" required></label>
+        <label>Biography<textarea id="artist-week-bio" rows="6" maxlength="3000" required></textarea></label>
+        <label>Artist photo<input id="artist-week-image" type="file" accept="image/*"></label>
+        <label>Featured song title<input id="artist-week-song-title" maxlength="120"></label>
+        <label>Featured song link<input id="artist-week-song-url" type="url" placeholder="https://…"></label>
+        <label>Week starting<input id="artist-week-start" type="date" required></label>
+        <label><input id="artist-week-active" type="checkbox" checked> Display this artist publicly</label>
+
+        <div class="link-row">
+          <button class="button button-primary" type="submit">Save artist</button>
+          <button id="cancel-artist-week-btn" class="button button-outline" type="button">Clear form</button>
+        </div>
+      </form>
+
+      <p id="artist-week-message" class="message" role="status"></p>
+      <h3>Artist entries</h3>
+      <div id="admin-artist-week-list"><p class="muted">Loading artists…</p></div>
+    </section>
+
+    <!-- EDIT SONG -->
+    <section id="edit-song-panel" class="admin-panel content-manager" hidden>
+      <p class="eyebrow">UPDATE RELEASE</p>
+      <h2>Edit song</h2>
+      <p class="muted">Change song information, genre, lyrics, artwork or streaming links. Existing audio and counters remain untouched.</p>
+
+      <form id="edit-song-form" class="form-stack">
+        <input id="edit-song-id" type="hidden">
+        <label>Song title<input id="edit-song-title" required maxlength="100"></label>
+        <label>Artist<input id="edit-song-artist" required maxlength="100"></label>
+
+        <label>Music genre
+          <select id="edit-song-genre">
+            <option value="">Choose a genre</option>
+            <option>Dancehall</option><option>Afrobeats</option>
+            <option>Hip-Hop/Rap</option><option>R&amp;B</option>
+            <option>Gospel</option><option>Reggae</option>
+            <option>Amapiano</option><option>Pop</option>
+            <option>Local/Malawian</option><option>Other</option>
+          </select>
+        </label>
+
+        <label>Lyrics<textarea id="edit-song-lyrics" rows="8" maxlength="15000" placeholder="Paste or edit the song lyrics..."></textarea></label>
+        <label>Change cover artwork (optional)<input id="edit-song-cover" type="file" accept="image/*"></label>
+        <label>Spotify link (optional)<input id="edit-song-spotify" type="url"></label>
+        <label>YouTube link (optional)<input id="edit-song-youtube" type="url"></label>
+        <label>Audiomack link (optional)<input id="edit-song-audiomack" type="url"></label>
+
+        <div class="link-row">
+          <button class="button button-primary" type="submit">Save changes</button>
+          <button id="cancel-edit-btn" class="button button-outline" type="button">Cancel</button>
+        </div>
+      </form>
+      <p id="edit-song-message" class="message" role="status"></p>
+    </section>
+
+    <!-- CONTENT MANAGEMENT -->
+    <section class="admin-panel content-manager">
+      <p class="eyebrow">PUBLISHED CONTENT</p>
+      <h2>Manage posts</h2>
+      <div id="manage-list"><p class="muted">Loading…</p></div>
+    </section>
+
+  </section>
+</main>
+
+<footer>
+  <p>© <span id="year"></span> Lousic Entertainment</p>
+  <a href="index.html">Public website</a>
+</footer>
+
+<script>
+if ("serviceWorker" in navigator) {
+  window.addEventListener("load", () => {
+    navigator.serviceWorker.register("./admin-sw.js").catch(error => {
+      console.error("Admin app registration failed:", error);
+    });
+  });
+}
+</script>
 
 </body>
 </html>
