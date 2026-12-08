@@ -1,0 +1,303 @@
+
+/* LOUSIC PUBLIC FEATURE STYLES */
+
+.feature-section,
+.artist-week-section,
+.submission-section {
+  background: var(--white);
+}
+
+.feature-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 20px;
+}
+
+.release-card {
+  display: flex;
+  gap: 18px;
+  padding: 17px;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: var(--white);
+  min-width: 0;
+  overflow: hidden;
+}
+
+.release-image {
+  width: 155px;
+  min-width: 155px;
+  aspect-ratio: 1;
+  object-fit: cover;
+  border-radius: 10px;
+  background: var(--sky);
+}
+
+.release-placeholder,
+.artist-placeholder {
+  display: grid;
+  place-items: center;
+  font: 700 90px "Space Grotesk", sans-serif;
+  color: #8bb5f4;
+  background: var(--sky);
+}
+
+.release-copy {
+  min-width: 0;
+  flex: 1;
+}
+
+.release-copy h3,
+.artist-feature-copy h3 {
+  font: 700 24px "Space Grotesk", sans-serif;
+  margin: 0 0 7px;
+  overflow-wrap: anywhere;
+}
+
+.release-copy .muted {
+  margin: 0 0 12px;
+}
+
+.feature-description {
+  font-size: 13px;
+  line-height: 1.7;
+  color: var(--muted);
+  overflow-wrap: anywhere;
+}
+
+.premiere-date {
+  font-size: 11px;
+  color: var(--muted);
+  margin: 14px 0 9px;
+}
+
+.countdown-box {
+  background: var(--navy);
+  color: white;
+  padding: 13px;
+  border-radius: 9px;
+  display: grid;
+  gap: 6px;
+}
+
+.countdown-label {
+  color: #9ec2ff;
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: 2px;
+}
+
+.release-countdown {
+  font: 700 17px "Space Grotesk", sans-serif;
+  overflow-wrap: anywhere;
+  font-variant-numeric: tabular-nums;
+}
+
+.artist-feature-card {
+  display: grid;
+  grid-template-columns: minmax(220px, 0.8fr) 1.2fr;
+  gap: 30px;
+  align-items: center;
+  padding: 25px;
+  border: 1px solid var(--line);
+  border-radius: 15px;
+  background: var(--paper);
+}
+
+.artist-feature-image {
+  width: 100%;
+  aspect-ratio: 1 / 1;
+  max-height: 390px;
+  overflow: hidden;
+  border-radius: 12px;
+  background: var(--sky);
+}
+
+.artist-feature-image img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.artist-placeholder {
+  width: 100%;
+  height: 100%;
+}
+
+.artist-feature-copy {
+  min-width: 0;
+}
+
+.artist-feature-copy h3 {
+  font-size: clamp(28px, 4vw, 42px);
+}
+
+.artist-week-date {
+  color: var(--muted);
+  font-size: 11px;
+}
+
+.artist-biography {
+  color: var(--muted);
+  font-size: 14px;
+  line-height: 1.9;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.artist-feature-song {
+  border-top: 1px solid var(--line);
+  padding-top: 17px;
+  margin-top: 20px;
+}
+
+.artist-feature-song p {
+  font: 700 18px "Space Grotesk", sans-serif;
+}
+
+.submission-box {
+  max-width: 720px;
+  padding: 27px;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: var(--paper);
+}
+
+.submission-box .form-stack {
+  margin-top: 20px;
+}
+
+.submission-box .button {
+  width: 100%;
+}
+
+.submission-trap {
+  position: absolute !important;
+  left: -10000px !important;
+  width: 1px !important;
+  height: 1px !important;
+  overflow: hidden !important;
+}
+
+.feature-admin-card {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 18px;
+  padding: 17px 0;
+  border-bottom: 1px solid var(--line);
+}
+
+.feature-admin-card h3 {
+  font: 700 19px "Space Grotesk", sans-serif;
+  margin: 0 0 8px;
+  overflow-wrap: anywhere;
+}
+
+.feature-admin-card p {
+  overflow-wrap: anywhere;
+}
+
+.feature-actions {
+  display: flex;
+  align-items: flex-end;
+  gap: 9px;
+  flex-wrap: wrap;
+}
+
+.feature-status-label {
+  display: grid;
+  gap: 6px;
+  font-size: 11px;
+  font-weight: 700;
+}
+
+.feature-status-label select {
+  border: 1px solid var(--line);
+  border-radius: 7px;
+  padding: 9px;
+  background: var(--white);
+  color: var(--ink);
+  font: 12px "DM Sans", sans-serif;
+  max-width: 150px;
+}
+
+.feature-actions .button {
+  padding: 9px 12px;
+  font-size: 11px;
+}
+
+body[data-theme="dark"] .release-card,
+body[data-theme="dark"] .submission-box {
+  background: #15233a;
+  border-color: var(--line);
+}
+
+body[data-theme="dark"] .artist-feature-card {
+  background: #101c30;
+  border-color: var(--line);
+}
+
+body[data-theme="dark"] .feature-status-label select {
+  background: #101c30;
+  color: #fff;
+}
+
+@media(max-width:760px) {
+  .feature-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .release-card {
+    gap: 13px;
+    padding: 12px;
+  }
+
+  .release-image {
+    width: 115px;
+    min-width: 115px;
+  }
+
+  .release-copy h3 {
+    font-size: 19px;
+  }
+
+  .release-countdown {
+    font-size: 14px;
+  }
+
+  .artist-feature-card {
+    grid-template-columns: 1fr;
+    gap: 20px;
+    padding: 17px;
+  }
+
+  .artist-feature-image {
+    max-height: 320px;
+  }
+
+  .submission-box {
+    padding: 19px;
+  }
+
+  .feature-admin-card {
+    flex-direction: column;
+  }
+
+  .feature-actions {
+    align-items: flex-start;
+  }
+}
+
+@media(max-width:390px) {
+  .release-card {
+    flex-direction: column;
+  }
+
+  .release-image {
+    width: 100%;
+    min-width: 0;
+    max-height: 240px;
+  }
+}
