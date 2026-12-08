@@ -3,6 +3,7 @@
   "use strict";
 
   const cfg = window.LOUSIC_CONFIG || {};
+
   if (!window.supabase || !cfg.supabaseUrl || !cfg.supabaseAnonKey) {
     console.error("Lousic: Supabase configuration is missing.");
     return;
@@ -38,16 +39,15 @@
     if (!value) return null;
     try {
       const url = new URL(value);
-      return ["https:", "http:"].includes(url.protocol)
-        ? url.href
-        : null;
+      return ["https:", "http:"].includes(url.protocol) ? url.href : null;
     } catch {
       return null;
     }
   };
 
   const safeFileName = name =>
-    name.normalize("NFKD")
+    String(name || "file")
+      .normalize("NFKD")
       .replace(/[^a-zA-Z0-9._-]/g, "-")
       .slice(-90);
 
@@ -55,27 +55,20 @@
     if (!value) return "";
     const date = new Date(value);
     if (Number.isNaN(date.getTime())) return "";
-
     const offset = date.getTimezoneOffset() * 60000;
-    return new Date(date.getTime() - offset)
-      .toISOString()
-      .slice(0, 16);
+    return new Date(date.getTime() - offset).toISOString().slice(0, 16);
   }
 
   function formatDate(value) {
     if (!value) return "Date not set";
     const date = new Date(value);
-    return Number.isNaN(date.getTime())
-      ? "Invalid date"
-      : date.toLocaleString();
+    return Number.isNaN(date.getTime()) ? "Invalid date" : date.toLocaleString();
   }
 
   function today() {
     const now = new Date();
     const offset = now.getTimezoneOffset() * 60000;
-    return new Date(now.getTime() - offset)
-      .toISOString()
-      .slice(0, 10);
+    return new Date(now.getTime() - offset).toISOString().slice(0, 10);
   }
 
   async function uploadImage(file, folder) {
@@ -89,8 +82,7 @@
       throw new Error("Images must be 8 MB or smaller.");
     }
 
-    const path =
-      `${folder}/${Date.now()}-${safeFileName(file.name)}`;
+    const path = `${folder}/${Date.now()}-${safeFileName(file.name)}`;
 
     const { error } = await db.storage
       .from("media")
@@ -101,25 +93,18 @@
 
     if (error) throw error;
 
-    const { data } = db.storage
-      .from("media")
-      .getPublicUrl(path);
+    const { data } = db.storage.from("media").getPublicUrl(path);
 
-    return {
-      path,
-      url: data.publicUrl
-    };
+    return { path, url: data.publicUrl };
   }
 
   async function removeUploaded(path) {
     if (!path) return;
-    await db.storage.from("media").remove([path]);
+    const { error } = await db.storage.from("media").remove([path]);
+    if (error) console.warn("Could not remove media file:", error.message);
   }
 
-  // --------------------------------------------------
   // ADMIN ACCESS
-  // --------------------------------------------------
-
   async function checkFeatureAccess() {
     const { data: { session } } = await db.auth.getSession();
 
@@ -129,12 +114,9 @@
     }
 
     const { data, error } = await db.rpc("is_lousic_admin");
-
     authorised = !error && data === true;
 
-    if (authorised) {
-      await loadAllFeatures();
-    }
+    if (authorised) await loadAllFeatures();
   }
 
   async function loadAllFeatures() {
@@ -149,17 +131,33 @@
 
   db.auth.onAuthStateChange((event, session) => {
     authorised = false;
-
-    if (session) {
-      setTimeout(checkFeatureAccess, 100);
-    }
+    if (session) setTimeout(checkFeatureAccess, 100);
   });
 
   checkFeatureAccess();
 
-  // --------------------------------------------------
   // MUSIC SUBMISSIONS
-  // --------------------------------------------------
+  async function getPrivateFileUrl(path) {
+    if (!path) return null;
+
+    const { data, error } = await db.storage
+      .from("music-submissions")
+      .createSignedUrl(path, 3600);
+
+    if (error) throw error;
+    return data.signedUrl;
+  }
+
+  async function deletePrivateFiles(item) {
+    const paths = [item.audio_path, item.cover_path].filter(Boolean);
+    if (!paths.length) return;
+
+    const { error } = await db.storage
+      .from("music-submissions")
+      .remove(paths);
+
+    if (error) throw error;
+  }
 
   async function loadSubmissions() {
     if (!authorised) return;
@@ -175,8 +173,7 @@
       .order("created_at", { ascending: false });
 
     if (error) {
-      list.innerHTML =
-        `<p class="message error">${escapeHtml(error.message)}</p>`;
+      list.innerHTML = `<p class="message error">${escapeHtml(error.message)}</p>`;
       return;
     }
 
@@ -186,45 +183,95 @@
       return;
     }
 
-    list.innerHTML = data.map(item => `
-      <article class="feature-admin-card">
-        <div>
-          <p class="eyebrow">${escapeHtml(item.status.toUpperCase())}</p>
-          <h3>${escapeHtml(item.song_title)}</h3>
-          <p class="muted">
-            Artist: ${escapeHtml(item.artist_name)}
-            ${item.genre ? " · " + escapeHtml(item.genre) : ""}
-          </p>
-          <p class="muted">
-            Email: ${escapeHtml(item.contact_email)}
-          </p>
-          <p class="muted">
-            Submitted: ${escapeHtml(formatDate(item.created_at))}
-          </p>
-          ${item.message ? `<p>${escapeHtml(item.message)}</p>` : ""}
-          <p><a class="text-link" href="${escapeHtml(item.demo_url)}"
-            target="_blank" rel="noopener noreferrer">Open demo ↗</a></p>
-        </div>
+    const cards = await Promise.all(data.map(async item => {
+      let audioUrl = null;
+      let coverUrl = null;
+      let fileError = null;
 
-        <div class="feature-actions">
-          <label class="feature-status-label">
-            Submission status
-            <select class="submission-status" data-id="${escapeHtml(item.id)}">
-              <option value="pending" ${item.status === "pending" ? "selected" : ""}>Pending</option>
-              <option value="reviewing" ${item.status === "reviewing" ? "selected" : ""}>Reviewing</option>
-              <option value="approved" ${item.status === "approved" ? "selected" : ""}>Approved</option>
-              <option value="rejected" ${item.status === "rejected" ? "selected" : ""}>Rejected</option>
-            </select>
-          </label>
-          <button class="delete-btn submission-delete"
-            type="button" data-id="${escapeHtml(item.id)}">Delete</button>
-        </div>
-      </article>
-    `).join("");
+      if (item.audio_path) {
+        try {
+          audioUrl = await getPrivateFileUrl(item.audio_path);
+          if (item.cover_path) {
+            coverUrl = await getPrivateFileUrl(item.cover_path);
+          }
+        } catch (err) {
+          fileError = err.message;
+        }
+      }
+
+      const legacyLink = item.demo_url
+        ? `<p><a class="text-link" href="${escapeHtml(item.demo_url)}" target="_blank" rel="noopener noreferrer">Open demo link ↗</a></p>`
+        : "";
+
+      const audioPreview = audioUrl
+        ? `<div class="submission-audio-preview">
+             <p class="muted">Audio preview</p>
+             <audio controls preload="none" src="${escapeHtml(audioUrl)}"></audio>
+           </div>`
+        : "";
+
+      const coverPreview = coverUrl
+        ? `<p><img src="${escapeHtml(coverUrl)}" alt="Submitted cover artwork"
+             style="width:120px;height:120px;object-fit:cover;border-radius:10px"></p>`
+        : "";
+
+      const fileMessage = fileError
+        ? `<p class="message error">File preview unavailable: ${escapeHtml(fileError)}</p>`
+        : "";
+
+      const canPublish = !!item.audio_path && item.status !== "approved";
+
+      return `
+        <article class="feature-admin-card">
+          <div>
+            <p class="eyebrow">${escapeHtml(String(item.status || "pending").toUpperCase())}</p>
+            <h3>${escapeHtml(item.song_title)}</h3>
+            <p class="muted">
+              Artist: ${escapeHtml(item.artist_name)}
+              ${item.genre ? " · " + escapeHtml(item.genre) : ""}
+            </p>
+            <p class="muted">Email: ${escapeHtml(item.contact_email)}</p>
+            <p class="muted">Submitted: ${escapeHtml(formatDate(item.created_at))}</p>
+            ${item.message ? `<p>${escapeHtml(item.message)}</p>` : ""}
+            ${coverPreview}
+            ${audioPreview}
+            ${legacyLink}
+            ${fileMessage}
+            ${item.status === "approved" && item.audio_path
+              ? '<p class="muted">This submission has already been published.</p>'
+              : ""}
+          </div>
+
+          <div class="feature-actions">
+            <label class="feature-status-label">
+              Submission status
+              <select class="submission-status" data-id="${escapeHtml(item.id)}">
+                <option value="pending" ${item.status === "pending" ? "selected" : ""}>Pending</option>
+                <option value="reviewing" ${item.status === "reviewing" ? "selected" : ""}>Reviewing</option>
+                <option value="approved" ${item.status === "approved" ? "selected" : ""}>Approved</option>
+                <option value="rejected" ${item.status === "rejected" ? "selected" : ""}>Rejected</option>
+              </select>
+            </label>
+
+            ${canPublish
+              ? `<button class="button button-primary submission-publish"
+                   type="button" data-id="${escapeHtml(item.id)}">Upload to website</button>`
+              : ""}
+
+            <button class="delete-btn submission-delete"
+              type="button" data-id="${escapeHtml(item.id)}">Delete</button>
+          </div>
+        </article>
+      `;
+    }));
+
+    list.innerHTML = cards.join("");
 
     list.querySelectorAll(".submission-status").forEach(select => {
+      select.dataset.previous = select.value;
+
       select.addEventListener("change", async () => {
-        const previous = select.dataset.previous || "pending";
+        const previous = select.dataset.previous;
         select.disabled = true;
 
         const { error } = await db
@@ -242,42 +289,202 @@
 
         select.dataset.previous = select.value;
         message("submissions-message", "Submission status updated.");
+        await loadSubmissions();
       });
+    });
 
-      select.dataset.previous = select.value;
+    list.querySelectorAll(".submission-publish").forEach(button => {
+      button.addEventListener("click", () => publishSubmission(button.dataset.id, button));
     });
 
     list.querySelectorAll(".submission-delete").forEach(button => {
-      button.addEventListener("click", async () => {
-        if (!confirm("Delete this music submission?")) return;
-
-        button.disabled = true;
-
-        const { error } = await db
-          .from("music_submissions")
-          .delete()
-          .eq("id", button.dataset.id);
-
-        if (error) {
-          message("submissions-message", error.message, true);
-          button.disabled = false;
-          return;
-        }
-
-        message("submissions-message", "Submission deleted.");
-        await loadSubmissions();
-      });
+      button.addEventListener("click", () => deleteSubmission(button.dataset.id, button));
     });
 
     message("submissions-message", `${data.length} submission(s) found.`);
   }
 
+  async function copyPrivateFileToMedia(privatePath, destinationPath) {
+    const signedUrl = await getPrivateFileUrl(privatePath);
+
+    const response = await fetch(signedUrl);
+    if (!response.ok) throw new Error("Could not retrieve a submitted file.");
+
+    const blob = await response.blob();
+
+    const extension = privatePath.split(".").pop().toLowerCase();
+    const contentTypes = {
+      mp3: "audio/mpeg",
+      wav: "audio/wav",
+      m4a: "audio/mp4",
+      aac: "audio/aac",
+      jpg: "image/jpeg",
+      jpeg: "image/jpeg",
+      png: "image/png",
+      webp: "image/webp"
+    };
+
+    const { error } = await db.storage
+      .from("media")
+      .upload(destinationPath, blob, {
+        upsert: false,
+        contentType: contentTypes[extension] || blob.type || "application/octet-stream"
+      });
+
+    if (error) throw error;
+    return destinationPath;
+  }
+
+  async function publishSubmission(id, button) {
+    if (!authorised || busy) return;
+
+    const { data: item, error: loadError } = await db
+      .from("music_submissions")
+      .select("*")
+      .eq("id", id)
+      .single();
+
+    if (loadError || !item) {
+      message("submissions-message", loadError?.message || "Submission not found.", true);
+      return;
+    }
+
+    if (!item.audio_path) {
+      message("submissions-message", "This submission has no uploaded audio file.", true);
+      return;
+    }
+
+    if (item.status === "approved") {
+      message("submissions-message", "This submission is already marked as published.", true);
+      return;
+    }
+
+    if (!confirm(`Publish "${item.song_title}" by ${item.artist_name} on the public website?`)) {
+      return;
+    }
+
+    busy = true;
+    button.disabled = true;
+    button.textContent = "Publishing…";
+
+    const folder = `songs/${Date.now()}-${safeFileName(item.artist_name)}`;
+    const extension = item.audio_path.split(".").pop().toLowerCase();
+    const audioDestination = `${folder}/${safeFileName(item.song_title)}.${extension}`;
+    let coverDestination = null;
+    let uploadedAudio = false;
+    let uploadedCover = false;
+
+    try {
+      await copyPrivateFileToMedia(item.audio_path, audioDestination);
+      uploadedAudio = true;
+
+      if (item.cover_path) {
+        const coverExtension = item.cover_path.split(".").pop().toLowerCase();
+        coverDestination = `${folder}/cover.${coverExtension}`;
+        await copyPrivateFileToMedia(item.cover_path, coverDestination);
+        uploadedCover = true;
+      }
+
+      const { error: songError } = await db
+        .from("songs")
+        .insert({
+          title: item.song_title,
+          artist: item.artist_name,
+          genre: item.genre || null,
+          audio_path: audioDestination,
+          cover_path: coverDestination
+        });
+
+      if (songError) throw songError;
+
+      // Mark approved before cleanup, so the same submission cannot
+      // accidentally be published again from the normal admin screen.
+      const { error: statusError } = await db
+        .from("music_submissions")
+        .update({ status: "approved" })
+        .eq("id", id);
+
+      if (statusError) {
+        message(
+          "submissions-message",
+          "The song was published, but its submission status could not be updated. Check the public music page before trying again.",
+          true
+        );
+        return;
+      }
+
+      try {
+        await deletePrivateFiles(item);
+        await db.from("music_submissions").delete().eq("id", id);
+      } catch (cleanupError) {
+        console.warn("Published files are safe, but private cleanup failed:", cleanupError);
+      }
+
+      message("submissions-message", "Song published successfully!");
+      await loadSubmissions();
+
+    } catch (error) {
+      console.error("Publish submission:", error);
+
+      if (uploadedAudio) await removeUploaded(audioDestination);
+      if (uploadedCover && coverDestination) await removeUploaded(coverDestination);
+
+      message(
+        "submissions-message",
+        error.message || "Could not publish this submission.",
+        true
+      );
+
+      button.disabled = false;
+      button.textContent = "Upload to website";
+
+    } finally {
+      busy = false;
+    }
+  }
+
+  async function deleteSubmission(id, button) {
+    if (!authorised || busy) return;
+    if (!confirm("Permanently delete this submission and its uploaded files?")) return;
+
+    busy = true;
+    button.disabled = true;
+
+    try {
+      const { data: item, error: loadError } = await db
+        .from("music_submissions")
+        .select("*")
+        .eq("id", id)
+        .single();
+
+      if (loadError) throw loadError;
+
+      if (item.audio_path || item.cover_path) {
+        await deletePrivateFiles(item);
+      }
+
+      const { error } = await db
+        .from("music_submissions")
+        .delete()
+        .eq("id", id);
+
+      if (error) throw error;
+
+      message("submissions-message", "Submission and uploaded files deleted.");
+      await loadSubmissions();
+
+    } catch (error) {
+      message("submissions-message", error.message || "Could not delete submission.", true);
+      button.disabled = false;
+
+    } finally {
+      busy = false;
+    }
+  }
+
   $("refresh-submissions-btn")?.addEventListener("click", loadSubmissions);
 
-  // --------------------------------------------------
   // UPCOMING RELEASES
-  // --------------------------------------------------
-
   function clearReleaseForm() {
     $("release-form").reset();
     $("release-id").value = "";
@@ -312,7 +519,6 @@
 
       const releaseId = $("release-id").value;
       const coverFile = $("release-cover").files[0];
-
       let coverUrl = null;
 
       if (coverFile) {
@@ -336,32 +542,19 @@
 
       if (coverUrl) payload.cover_url = coverUrl;
 
-      let result;
-
-      if (releaseId) {
-        result = await db
-          .from("upcoming_releases")
-          .update(payload)
-          .eq("id", releaseId);
-      } else {
-        result = await db
-          .from("upcoming_releases")
-          .insert(payload);
-      }
+      const result = releaseId
+        ? await db.from("upcoming_releases").update(payload).eq("id", releaseId)
+        : await db.from("upcoming_releases").insert(payload);
 
       if (result.error) throw result.error;
 
       saved = true;
       clearReleaseForm();
       message("release-message", "Upcoming release saved successfully.");
-
       await loadReleases();
 
     } catch (error) {
-      if (!saved && newImagePath) {
-        await removeUploaded(newImagePath);
-      }
-
+      if (!saved && newImagePath) await removeUploaded(newImagePath);
       message("release-message", error.message || "Could not save release.", true);
 
     } finally {
@@ -384,8 +577,7 @@
       .order("premiere_at", { ascending: true });
 
     if (error) {
-      list.innerHTML =
-        `<p class="message error">${escapeHtml(error.message)}</p>`;
+      list.innerHTML = `<p class="message error">${escapeHtml(error.message)}</p>`;
       return;
     }
 
@@ -404,10 +596,8 @@
           ${item.genre ? `<p class="muted">${escapeHtml(item.genre)}</p>` : ""}
         </div>
         <div class="feature-actions">
-          <button class="button button-outline release-edit"
-            type="button" data-id="${escapeHtml(item.id)}">Edit</button>
-          <button class="delete-btn release-delete"
-            type="button" data-id="${escapeHtml(item.id)}">Delete</button>
+          <button class="button button-outline release-edit" type="button" data-id="${escapeHtml(item.id)}">Edit</button>
+          <button class="delete-btn release-delete" type="button" data-id="${escapeHtml(item.id)}">Delete</button>
         </div>
       </article>
     `).join("");
@@ -443,11 +633,7 @@
     $("release-cover").value = "";
 
     message("release-message", "Editing: " + data.title);
-
-    $("releases-panel").scrollIntoView({
-      behavior: "smooth",
-      block: "start"
-    });
+    $("releases-panel").scrollIntoView({ behavior: "smooth", block: "start" });
   }
 
   async function deleteRelease(id) {
@@ -467,10 +653,7 @@
     await loadReleases();
   }
 
-  // --------------------------------------------------
   // ARTIST OF THE WEEK
-  // --------------------------------------------------
-
   function clearArtistForm() {
     $("artist-week-form").reset();
     $("artist-week-id").value = "";
@@ -481,188 +664,6 @@
   }
 
   $("artist-week-start").value = today();
-
   $("cancel-artist-week-btn")?.addEventListener("click", clearArtistForm);
 
-  $("artist-week-form")?.addEventListener("submit", async event => {
-    event.preventDefault();
-
-    if (!authorised || busy) return;
-    busy = true;
-
-    const button = $("artist-week-form").querySelector('button[type="submit"]');
-    button.disabled = true;
-
-    let newImagePath = null;
-    let saved = false;
-
-    try {
-      message("artist-week-message", "Saving artist…");
-
-      const songUrlInput = $("artist-week-song-url").value.trim();
-      const songUrl = validUrl(songUrlInput);
-
-      if (songUrlInput && !songUrl) {
-        throw new Error("Enter a valid featured song link beginning with http:// or https://.");
-      }
-
-      const artistId = $("artist-week-id").value;
-      const imageFile = $("artist-week-image").files[0];
-
-      let imageUrl = null;
-
-      if (imageFile) {
-        const uploaded = await uploadImage(imageFile, "artists");
-        newImagePath = uploaded.path;
-        imageUrl = uploaded.url;
-      }
-
-      const payload = {
-        artist_name: $("artist-week-name").value.trim(),
-        biography: $("artist-week-bio").value.trim(),
-        featured_song_title: $("artist-week-song-title").value.trim() || null,
-        featured_song_url: songUrl,
-        week_start: $("artist-week-start").value,
-        active: $("artist-week-active").checked
-      };
-
-      if (!payload.artist_name || !payload.biography || !payload.week_start) {
-        throw new Error("Complete the artist name, biography and week starting date.");
-      }
-
-      if (imageUrl) payload.image_url = imageUrl;
-
-      let result;
-
-      if (artistId) {
-        result = await db
-          .from("artist_of_week")
-          .update(payload)
-          .eq("id", artistId);
-      } else {
-        result = await db
-          .from("artist_of_week")
-          .insert(payload);
-      }
-
-      if (result.error) throw result.error;
-
-      saved = true;
-      clearArtistForm();
-      message("artist-week-message", "Artist of the Week saved successfully.");
-
-      await loadArtists();
-
-    } catch (error) {
-      if (!saved && newImagePath) {
-        await removeUploaded(newImagePath);
-      }
-
-      message("artist-week-message", error.message || "Could not save artist.", true);
-
-    } finally {
-      busy = false;
-      button.disabled = false;
-    }
-  });
-
-  async function loadArtists() {
-    if (!authorised) return;
-
-    const list = $("admin-artist-week-list");
-    if (!list) return;
-
-    list.innerHTML = '<p class="muted">Loading artists…</p>';
-
-    const { data, error } = await db
-      .from("artist_of_week")
-      .select("*")
-      .order("week_start", { ascending: false });
-
-    if (error) {
-      list.innerHTML =
-        `<p class="message error">${escapeHtml(error.message)}</p>`;
-      return;
-    }
-
-    if (!data || !data.length) {
-      list.innerHTML = '<p class="muted">No Artist of the Week entries yet.</p>';
-      return;
-    }
-
-    list.innerHTML = data.map(item => `
-      <article class="feature-admin-card">
-        <div>
-          <p class="eyebrow">${item.active ? "ACTIVE" : "HIDDEN"}</p>
-          <h3>${escapeHtml(item.artist_name)}</h3>
-          <p class="muted">Week starting: ${escapeHtml(item.week_start)}</p>
-          <p>${escapeHtml(item.biography)}</p>
-          ${item.featured_song_title
-            ? `<p class="muted">Featured song: ${escapeHtml(item.featured_song_title)}</p>`
-            : ""}
-        </div>
-        <div class="feature-actions">
-          <button class="button button-outline artist-edit"
-            type="button" data-id="${escapeHtml(item.id)}">Edit</button>
-          <button class="delete-btn artist-delete"
-            type="button" data-id="${escapeHtml(item.id)}">Delete</button>
-        </div>
-      </article>
-    `).join("");
-
-    list.querySelectorAll(".artist-edit").forEach(button => {
-      button.addEventListener("click", () => editArtist(button.dataset.id));
-    });
-
-    list.querySelectorAll(".artist-delete").forEach(button => {
-      button.addEventListener("click", () => deleteArtist(button.dataset.id));
-    });
-  }
-
-  async function editArtist(id) {
-    const { data, error } = await db
-      .from("artist_of_week")
-      .select("*")
-      .eq("id", id)
-      .single();
-
-    if (error) {
-      message("artist-week-message", error.message, true);
-      return;
-    }
-
-    $("artist-week-id").value = data.id;
-    $("artist-week-name").value = data.artist_name || "";
-    $("artist-week-bio").value = data.biography || "";
-    $("artist-week-song-title").value = data.featured_song_title || "";
-    $("artist-week-song-url").value = data.featured_song_url || "";
-    $("artist-week-start").value = data.week_start || today();
-    $("artist-week-active").checked = !!data.active;
-    $("artist-week-image").value = "";
-
-    message("artist-week-message", "Editing: " + data.artist_name);
-
-    $("artist-week-panel").scrollIntoView({
-      behavior: "smooth",
-      block: "start"
-    });
-  }
-
-  async function deleteArtist(id) {
-    if (!confirm("Delete this Artist of the Week entry?")) return;
-
-    const { error } = await db
-      .from("artist_of_week")
-      .delete()
-      .eq("id", id);
-
-    if (error) {
-      message("artist-week-message", error.message, true);
-      return;
-    }
-
-    message("artist-week-message", "Artist entry deleted.");
-    await loadArtists();
-  }
-
-})();
+  $("artist-week-form")?.addE
