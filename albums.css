@@ -1,0 +1,141 @@
+.album-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 20px;
+}
+
+.album-card {
+  display: flex;
+  gap: 18px;
+  padding: 17px;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: var(--white);
+  min-width: 0;
+}
+
+.album-cover {
+  width: 150px;
+  min-width: 150px;
+  aspect-ratio: 1;
+  border-radius: 10px;
+  overflow: hidden;
+  background: var(--sky);
+  display: grid;
+  place-items: center;
+}
+
+.album-cover img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.album-cover span {
+  font: 700 85px "Space Grotesk", sans-serif;
+  color: #8bb5f4;
+}
+
+.album-info {
+  flex: 1;
+  min-width: 0;
+}
+
+.album-info h3 {
+  margin: 0 0 5px;
+  font: 700 22px "Space Grotesk", sans-serif;
+}
+
+.album-info .muted {
+  margin: 0 0 8px;
+}
+
+.album-meta {
+  font-size: 11px;
+  color: var(--muted);
+}
+
+.album-tracklist {
+  margin-top: 13px;
+  border-top: 1px solid var(--line);
+  padding-top: 12px;
+}
+
+.album-tracklist summary {
+  color: var(--blue);
+  font-weight: 700;
+  font-size: 12px;
+  cursor: pointer;
+}
+
+.album-tracks {
+  display: grid;
+  gap: 13px;
+  margin-top: 14px;
+}
+
+.album-track {
+  display: flex;
+  gap: 10px;
+  align-items: flex-start;
+}
+
+.track-number {
+  font-weight: 700;
+  color: var(--blue);
+  font-size: 12px;
+  padding-top: 4px;
+}
+
+.track-details {
+  min-width: 0;
+  flex: 1;
+}
+
+.track-details strong {
+  display: block;
+  font-size: 12px;
+  margin-bottom: 6px;
+}
+
+.track-details audio {
+  width: 100%;
+  height: 35px;
+}
+
+body[data-theme="dark"] .album-card {
+  background: #101c30;
+  border-color: var(--line);
+}
+
+@media(max-width:760px) {
+  .album-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .album-card {
+    gap: 12px;
+    padding: 12px;
+  }
+
+  .album-cover {
+    width: 105px;
+    min-width: 105px;
+  }
+
+  .album-info h3 {
+    font-size: 17px;
+  }
+}
+
+@media(max-width:390px) {
+  .album-card {
+    flex-direction: column;
+  }
+
+  .album-cover {
+    width: 100%;
+    min-width: 0;
+    max-height: 250px;
+  }
+}
