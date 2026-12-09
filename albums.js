@@ -42,8 +42,7 @@
     return `${minutes}:${String(remaining).padStart(2, "0")}`;
   }
 
-  // ONE AUDIO TRACK AT A TIME ACROSS THE WHOLE WEBSITE.
-  // This also coordinates album players with the Latest Music players.
+  // ONLY ONE AUDIO TRACK AT A TIME ACROSS THE WEBSITE.
   document.addEventListener("play", event => {
     const playingAudio = event.target;
 
@@ -64,6 +63,29 @@
     const duration = track.querySelector(".total-time");
 
     if (!audio || !playButton || !progress) return;
+
+    // Count the first successful play of this track on this page.
+    let streamCounted = false;
+
+    audio.addEventListener("playing", async () => {
+      if (streamCounted) return;
+      streamCounted = true;
+
+      const songId = track.dataset.songId;
+
+      if (!songId) {
+        console.error("Album track is missing its song ID.");
+        return;
+      }
+
+      const { error } = await db.rpc("record_song_stream", {
+        p_song_id: songId
+      });
+
+      if (error) {
+        console.error("Album stream counter error:", error.message);
+      }
+    });
 
     playButton.addEventListener("click", async () => {
       if (audio.paused) {
@@ -201,7 +223,9 @@
           const audioUrl = mediaUrl(song.audio_path);
 
           return `
-            <div class="album-track">
+            <div class="album-track"
+              data-song-id="${escapeHtml(song.id)}">
+
               <span class="track-number">${track.track_number}.</span>
 
               <div class="track-details">
