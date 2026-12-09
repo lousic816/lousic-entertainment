@@ -3,7 +3,6 @@
   "use strict";
 
   const cfg = window.LOUSIC_CONFIG || {};
-
   const container = document.getElementById("albums-list");
 
   if (!container) return;
@@ -31,11 +30,93 @@
   function mediaUrl(path) {
     if (!path) return "";
 
-    const result = db.storage
-      .from("media")
-      .getPublicUrl(path);
+    return db.storage.from("media").getPublicUrl(path).data?.publicUrl || "";
+  }
 
-    return result.data?.publicUrl || "";
+  function formatTime(seconds) {
+    if (!Number.isFinite(seconds)) return "0:00";
+
+    const minutes = Math.floor(seconds / 60);
+    const remaining = Math.floor(seconds % 60);
+
+    return `${minutes}:${String(remaining).padStart(2, "0")}`;
+  }
+
+  // ONE AUDIO TRACK AT A TIME ACROSS THE WHOLE WEBSITE.
+  // This also coordinates album players with the Latest Music players.
+  document.addEventListener("play", event => {
+    const playingAudio = event.target;
+
+    if (!(playingAudio instanceof HTMLAudioElement)) return;
+
+    document.querySelectorAll("audio").forEach(audio => {
+      if (audio !== playingAudio) {
+        audio.pause();
+      }
+    });
+  }, true);
+
+  function setupAlbumPlayer(track) {
+    const audio = track.querySelector(".song-audio");
+    const playButton = track.querySelector(".player-play");
+    const progress = track.querySelector(".player-progress");
+    const currentTime = track.querySelector(".current-time");
+    const duration = track.querySelector(".total-time");
+
+    if (!audio || !playButton || !progress) return;
+
+    playButton.addEventListener("click", async () => {
+      if (audio.paused) {
+        try {
+          await audio.play();
+        } catch (error) {
+          console.error("Album playback error:", error);
+        }
+      } else {
+        audio.pause();
+      }
+    });
+
+    audio.addEventListener("play", () => {
+      playButton.textContent = "Ⅱ";
+      playButton.setAttribute("aria-label", "Pause track");
+    });
+
+    audio.addEventListener("pause", () => {
+      playButton.textContent = "▶";
+      playButton.setAttribute("aria-label", "Play track");
+    });
+
+    audio.addEventListener("ended", () => {
+      playButton.textContent = "▶";
+      playButton.setAttribute("aria-label", "Play track");
+      progress.value = 0;
+      currentTime.textContent = "0:00";
+    });
+
+    audio.addEventListener("loadedmetadata", () => {
+      duration.textContent = formatTime(audio.duration);
+    });
+
+    audio.addEventListener("timeupdate", () => {
+      if (!Number.isFinite(audio.duration) || audio.duration <= 0) return;
+
+      progress.value = (audio.currentTime / audio.duration) * 100;
+      currentTime.textContent = formatTime(audio.currentTime);
+      duration.textContent = formatTime(audio.duration);
+    });
+
+    progress.addEventListener("input", () => {
+      if (Number.isFinite(audio.duration) && audio.duration > 0) {
+        audio.currentTime =
+          (Number(progress.value) / 100) * audio.duration;
+      }
+    });
+
+    audio.addEventListener("error", () => {
+      const message = track.querySelector(".audio-error");
+      if (message) message.hidden = false;
+    });
   }
 
   function showError(message) {
@@ -53,7 +134,6 @@
       '<p class="empty-state">Loading albums…</p>';
 
     try {
-      // STEP 1: Load the albums.
       const { data: albums, error: albumsError } = await db
         .from("albums")
         .select("*")
@@ -69,7 +149,6 @@
 
       const albumIds = albums.map(album => album.id);
 
-      // STEP 2: Load the track order separately.
       const { data: trackRows, error: tracksError } = await db
         .from("album_tracks")
         .select("album_id,song_id,track_number")
@@ -81,7 +160,6 @@
       const tracks = trackRows || [];
       const songIds = [...new Set(tracks.map(track => track.song_id))];
 
-      // STEP 3: Load the actual song information.
       let songs = [];
 
       if (songIds.length > 0) {
@@ -99,7 +177,6 @@
         songs.map(song => [String(song.id), song])
       );
 
-      // STEP 4: Build the album cards.
       container.innerHTML = albums.map(album => {
         const albumTracks = tracks
           .filter(track => String(track.album_id) === String(album.id))
@@ -121,7 +198,7 @@
             `;
           }
 
-          const audio = mediaUrl(song.audio_path);
+          const audioUrl = mediaUrl(song.audio_path);
 
           return `
             <div class="album-track">
@@ -131,13 +208,39 @@
                 <strong>${escapeHtml(song.title)}</strong>
 
                 ${
-                  audio
+                  audioUrl
                     ? `
                       <audio
-                        controls
+                        class="song-audio"
                         preload="none"
-                        src="${escapeHtml(audio)}">
+                        src="${escapeHtml(audioUrl)}">
                       </audio>
+
+                      <div class="custom-player">
+                        <div class="player-controls">
+                          <button
+                            type="button"
+                            class="player-play"
+                            aria-label="Play track">
+                            ▶
+                          </button>
+                        </div>
+
+                        <input
+                          type="range"
+                          class="player-progress"
+                          min="0"
+                          max="100"
+                          value="0"
+                          step="0.1"
+                          aria-label="Track progress">
+
+                        <div class="player-time">
+                          <span class="current-time">0:00</span>
+                          <span class="total-time">0:00</span>
+                        </div>
+                      </div>
+
                       <small class="audio-error" hidden>
                         This audio file could not be played.
                       </small>
@@ -198,13 +301,7 @@
         `;
       }).join("");
 
-      // Show a helpful message if an audio file fails to load.
-      container.querySelectorAll(".album-track audio").forEach(audio => {
-        audio.addEventListener("error", () => {
-          const message = audio.nextElementSibling;
-          if (message) message.hidden = false;
-        });
-      });
+      container.querySelectorAll(".album-track").forEach(setupAlbumPlayer);
 
     } catch (error) {
       showError(error.message || "An unexpected error occurred.");
