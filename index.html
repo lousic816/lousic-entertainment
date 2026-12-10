@@ -5,12 +5,13 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#071a36">
-  <meta name="description" content="Discover the latest music, releases, albums, EPs, news and artists from Lousic Entertainment.">
+  <meta name="description" content="Discover music, releases, albums, EPs and artists from Lousic Entertainment.">
   <title>Lousic Entertainment</title>
   <link rel="stylesheet" href="styles.css">
   <link rel="stylesheet" href="albums.css">
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="config.js"></script>
+  <script defer src="downloads.js"></script>
   <script defer src="app.js"></script>
   <script defer src="public-features.js"></script>
   <script defer src="albums.js"></script>
@@ -27,7 +28,6 @@
     <a href="#upcoming">Upcoming</a>
     <a href="#artist-week">Artist</a>
     <a href="#submit-music">Submit Music</a>
-    <a href="#news">News</a>
     <a class="social-link" href="https://youtube.com/@lousic816?si=S-GPf7uNLvqoHZlx" target="_blank" rel="noopener noreferrer">YouTube</a>
     <a class="social-link" href="https://www.facebook.com/share/1F8PQPMZUb/" target="_blank" rel="noopener noreferrer">Facebook</a>
     <button type="button" id="theme-toggle" aria-label="Switch theme">🌙 Dark mode</button>
@@ -48,7 +48,7 @@
 <main>
   <section class="hero">
     <div class="hero-copy">
-      <p class="eyebrow">INDEPENDENT MUSIC • NEWS • CULTURE</p>
+      <p class="eyebrow">INDEPENDENT MUSIC • NEW RELEASES • CULTURE</p>
       <h1>New sounds.<br><span>New stories.</span></h1>
       <p class="hero-intro">Discover the latest music, releases and updates from Lousic Entertainment.</p>
       <a class="button button-light" href="#music">Explore music <span>↘</span></a>
@@ -158,13 +158,6 @@
     </div>
   </section>
 
-  <section class="news-band" id="news">
-    <div class="section-heading">
-      <div><p class="eyebrow">WHAT'S HAPPENING</p><h2>Latest news</h2></div>
-      <p class="section-note">Announcements, stories and updates.</p>
-    </div>
-    <div id="news-list" class="news-grid"><p class="empty-state">Loading news…</p></div>
-  </section>
 </main>
 
 <footer>
