@@ -1,15 +1,15 @@
-
 (() => {
-  "use strict";
-
   const cfg = window.LOUSIC_CONFIG || {};
   const container = document.getElementById("albums-list");
 
   if (!container) return;
 
-  if (!window.supabase || !cfg.supabaseUrl || !cfg.supabaseAnonKey) {
+  const ready = window.supabase && cfg.supabaseUrl && cfg.supabaseAnonKey &&
+    !cfg.supabaseAnonKey.includes("PASTE_");
+
+  if (!ready) {
     container.innerHTML =
-      '<p class="empty-state">The music database is not configured correctly.</p>';
+      '<p class="empty-state">Connect Supabase in config.js to load albums.</p>';
     return;
   }
 
@@ -18,42 +18,25 @@
     cfg.supabaseAnonKey
   );
 
-  const escapeHtml = value =>
-    String(value ?? "").replace(/[&<>"']/g, character => ({
-      "&": "&amp;",
-      "<": "&lt;",
-      ">": "&gt;",
-      '"': "&quot;",
-      "'": "&#39;"
-    }[character]));
+  const escapeHtml = value => String(value ?? "").replace(/[&<>"']/g, c => ({
+    "&": "&amp;",
+    "<": "&lt;",
+    ">": "&gt;",
+    '"': "&quot;",
+    "'": "&#39;"
+  }[c]));
 
-  function mediaUrl(path) {
+  const mediaUrl = path => {
     if (!path) return "";
-
-    return db.storage.from("media").getPublicUrl(path).data?.publicUrl || "";
-  }
+    return db.storage.from("media").getPublicUrl(path).data.publicUrl;
+  };
 
   function formatTime(seconds) {
     if (!Number.isFinite(seconds)) return "0:00";
-
     const minutes = Math.floor(seconds / 60);
     const remaining = Math.floor(seconds % 60);
-
     return `${minutes}:${String(remaining).padStart(2, "0")}`;
   }
-
-  // ONLY ONE AUDIO TRACK AT A TIME ACROSS THE WEBSITE.
-  document.addEventListener("play", event => {
-    const playingAudio = event.target;
-
-    if (!(playingAudio instanceof HTMLAudioElement)) return;
-
-    document.querySelectorAll("audio").forEach(audio => {
-      if (audio !== playingAudio) {
-        audio.pause();
-      }
-    });
-  }, true);
 
   function setupAlbumPlayer(track) {
     const audio = track.querySelector(".song-audio");
@@ -187,7 +170,7 @@
       if (songIds.length > 0) {
         const { data: songRows, error: songsError } = await db
           .from("songs")
-          .select("id,title,artist,audio_path")
+          .select("id,title,artist,audio_path,cover_path")
           .in("id", songIds);
 
         if (songsError) throw songsError;
@@ -265,6 +248,10 @@
                         </div>
                       </div>
 
+                      <button type="button" class="button button-light album-download-button">
+                        Download
+                      </button>
+
                       <small class="audio-error" hidden>
                         This audio file could not be played.
                       </small>
@@ -281,7 +268,7 @@
         }).join("");
 
         return `
-          <article class="album-card">
+          <article class="album-card" data-album-id="${escapeHtml(album.id)}">
             <div class="album-cover">
               ${
                 cover
@@ -326,6 +313,39 @@
       }).join("");
 
       container.querySelectorAll(".album-track").forEach(setupAlbumPlayer);
+
+      container.querySelectorAll(".album-track").forEach(track => {
+        const song = songMap.get(String(track.dataset.songId));
+        const album = albums.find(item =>
+          String(item.id) === String(track.closest(".album-card")?.dataset.albumId)
+        );
+        const button = track.querySelector(".album-download-button");
+        if (!song || !button) return;
+
+        button.addEventListener("click", async () => {
+          button.disabled = true;
+          button.textContent = "Preparing...";
+          try {
+            const result = await window.LOUSIC_DOWNLOADS.download({
+              audioUrl: mediaUrl(song.audio_path),
+              coverUrl: mediaUrl(album?.cover_path || song.cover_path),
+              artist: song.artist || album?.artist || "",
+              title: song.title,
+              album: album?.title || "",
+              audioPath: song.audio_path
+            });
+            button.textContent = result.embeddedArtwork
+              ? "Downloaded with artwork"
+              : "Downloaded";
+          } catch (error) {
+            console.error("Album track download:", error);
+            button.textContent = "Download failed";
+          } finally {
+            button.disabled = false;
+            setTimeout(() => { button.textContent = "Download"; }, 3000);
+          }
+        });
+      });
 
     } catch (error) {
       showError(error.message || "An unexpected error occurred.");
