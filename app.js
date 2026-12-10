@@ -1,11 +1,9 @@
-
 (() => {
   const cfg = window.LOUSIC_CONFIG || {};
   const ready = window.supabase && cfg.supabaseUrl && cfg.supabaseAnonKey &&
     !cfg.supabaseAnonKey.includes("PASTE_");
 
   const musicEl = document.getElementById("music-list");
-  const newsEl = document.getElementById("news-list");
   const yearEl = document.getElementById("year");
   const themeToggle = document.getElementById("theme-toggle");
 
@@ -64,9 +62,6 @@
   if (!ready) {
     musicEl.innerHTML =
       '<p class="empty-state">Add your Supabase anon/publishable key in <strong>config.js</strong> to show published music.</p>';
-
-    newsEl.innerHTML =
-      '<p class="empty-state">Add your Supabase key in <strong>config.js</strong> to show published news.</p>';
 
     return;
   }
@@ -145,7 +140,6 @@
 
   function ratingSummary(songId, ratings) {
     const songRatings = ratings.filter(r => r.song_id === songId);
-
     const total = songRatings.length;
 
     const average = total
@@ -156,11 +150,7 @@
       item => item.visitor_id === visitorId
     )?.rating || 0;
 
-    return {
-      total,
-      average,
-      ownRating
-    };
+    return { total, average, ownRating };
   }
 
   function ratingMarkup(song, ratings) {
@@ -181,7 +171,6 @@
 
         <div class="rating-controls">
           <span>Rate this song:</span>
-
           <div class="rating-buttons" role="group" aria-label="Rate ${escapeHtml(song.title)}">
             ${[1, 2, 3, 4, 5].map(number => `
               <button
@@ -303,38 +292,20 @@
     });
   }
 
-  // DOWNLOAD SONG
+  // DOWNLOAD SONG WITH EMBEDDED COVER ART FOR MP3 FILES
   async function downloadSong(song, button, counter) {
     button.disabled = true;
     button.textContent = "Preparing...";
 
     try {
-      const response = await fetch(media(song.audio_path));
-
-      if (!response.ok) {
-        throw new Error("Could not download this song.");
-      }
-
-      const blob = await response.blob();
-
-      const extension = (
-        song.audio_path.split(".").pop().split("?")[0] || "mp3"
-      ).toLowerCase();
-
-      const filename =
-        `${safeFilename(song.artist)} - ${safeFilename(song.title)}.${extension}`;
-
-      const objectUrl = URL.createObjectURL(blob);
-      const anchor = document.createElement("a");
-
-      anchor.href = objectUrl;
-      anchor.download = filename;
-
-      document.body.appendChild(anchor);
-      anchor.click();
-      anchor.remove();
-
-      setTimeout(() => URL.revokeObjectURL(objectUrl), 10000);
+      const result = await window.LOUSIC_DOWNLOADS.download({
+        audioUrl: media(song.audio_path),
+        coverUrl: song.cover_path ? media(song.cover_path) : "",
+        artist: song.artist,
+        title: song.title,
+        album: "",
+        audioPath: song.audio_path
+      });
 
       const counted = await countEvent(
         "increment_song_download",
@@ -345,7 +316,9 @@
         counter.textContent = Number(counter.textContent) + 1;
       }
 
-      button.textContent = "Downloaded";
+      button.textContent = result.embeddedArtwork
+        ? "Downloaded with artwork"
+        : "Downloaded";
 
     } catch (error) {
       console.error(error);
@@ -356,7 +329,7 @@
 
       setTimeout(() => {
         button.textContent = "Download";
-      }, 2500);
+      }, 3000);
     }
   }
 
@@ -440,17 +413,11 @@
     });
   }
 
-  // LOAD MUSIC AND NEWS
+  // LOAD MUSIC
   async function load() {
-    const [songs, news] = await Promise.all([
-      db.from("songs")
-        .select("*")
-        .order("created_at", { ascending: false }),
-
-      db.from("news")
-        .select("*")
-        .order("created_at", { ascending: false })
-    ]);
+    const songs = await db.from("songs")
+      .select("*")
+      .order("created_at", { ascending: false });
 
     // MUSIC
     if (songs.error) {
@@ -588,76 +555,6 @@
 
       scrollToSharedSong();
       window.addEventListener("hashchange", scrollToSharedSong);
-    }
-
-    // NEWS
-    if (news.error) {
-      newsEl.innerHTML =
-        `<p class="empty-state">Could not load news: ${escapeHtml(news.error.message)}</p>`;
-
-    } else if (!news.data.length) {
-      newsEl.innerHTML =
-        '<p class="empty-state">No news posted yet.</p>';
-
-    } else {
-      newsEl.innerHTML = news.data.map(n => `
-        <article class="news-card">
-          ${n.image_path
-            ? `<img class="news-image" src="${escapeHtml(media(n.image_path))}" alt="">`
-            : ""}
-
-          <div class="news-copy">
-            <p class="eyebrow">${new Date(n.created_at).toLocaleDateString()}</p>
-
-            <h3>${escapeHtml(n.title)}</h3>
-
-            <p>${escapeHtml(n.body).replace(/\n/g, "<br>")}</p>
-
-            <p class="news-stats">
-              👁 <span class="view-count">${Number(n.view_count || 0)}</span> views
-            </p>
-          </div>
-        </article>
-      `).join("");
-
-      const cards = newsEl.querySelectorAll(".news-card");
-
-      cards.forEach((card, index) => {
-        const newsItem = news.data[index];
-        const counter = card.querySelector(".view-count");
-
-        let counted = false;
-
-        const recordView = async () => {
-          if (counted) return;
-          counted = true;
-
-          const success = await countEvent(
-            "increment_news_view",
-            newsItem.id
-          );
-
-          if (success) {
-            counter.textContent = Number(counter.textContent) + 1;
-          }
-        };
-
-        if ("IntersectionObserver" in window) {
-          const observer = new IntersectionObserver(entries => {
-            entries.forEach(entry => {
-              if (entry.isIntersecting) {
-                recordView();
-                observer.disconnect();
-              }
-            });
-          }, { threshold: 0.4 });
-
-          observer.observe(card);
-
-        } else {
-          recordView();
-        }
-      });
     }
   }
 
