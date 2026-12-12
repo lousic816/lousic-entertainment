@@ -1,4 +1,7 @@
+
 (() => {
+  "use strict";
+
   const cfg = window.LOUSIC_CONFIG || {};
   const container = document.getElementById("albums-list");
 
@@ -28,6 +31,7 @@
 
   const mediaUrl = path => {
     if (!path) return "";
+    if (/^https?:\/\//i.test(path)) return path;
     return db.storage.from("media").getPublicUrl(path).data.publicUrl;
   };
 
@@ -38,6 +42,9 @@
     return `${minutes}:${String(remaining).padStart(2, "0")}`;
   }
 
+  // Only one track can play at a time across the album player.
+  let activeAudio = null;
+
   function setupAlbumPlayer(track) {
     const audio = track.querySelector(".song-audio");
     const playButton = track.querySelector(".player-play");
@@ -47,7 +54,6 @@
 
     if (!audio || !playButton || !progress) return;
 
-    // Count the first successful play of this track on this page.
     let streamCounted = false;
 
     audio.addEventListener("playing", async () => {
@@ -56,10 +62,7 @@
 
       const songId = track.dataset.songId;
 
-      if (!songId) {
-        console.error("Album track is missing its song ID.");
-        return;
-      }
+      if (!songId) return;
 
       const { error } = await db.rpc("record_song_stream", {
         p_song_id: songId
@@ -72,6 +75,12 @@
 
     playButton.addEventListener("click", async () => {
       if (audio.paused) {
+        if (activeAudio && activeAudio !== audio) {
+          activeAudio.pause();
+        }
+
+        activeAudio = audio;
+
         try {
           await audio.play();
         } catch (error) {
@@ -83,6 +92,11 @@
     });
 
     audio.addEventListener("play", () => {
+      if (activeAudio && activeAudio !== audio) {
+        activeAudio.pause();
+      }
+
+      activeAudio = audio;
       playButton.textContent = "Ⅱ";
       playButton.setAttribute("aria-label", "Pause track");
     });
@@ -97,6 +111,10 @@
       playButton.setAttribute("aria-label", "Play track");
       progress.value = 0;
       currentTime.textContent = "0:00";
+
+      if (activeAudio === audio) {
+        activeAudio = null;
+      }
     });
 
     audio.addEventListener("loadedmetadata", () => {
@@ -132,6 +150,49 @@
         Albums could not be loaded: ${escapeHtml(message)}
       </p>
     `;
+  }
+
+  async function shareAlbum(album, button) {
+    const albumUrl = new URL(window.location.href);
+    albumUrl.hash = `album-${album.id}`;
+
+    const shareData = {
+      title: `${album.artist} - ${album.title}`,
+      text: `Listen to ${album.title} by ${album.artist} on Lousic Entertainment.`,
+      url: albumUrl.href
+    };
+
+    try {
+      if (navigator.share) {
+        await navigator.share(shareData);
+      } else if (navigator.clipboard && window.isSecureContext) {
+        await navigator.clipboard.writeText(albumUrl.href);
+
+        button.textContent = "Link copied!";
+
+        setTimeout(() => {
+          button.textContent = "↗ Share album";
+        }, 2000);
+      } else {
+        window.prompt("Copy this album link:", albumUrl.href);
+      }
+    } catch (error) {
+      if (error.name !== "AbortError") {
+        console.error("Album sharing:", error);
+      }
+    }
+  }
+
+  function scrollToSharedAlbum() {
+    if (!window.location.hash.startsWith("#album-")) return;
+
+    const target = document.getElementById(
+      decodeURIComponent(window.location.hash.slice(1))
+    );
+
+    if (target) {
+      target.scrollIntoView({ behavior: "smooth" });
+    }
   }
 
   async function loadAlbums() {
@@ -248,7 +309,8 @@
                         </div>
                       </div>
 
-                      <button type="button" class="button button-light album-download-button">
+                      <button type="button"
+                        class="button button-light album-download-button">
                         Download
                       </button>
 
@@ -268,7 +330,10 @@
         }).join("");
 
         return `
-          <article class="album-card" data-album-id="${escapeHtml(album.id)}">
+          <article class="album-card"
+            id="album-${escapeHtml(album.id)}"
+            data-album-id="${escapeHtml(album.id)}">
+
             <div class="album-cover">
               ${
                 cover
@@ -297,6 +362,11 @@
                 · ${albumTracks.length} tracks
               </p>
 
+              <button type="button"
+                class="button button-light album-share-button">
+                ↗ Share album
+              </button>
+
               <details class="album-tracklist">
                 <summary>View tracklist</summary>
 
@@ -316,16 +386,26 @@
 
       container.querySelectorAll(".album-track").forEach(track => {
         const song = songMap.get(String(track.dataset.songId));
+
         const album = albums.find(item =>
-          String(item.id) === String(track.closest(".album-card")?.dataset.albumId)
+          String(item.id) === String(
+            track.closest(".album-card")?.dataset.albumId
+          )
         );
+
         const button = track.querySelector(".album-download-button");
+
         if (!song || !button) return;
 
         button.addEventListener("click", async () => {
           button.disabled = true;
           button.textContent = "Preparing...";
+
           try {
+            if (!window.LOUSIC_DOWNLOADS) {
+              throw new Error("Download service is unavailable.");
+            }
+
             const result = await window.LOUSIC_DOWNLOADS.download({
               audioUrl: mediaUrl(song.audio_path),
               coverUrl: mediaUrl(album?.cover_path || song.cover_path),
@@ -334,23 +414,53 @@
               album: album?.title || "",
               audioPath: song.audio_path
             });
+
+            const { error: countError } = await db.rpc(
+              "increment_song_download",
+              { p_song_id: song.id }
+            );
+
+            if (countError) {
+              console.error("Album download counter:", countError.message);
+            }
+
             button.textContent = result.embeddedArtwork
               ? "Downloaded with artwork"
               : "Downloaded";
+
           } catch (error) {
             console.error("Album track download:", error);
             button.textContent = "Download failed";
+
           } finally {
             button.disabled = false;
-            setTimeout(() => { button.textContent = "Download"; }, 3000);
+
+            setTimeout(() => {
+              button.textContent = "Download";
+            }, 3000);
           }
         });
       });
+
+      container.querySelectorAll(".album-share-button").forEach(button => {
+        button.addEventListener("click", () => {
+          const albumCard = button.closest(".album-card");
+          const album = albums.find(item =>
+            String(item.id) === String(albumCard?.dataset.albumId)
+          );
+
+          if (album) shareAlbum(album, button);
+        });
+      });
+
+      scrollToSharedAlbum();
 
     } catch (error) {
       showError(error.message || "An unexpected error occurred.");
     }
   }
+
+  window.addEventListener("hashchange", scrollToSharedAlbum);
 
   loadAlbums();
 })();
