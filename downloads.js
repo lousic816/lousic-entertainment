@@ -1,14 +1,20 @@
-
 (() => {
   "use strict";
 
-  function textFrame(id, value) {
-    const content = new TextEncoder().encode(String(value || ""));
-    const data = new Uint8Array(1 + content.length);
-    data[0] = 3;
-    data.set(content, 1);
+  function combine(parts) {
+    const length = parts.reduce(
+      (total, part) => total + part.length, 0
+    );
 
-    return frame(id, data);
+    const result = new Uint8Array(length);
+    let offset = 0;
+
+    for (const part of parts) {
+      result.set(part, offset);
+      offset += part.length;
+    }
+
+    return result;
   }
 
   function frame(id, data) {
@@ -28,6 +34,16 @@
     return result;
   }
 
+  function textFrame(id, value) {
+    const content = new TextEncoder().encode(String(value || ""));
+    const data = new Uint8Array(1 + content.length);
+
+    data[0] = 3;
+    data.set(content, 1);
+
+    return frame(id, data);
+  }
+
   function synchsafe(size) {
     return new Uint8Array([
       (size >> 21) & 127,
@@ -35,22 +51,6 @@
       (size >> 7) & 127,
       size & 127
     ]);
-  }
-
-  function combine(parts) {
-    const length = parts.reduce(
-      (total, part) => total + part.length, 0
-    );
-
-    const result = new Uint8Array(length);
-    let offset = 0;
-
-    for (const part of parts) {
-      result.set(part, offset);
-      offset += part.length;
-    }
-
-    return result;
   }
 
   function removeOldId3(bytes) {
@@ -144,23 +144,25 @@
         );
 
         const mime = coverBlob.type || "image/jpeg";
-
         const mimeBytes = new TextEncoder().encode(mime);
-        const description = new Uint8Array([0]);
 
+        // Correct ID3 APIC layout:
+        // encoding, MIME, MIME terminator, picture type,
+        // description terminator, image bytes.
         const pictureData = combine([
           new Uint8Array([0]),
           mimeBytes,
-          description,
+          new Uint8Array([0]),
           new Uint8Array([3]),
+          new Uint8Array([0]),
           coverBytes
         ]);
 
         frames.push(frame("APIC", pictureData));
         embeddedArtwork = true;
       }
+            const tagFrames = combine(frames);
 
-      const tagFrames = combine(frames);
       const header = combine([
         new Uint8Array([73, 68, 51, 3, 0, 0]),
         synchsafe(tagFrames.length)
