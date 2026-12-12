@@ -5,10 +5,48 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#071a36">
-  <meta name="description" content="Discover music, releases, albums, EPs and artists from Lousic Entertainment.">
-  <title>Lousic Entertainment</title>
+
+  <!-- Google SEO -->
+  <title>Lousic Entertainment | Malawian Music, New Releases & Artists</title>
+
+  <meta name="description" content="Discover music, new releases, albums, EPs and emerging artists with Lousic Entertainment, an independent music platform.">
+
+  <meta name="keywords" content="Lousic Entertainment, Malawian music, Malawi music, new music releases, Malawian artists, dancehall, Afrobeats, hip hop, albums, EPs">
+
+  <meta name="author" content="Lousic Entertainment">
+  <meta name="robots" content="index, follow">
+
+  <link rel="canonical" href="https://lousic816.github.io/lousic-entertainment/">
+
+  <!-- Social sharing -->
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Lousic Entertainment | Discover New Music">
+  <meta property="og:description" content="Discover new music, releases, albums, EPs and artists from Lousic Entertainment.">
+  <meta property="og:url" content="https://lousic816.github.io/lousic-entertainment/">
+  <meta property="og:site_name" content="Lousic Entertainment">
+
+  <meta name="twitter:card" content="summary">
+  <meta name="twitter:title" content="Lousic Entertainment">
+  <meta name="twitter:description" content="Discover music, new releases and emerging artists.">
+
+  <!-- Website structured data -->
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "MusicGroup",
+    "name": "Lousic Entertainment",
+    "url": "https://lousic816.github.io/lousic-entertainment/",
+    "description": "Independent music platform featuring music releases, albums, EPs and emerging artists.",
+    "sameAs": [
+      "https://youtube.com/@lousic816",
+      "https://www.facebook.com/share/1F8PQPMZUb/"
+    ]
+  }
+  </script>
+
   <link rel="stylesheet" href="styles.css">
   <link rel="stylesheet" href="albums.css">
+
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="config.js"></script>
   <script defer src="downloads.js"></script>
@@ -16,20 +54,25 @@
   <script defer src="public-features.js"></script>
   <script defer src="albums.js"></script>
 </head>
+
 <body>
 <header class="site-header">
   <a class="brand" href="index.html">
     <span class="brand-mark">L</span>
     <span>LOUSIC<small>ENTERTAINMENT</small></span>
   </a>
+
   <nav>
     <a href="#music">Music</a>
     <a href="#albums">Albums &amp; EPs</a>
     <a href="#upcoming">Upcoming</a>
     <a href="#artist-week">Artist</a>
     <a href="#submit-music">Submit Music</a>
+
     <a class="social-link" href="https://youtube.com/@lousic816?si=S-GPf7uNLvqoHZlx" target="_blank" rel="noopener noreferrer">YouTube</a>
+
     <a class="social-link" href="https://www.facebook.com/share/1F8PQPMZUb/" target="_blank" rel="noopener noreferrer">Facebook</a>
+
     <button type="button" id="theme-toggle" aria-label="Switch theme">🌙 Dark mode</button>
   </nav>
 </header>
@@ -53,6 +96,7 @@
       <p class="hero-intro">Discover the latest music, releases and updates from Lousic Entertainment.</p>
       <a class="button button-light" href="#music">Explore music <span>↘</span></a>
     </div>
+
     <div class="hero-art" aria-hidden="true">
       <div class="orbit orbit-one"></div>
       <div class="orbit orbit-two"></div>
@@ -63,15 +107,23 @@
 
   <section class="section" id="music">
     <div class="section-heading">
-      <div><p class="eyebrow">THE SOUND</p><h2>Latest music</h2></div>
+      <div>
+        <p class="eyebrow">THE SOUND</p>
+        <h2>Latest music</h2>
+      </div>
       <p class="section-note">Fresh releases from our artists.</p>
     </div>
-    <div id="music-list" class="music-grid"><p class="empty-state">Loading music…</p></div>
+    <div id="music-list" class="music-grid">
+      <p class="empty-state">Loading music…</p>
+    </div>
   </section>
 
   <section class="section" id="albums">
     <div class="section-heading">
-      <div><p class="eyebrow">FULL PROJECTS</p><h2>Albums &amp; EPs</h2></div>
+      <div>
+        <p class="eyebrow">FULL PROJECTS</p>
+        <h2>Albums &amp; EPs</h2>
+      </div>
       <p class="section-note">Explore complete projects and their tracklists.</p>
     </div>
     <div id="albums-list" class="album-grid">
@@ -81,23 +133,36 @@
 
   <section class="section feature-section" id="upcoming">
     <div class="section-heading">
-      <div><p class="eyebrow">SAVE THE DATE</p><h2>Upcoming releases</h2></div>
+      <div>
+        <p class="eyebrow">SAVE THE DATE</p>
+        <h2>Upcoming releases</h2>
+      </div>
       <p class="section-note">The next sounds are on the way.</p>
     </div>
-    <div id="upcoming-list" class="feature-grid"><p class="empty-state">Loading upcoming releases…</p></div>
+    <div id="upcoming-list" class="feature-grid">
+      <p class="empty-state">Loading upcoming releases…</p>
+    </div>
   </section>
 
   <section class="section artist-week-section" id="artist-week">
     <div class="section-heading">
-      <div><p class="eyebrow">THE SPOTLIGHT</p><h2>Artist of the Week</h2></div>
+      <div>
+        <p class="eyebrow">THE SPOTLIGHT</p>
+        <h2>Artist of the Week</h2>
+      </div>
       <p class="section-note">Discover an artist worth knowing.</p>
     </div>
-    <div id="artist-week-content"><p class="empty-state">Loading featured artist…</p></div>
+    <div id="artist-week-content">
+      <p class="empty-state">Loading featured artist…</p>
+    </div>
   </section>
 
   <section class="section submission-section" id="submit-music">
     <div class="section-heading">
-      <div><p class="eyebrow">YOUR MUSIC, YOUR MOMENT</p><h2>Submit your music</h2></div>
+      <div>
+        <p class="eyebrow">YOUR MUSIC, YOUR MOMENT</p>
+        <h2>Submit your music</h2>
+      </div>
       <p class="section-note">Send your song to Lousic Entertainment for review.</p>
     </div>
 
@@ -112,9 +177,11 @@
         <label>Artist name
           <input id="submission-artist" maxlength="100" required>
         </label>
+
         <label>Song title
           <input id="submission-title" maxlength="120" required>
         </label>
+
         <label>Music genre
           <select id="submission-genre">
             <option value="">Choose a genre</option>
@@ -130,34 +197,40 @@
             <option>Other</option>
           </select>
         </label>
+
         <label>Your email address
           <input id="submission-email" type="email" maxlength="254" required>
         </label>
+
         <label>Choose your audio file
           <input id="submission-audio" type="file"
             accept=".mp3,.wav,.m4a,.aac,audio/mpeg,audio/wav,audio/mp4,audio/aac"
             required>
           <small class="muted">MP3, WAV, M4A or AAC. Maximum 30 MB.</small>
         </label>
+
         <label>Cover artwork (optional)
           <input id="submission-cover" type="file"
             accept=".jpg,.jpeg,.png,.webp,image/jpeg,image/png,image/webp">
           <small class="muted">JPG, PNG or WebP. Maximum 8 MB.</small>
         </label>
+
         <label>Message (optional)
           <textarea id="submission-message" rows="4" maxlength="1500"
             placeholder="Tell us a little about your music…"></textarea>
         </label>
+
         <label class="submission-trap" aria-hidden="true">
           Leave this field empty
           <input id="submission-website" type="text" tabindex="-1" autocomplete="off">
         </label>
+
         <button class="button button-primary" type="submit">Submit audio file</button>
       </form>
+
       <p id="public-submission-status" class="message" role="status"></p>
     </div>
   </section>
-
 </main>
 
 <footer>
@@ -165,7 +238,9 @@
     <span class="brand-mark">L</span>
     <span>LOUSIC<small>ENTERTAINMENT</small></span>
   </a>
+
   <p>© <span id="year"></span> Lousic Entertainment. All rights reserved.</p>
+
   <div class="footer-links">
     <a href="#submit-music">Submit your music</a>
     <a href="https://youtube.com/@lousic816?si=S-GPf7uNLvqoHZlx" target="_blank" rel="noopener noreferrer">YouTube</a>
@@ -177,6 +252,7 @@
 (() => {
   const banner = document.getElementById("construction-banner");
   const closeButton = document.getElementById("close-construction");
+
   if (!banner || !closeButton) return;
 
   try {
@@ -187,6 +263,7 @@
 
   closeButton.addEventListener("click", () => {
     banner.hidden = true;
+
     try {
       localStorage.setItem("lousic-construction-dismissed", "true");
     } catch (error) {}
