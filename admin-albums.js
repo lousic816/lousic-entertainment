@@ -103,7 +103,7 @@
 
       if (error) throw error;
 
-      if (data !== true) {
+      if (!data) {
         list.innerHTML =
           "<p class='message error'>Administrator access could not be verified.</p>";
         return;
@@ -211,9 +211,9 @@
     }
   }
 
-  // Initial access check.
   checkAccess();
-    function renderTrackTitles() {
+
+  function renderTrackTitles() {
     titlesBox.innerHTML = "";
 
     selectedFiles.forEach((file, index) => {
@@ -476,8 +476,9 @@
     $("album-edit-cancel").addEventListener("click", closeEditor);
 
     return panel;
-}
-    function renderEditTracks() {
+  }
+
+  function renderEditTracks() {
     const container = $("album-edit-tracks");
     if (!container) return;
 
@@ -709,11 +710,7 @@
     }
   });
 
-  $("admin-albums-list").addEventListener("click", event => {
-    const button = event.target.closest("[data-edit-album]");
-    if (!button) return;
-  });
-    document.addEventListener("click", event => {
+  document.addEventListener("click", event => {
     if (!editingAlbumId || busy) return;
 
     const up = event.target.closest("[data-track-up]");
