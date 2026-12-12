@@ -1,3 +1,4 @@
+
 (() => {
   const cfg = window.LOUSIC_CONFIG || {};
   const ready = window.supabase && cfg.supabaseUrl && cfg.supabaseAnonKey &&
@@ -60,8 +61,10 @@
     : "";
 
   if (!ready) {
-    musicEl.innerHTML =
-      '<p class="empty-state">Add your Supabase anon/publishable key in <strong>config.js</strong> to show published music.</p>';
+    if (musicEl) {
+      musicEl.innerHTML =
+        '<p class="empty-state">Add your Supabase anon/publishable key in <strong>config.js</strong> to show published music.</p>';
+    }
 
     return;
   }
@@ -73,6 +76,8 @@
 
   const media = path => {
     if (!path) return "";
+    if (/^https?:\/\//i.test(path)) return path;
+
     return db.storage.from("media").getPublicUrl(path).data.publicUrl;
   };
 
@@ -136,6 +141,71 @@
     }
 
     return data || [];
+  }
+
+  // LOAD ALBUM ARTWORK FOR SONGS THAT BELONG TO ALBUMS
+  async function getAlbumArtwork(songIds) {
+    const albumInfoBySong = new Map();
+
+    if (!songIds.length) return albumInfoBySong;
+
+    try {
+      const { data: trackRows, error: tracksError } = await db
+        .from("album_tracks")
+        .select("song_id,album_id")
+        .in("song_id", songIds);
+
+      if (tracksError) throw tracksError;
+
+      if (!trackRows || !trackRows.length) {
+        return albumInfoBySong;
+      }
+
+      const albumIds = [
+        ...new Set(trackRows.map(row => row.album_id))
+      ];
+
+      const { data: albums, error: albumsError } = await db
+        .from("albums")
+        .select("id,title,artist,cover_path,created_at")
+        .in("id", albumIds)
+        .order("created_at", { ascending: false });
+
+      if (albumsError) throw albumsError;
+
+      const albumMap = new Map(
+        (albums || []).map(album => [
+          String(album.id),
+          album
+        ])
+      );
+
+      // If a song belongs to more than one album,
+      // use the newest album's artwork.
+      for (const row of trackRows) {
+        const songKey = String(row.song_id);
+
+        if (albumInfoBySong.has(songKey)) continue;
+
+        const album = albumMap.get(String(row.album_id));
+
+        if (!album) continue;
+
+        albumInfoBySong.set(songKey, {
+          title: album.title || "",
+          artist: album.artist || "",
+          cover_path: album.cover_path || ""
+        });
+      }
+
+    } catch (error) {
+      console.error(
+        "Could not load album artwork mapping:",
+        error.message
+      );
+    }
+
+    return albumInfoBySong;
   }
 
   function ratingSummary(songId, ratings) {
@@ -292,18 +362,27 @@
     });
   }
 
-  // DOWNLOAD SONG WITH EMBEDDED COVER ART FOR MP3 FILES
-  async function downloadSong(song, button, counter) {
+  // DOWNLOAD SONG WITH ALBUM ARTWORK AND ID3 TAGS
+  async function downloadSong(song, button, counter, albumInfo) {
     button.disabled = true;
     button.textContent = "Preparing...";
 
     try {
+      if (!window.LOUSIC_DOWNLOADS) {
+        throw new Error("Download service is unavailable.");
+      }
+
+      const albumCoverPath =
+        albumInfo?.cover_path || song.cover_path || "";
+
+      const albumTitle = albumInfo?.title || "";
+
       const result = await window.LOUSIC_DOWNLOADS.download({
         audioUrl: media(song.audio_path),
-        coverUrl: song.cover_path ? media(song.cover_path) : "",
-        artist: song.artist,
+        coverUrl: albumCoverPath ? media(albumCoverPath) : "",
+        artist: song.artist || albumInfo?.artist || "",
         title: song.title,
-        album: "",
+        album: albumTitle,
         audioPath: song.audio_path
       });
 
@@ -321,7 +400,7 @@
         : "Downloaded";
 
     } catch (error) {
-      console.error(error);
+      console.error("Song download failed:", error);
       button.textContent = "Download failed";
 
     } finally {
@@ -415,6 +494,8 @@
 
   // LOAD MUSIC
   async function load() {
+    if (!musicEl) return;
+
     const songs = await db.from("songs")
       .select("*")
       .order("created_at", { ascending: false });
@@ -429,7 +510,12 @@
         '<p class="empty-state">No releases published yet. Check back soon.</p>';
 
     } else {
-      const ratings = await getRatings(songs.data.map(song => song.id));
+      const songIds = songs.data.map(song => song.id);
+
+      const [ratings, albumArtwork] = await Promise.all([
+        getRatings(songIds),
+        getAlbumArtwork(songIds)
+      ]);
 
       musicEl.innerHTML = songs.data.map(s => `
         <article class="music-card" id="song-${escapeHtml(s.id)}">
@@ -527,10 +613,17 @@
         const downloadCounter = card.querySelector(".download-count");
         const shareButton = card.querySelector(".share-button");
 
+        const albumInfo = albumArtwork.get(String(song.id)) || null;
+
         setupPlayer(card, song);
 
         downloadButton.addEventListener("click", () =>
-          downloadSong(song, downloadButton, downloadCounter)
+          downloadSong(
+            song,
+            downloadButton,
+            downloadCounter,
+            albumInfo
+          )
         );
 
         shareButton.addEventListener("click", () =>
@@ -540,7 +633,7 @@
         attachRatingEvents(card, song);
       });
 
-      // Open the correct song when someone visits a shared link.
+      // OPEN THE CORRECT SONG WHEN SOMEONE VISITS A SHARED LINK.
       function scrollToSharedSong() {
         if (window.location.hash.startsWith("#song-")) {
           const target = document.getElementById(
