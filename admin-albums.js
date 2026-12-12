@@ -122,8 +122,6 @@
     }
   }
 
-  // Check an existing login immediately when this script starts.
-  // This fixes the issue where the album list stayed on Loading albums.
   db.auth.onAuthStateChange((event, session) => {
     authorised = false;
     accessCheckNumber++;
@@ -135,7 +133,7 @@
     }
   });
 
-  // Initial check is essential when the admin is already signed in.
+  // Initial check fixes the existing-login loading problem.
   checkAccess();
 
   function renderTrackTitles() {
@@ -340,159 +338,180 @@
     }
   });
 
-  // LOAD ALBUMS
-  async function loadAlbums() {
-    if (!authorised) return;
+  // ALBUM LIST ACTIONS
+  list.addEventListener("click", async event => {
+    const editButton = event.target.closest("[data-edit-album]");
 
-    list.innerHTML = "<p>Loading albums…</p>";
-
-    try {
-      const { data, error } = await db
-        .from("albums")
-        .select("id,title,artist,release_type,release_date,album_tracks(song_id)")
-        .order("created_at", { ascending: false });
-
-      if (error) throw error;
-
-      if (!data || !data.length) {
-        list.innerHTML = "<p class='muted'>No albums or EPs yet.</p>";
-        return;
-      }
-
-      list.innerHTML = data.map(album => `
-        <div class="manage-row">
-          <span>
-            <b>${escapeHtml(album.title)}</b><br>
-            <small>
-              ${escapeHtml(album.artist)} ·
-              ${escapeHtml((album.release_type || "album").toUpperCase())} ·
-              ${(album.album_tracks || []).length} tracks
-            </small>
-          </span>
-          <span class="album-admin-actions">
-            <button type="button" class="button button-outline"
-              data-edit-album="${escapeHtml(album.id)}">Edit</button>
-            <button type="button" class="delete-btn"
-              data-delete-album="${escapeHtml(album.id)}">Delete</button>
-          </span>
-        </div>
-      `).join("");
-
-    } catch (error) {
-      console.error("Load albums:", error);
-      list.innerHTML =
-        `<p class="message error">${escapeHtml(error.message || "Could not load albums.")}</p>`;
-    }
-  }
-
-  // CREATE THE EDITOR
-  function ensureEditor() {
-    let editor = $("album-edit-panel");
-    if (editor) return editor;
-
-    editor = document.createElement("section");
-    editor.id = "album-edit-panel";
-    editor.className = "admin-panel album-edit-panel";
-    editor.hidden = true;
-
-    editor.innerHTML = `
-      <div class="album-editor-heading">
-        <div>
-          <p class="eyebrow">PROJECT MANAGEMENT</p>
-          <h2>Edit album / EP</h2>
-          <p class="muted">Update project details, artwork and tracklist.</p>
-        </div>
-        <button type="button" class="button button-outline" id="album-edit-close">Close</button>
-      </div>
-
-      <form id="album-edit-form" class="form-stack">
-        <label>Project title
-          <input id="album-edit-title" maxlength="150" required>
-        </label>
-        <label>Artist
-          <input id="album-edit-artist" maxlength="100" required>
-        </label>
-        <label>Project type
-          <select id="album-edit-type">
-            <option value="album">Album</option>
-            <option value="ep">EP</option>
-          </select>
-        </label>
-        <label>Genre
-          <input id="album-edit-genre" maxlength="80">
-        </label>
-        <label>Release date
-          <input id="album-edit-date" type="date">
-        </label>
-        <label>Replace cover artwork (optional)
-          <input id="album-edit-cover" type="file"
-            accept=".jpg,.jpeg,.png,.webp,image/jpeg,image/png,image/webp">
-          <small class="muted">Maximum 8 MB.</small>
-        </label>
-
-        <div class="album-edit-track-area">
-          <h3>Tracklist</h3>
-          <p class="muted">
-            Rename tracks, change their order, or remove a track from this
-            album. Removing a track here does not delete its song from the
-            main music collection.
-          </p>
-          <div id="album-edit-tracks"></div>
-        </div>
-
-        <button type="submit" class="button button-primary" id="album-edit-save">
-          Save album changes
-        </button>
-        <p id="album-edit-status" class="message" role="status"></p>
-      </form>
-    `;
-
-    list.parentNode.insertBefore(editor, list);
-
-    $("album-edit-close").addEventListener("click", closeEditor);
-    $("album-edit-form").addEventListener("submit", saveAlbumChanges);
-
-    return editor;
-  }
-
-  function closeEditor() {
-    const editor = $("album-edit-panel");
-    if (editor) editor.hidden = true;
-
-    editingAlbumId = null;
-    editingTracks = [];
-  }
-
-  function renderEditTracks() {
-    const box = $("album-edit-tracks");
-
-    if (!editingTracks.length) {
-      box.innerHTML = "<p class='muted'>No tracks in this project.</p>";
+    if (editButton) {
+      await openAlbumEditor(Number(editButton.dataset.editAlbum));
       return;
     }
 
-    box.innerHTML = editingTracks.map((track, index) => `
-      <div class="album-edit-track" data-track-index="${index}">
-        <span class="album-edit-track-number">${index + 1}</span>
-        <input type="text" maxlength="100" required
-          value="${escapeHtml(track.title)}"
-          data-track-title="${index}"
-          aria-label="Track ${index + 1} title">
-        <div class="album-edit-track-actions">
-          <button type="button" class="button button-outline"
-            data-track-up="${index}" ${index === 0 ? "disabled" : ""}
-            aria-label="Move track up">↑</button>
-          <button type="button" class="button button-outline"
-            data-track-down="${index}"
-            ${index === editingTracks.length - 1 ? "disabled" : ""}
-            aria-label="Move track down">↓</button>
-          <button type="button" class="delete-btn"
-            data-track-remove="${index}">Remove</button>
-        </div>
-      </div>
-    `).join("");
+    const deleteButton = event.target.closest("[data-delete-album]");
+    if (!deleteButton || !authorised || busy) return;
+
+    if (!confirm("Delete this album and all its tracks from the website?")) return;
+
+    busy = true;
+    deleteButton.disabled = true;
+
+    try {
+      const albumId = Number(deleteButton.dataset.deleteAlbum);
+
+      const { data: tracks, error: readError } = await db
+        .from("album_tracks")
+        .select("song_id")
+        .eq("album_id", albumId);
+
+      if (readError) throw readError;
+
+      const songIds = (tracks || []).map(track => track.song_id);
+
+      const { data: album, error: albumReadError } = await db
+        .from("albums")
+        .select("cover_path")
+        .eq("id", albumId)
+        .single();
+
+      if (albumReadError) throw albumReadError;
+
+      const { data: songs, error: songsError } = songIds.length
+        ? await db.from("songs").select("id,audio_path").in("id", songIds)
+        : { data: [], error: null };
+
+      if (songsError) throw songsError;
+
+      if (songIds.length) {
+        const { error } = await db.from("songs").delete().in("id", songIds);
+        if (error) throw error;
+      }
+
+      const { error: albumDeleteError } = await db
+        .from("albums").delete().eq("id", albumId);
+
+      if (albumDeleteError) throw albumDeleteError;
+
+      const paths = [
+        album.cover_path,
+        ...(songs || []).map(song => song.audio_path)
+      ].filter(Boolean);
+
+      if (paths.length) {
+        const { error } = await db.storage.from("media").remove(paths);
+        if (error) console.warn("Some media files could not be removed:", error.message);
+      }
+
+      say("Album and its tracks deleted.");
+      closeEditor();
+      await loadAlbums();
+
+    } catch (error) {
+      console.error("Delete album:", error);
+      say(error.message || "Could not delete the album.", true);
+      deleteButton.disabled = false;
+
+    } finally {
+      busy = false;
+    }
+  });
+
+  // OPEN AN EXISTING PROJECT
+  async function openAlbumEditor(albumId) {
+    if (!authorised || busy) return;
+
+    say("Loading album details…");
+
+    try {
+      ensureEditor();
+
+      const { data: album, error: albumError } = await db
+        .from("albums").select("*").eq("id", albumId).single();
+
+      if (albumError) throw albumError;
+
+      const { data: rows, error: rowsError } = await db
+        .from("album_tracks")
+        .select("song_id,track_number")
+        .eq("album_id", albumId)
+        .order("track_number", { ascending: true });
+
+      if (rowsError) throw rowsError;
+
+      const songIds = (rows || []).map(row => row.song_id);
+
+      const { data: songs, error: songsError } = songIds.length
+        ? await db.from("songs").select("id,title").in("id", songIds)
+        : { data: [], error: null };
+
+      if (songsError) throw songsError;
+
+      const songMap = new Map(
+        (songs || []).map(song => [String(song.id), song])
+      );
+
+      editingAlbumId = albumId;
+
+      editingTracks = (rows || []).map(row => ({
+        song_id: row.song_id,
+        track_number: row.track_number,
+        title: songMap.get(String(row.song_id))?.title || "Untitled"
+      }));
+
+      $("album-edit-title").value = album.title || "";
+      $("album-edit-artist").value = album.artist || "";
+      $("album-edit-type").value = album.release_type || "album";
+      $("album-edit-genre").value = album.genre || "";
+      $("album-edit-date").value = album.release_date || "";
+      $("album-edit-cover").value = "";
+      editSay("");
+
+      renderEditTracks();
+
+      const editor = $("album-edit-panel");
+      editor.hidden = false;
+      editor.scrollIntoView({ behavior: "smooth", block: "start" });
+
+      say("Album loaded. Make your changes and save.");
+
+    } catch (error) {
+      console.error("Album editor:", error);
+      say(error.message || "Could not load this album.", true);
+    }
   }
 
+  // TRACKLIST CONTROLS
+  document.addEventListener("click", event => {
+    const up = event.target.closest("[data-track-up]");
+    const down = event.target.closest("[data-track-down]");
+    const remove = event.target.closest("[data-track-remove]");
+
+    if (!editingAlbumId || busy) return;
+
+    if (up) {
+      const index = Number(up.dataset.trackUp);
+      if (index > 0) {
+        [editingTracks[index - 1], editingTracks[index]] =
+          [editingTracks[index], editingTracks[index - 1]];
+        renderEditTracks();
+      }
+    }
+
+    if (down) {
+      const index = Number(down.dataset.trackDown);
+      if (index < editingTracks.length - 1) {
+        [editingTracks[index + 1], editingTracks[index]] =
+          [editingTracks[index], editingTracks[index + 1]];
+        renderEditTracks();
+      }
+    }
+
+    if (remove) {
+      const index = Number(remove.dataset.trackRemove);
+      editingTracks.splice(index, 1);
+      renderEditTracks();
+    }
+  });
+  
   // ALBUM LIST ACTIONS
   list.addEventListener("click", async event => {
     const editButton = event.target.closest("[data-edit-album]");
@@ -688,4 +707,129 @@
 
     titleInputs.forEach(input => {
       const index = Number(input.dataset.trackTitle);
-      if (editingTrac
+      if (editingTracks[index]) {
+        editingTracks[index].title = input.value.trim();
+      }
+    });
+
+    if (!title || !artist || !["album", "ep"].includes(type)) {
+      editSay("Enter a valid title, artist and project type.", true);
+      return;
+    }
+
+    if (editingTracks.some(track => !track.title)) {
+      editSay("Every track must have a title.", true);
+      return;
+    }
+
+    if (coverFile &&
+        (!coverFile.type.startsWith("image/") ||
+         coverFile.size > 8 * 1024 * 1024)) {
+      editSay("Choose a valid image no larger than 8 MB.", true);
+      return;
+    }
+
+    busy = true;
+    editButton.disabled = true;
+
+    let newCoverPath = null;
+
+    try {
+      editSay("Saving album changes…");
+
+      const updateData = {
+        title,
+        artist,
+        release_type: type,
+        genre: genre || null,
+        release_date: releaseDate
+      };
+
+      if (coverFile) {
+        newCoverPath =
+          `albums/${crypto.randomUUID()}-${safeName(coverFile.name)}`;
+
+        await uploadFile(coverFile, newCoverPath);
+        updateData.cover_path = newCoverPath;
+      }
+
+      const { error: albumUpdateError } = await db
+        .from("albums")
+        .update(updateData)
+        .eq("id", albumId);
+
+      if (albumUpdateError) throw albumUpdateError;
+
+      // Update track metadata without replacing audio files.
+      for (let i = 0; i < editingTracks.length; i++) {
+        const track = editingTracks[i];
+
+        const { error } = await db
+          .from("songs")
+          .update({
+            title: track.title,
+            artist,
+            genre: genre || null,
+            ...(newCoverPath ? { cover_path: newCoverPath } : {})
+          })
+          .eq("id", track.song_id);
+
+        if (error) throw error;
+      }
+
+      // Remove only the album relationship for removed tracks.
+      const { data: existingRows, error: existingError } = await db
+        .from("album_tracks")
+        .select("song_id")
+        .eq("album_id", albumId);
+
+      if (existingError) throw existingError;
+
+      const keepIds = new Set(editingTracks.map(track => String(track.song_id)));
+      const removedIds = (existingRows || [])
+        .map(row => row.song_id)
+        .filter(id => !keepIds.has(String(id)));
+
+      if (removedIds.length) {
+        const { error } = await db
+          .from("album_tracks")
+          .delete()
+          .eq("album_id", albumId)
+          .in("song_id", removedIds);
+
+        if (error) throw error;
+      }
+
+      // Save the new track order.
+      for (let i = 0; i < editingTracks.length; i++) {
+        const { error } = await db
+          .from("album_tracks")
+          .update({ track_number: i + 1 })
+          .eq("album_id", albumId)
+          .eq("song_id", editingTracks[i].song_id);
+
+        if (error) throw error;
+      }
+
+      editSay("Album changes saved successfully.");
+      say("Album updated successfully.");
+
+      closeEditor();
+      await loadAlbums();
+
+    } catch (error) {
+      console.error("Save album:", error);
+
+      if (newCoverPath) {
+        await db.storage.from("media").remove([newCoverPath]);
+      }
+
+      editSay(error.message || "Could not save album changes.", true);
+
+    } finally {
+      busy = false;
+      editButton.disabled = false;
+    }
+  }
+
+})();
