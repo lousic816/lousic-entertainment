@@ -22,6 +22,8 @@
   <script defer src="admin-albums.js"></script>
   <script defer src="admin-release-subscribers.js"></script>
   <script defer src="admin-theme.js"></script>
+  <script defer src="problem-reports.js"></script>
+  <script defer src="admin-search.js"></script>
 </head>
 
 <body class="admin-body">
@@ -56,7 +58,7 @@
       <div>
         <p class="eyebrow">LOUSIC CONTROL ROOM</p>
         <h1>Dashboard</h1>
-        <p class="muted">Manage your music, news and website features.</p>
+        <p class="muted">Manage your music and website features.</p>
       </div>
       <button id="logout-btn" class="button button-outline" type="button">Sign out</button>
     </div>
@@ -75,7 +77,7 @@
         <div>
           <p class="eyebrow">PERFORMANCE OVERVIEW</p>
           <h2>LOUSIC Analytics</h2>
-          <p class="muted">See how your music and news are performing.</p>
+          <p class="muted">See how your music is performing.</p>
         </div>
         <button id="refresh-analytics-btn" class="button button-outline" type="button">Refresh</button>
       </div>
@@ -83,9 +85,7 @@
       <div class="admin-columns">
         <div class="admin-panel"><p class="eyebrow">TOTAL STREAMS</p><h2 id="analytics-streams">—</h2></div>
         <div class="admin-panel"><p class="eyebrow">TOTAL DOWNLOADS</p><h2 id="analytics-downloads">—</h2></div>
-        <div class="admin-panel"><p class="eyebrow">NEWS VIEWS</p><h2 id="analytics-views">—</h2></div>
         <div class="admin-panel"><p class="eyebrow">PUBLISHED SONGS</p><h2 id="analytics-songs">—</h2></div>
-        <div class="admin-panel"><p class="eyebrow">PUBLISHED NEWS</p><h2 id="analytics-news">—</h2></div>
       </div>
       <div class="admin-columns">
         <section class="admin-panel">
@@ -134,19 +134,7 @@
         <p id="song-message" class="message" role="status"></p>
       </section>
 
-      <!-- NEWS -->
-      <section class="admin-panel">
-        <p class="eyebrow">ANNOUNCEMENT</p>
-        <h2>Publish news</h2>
-        <form id="news-form" class="form-stack">
-          <label>Headline<input id="news-title" required maxlength="150"></label>
-          <label>News text<textarea id="news-body" rows="6" required maxlength="5000"></textarea></label>
-          <label>News image (optional)<input id="news-image" type="file" accept="image/*"></label>
-          <button class="button button-primary" type="submit">Publish news</button>
-        </form>
-        <p id="news-message" class="message" role="status"></p>
-      </section>
-    </div>
+      </div>
 
     <!-- ALBUMS AND EPS -->
     <section class="admin-panel content-manager" id="albums-admin-panel">
@@ -327,10 +315,16 @@
       <p id="edit-song-message" class="message" role="status"></p>
     </section>
 
+    <section class="admin-panel content-manager" id="problem-reports-panel">
+      <p class="eyebrow">VISITOR FEEDBACK</p><h2>Problem reports</h2>
+      <p class="muted">Read complaints and issue reports submitted through the public website.</p>
+      <div id="problem-reports-list"><p class="muted">Sign in to load reports.</p></div>
+    </section>
+
     <!-- CONTENT MANAGEMENT -->
     <section class="admin-panel content-manager">
       <p class="eyebrow">PUBLISHED CONTENT</p>
-      <h2>Manage posts</h2>
+      <h2>Manage songs</h2>
       <div id="manage-list"><p class="muted">Loading…</p></div>
     </section>
   </section>
