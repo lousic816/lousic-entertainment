@@ -63,6 +63,9 @@ create policy "Admins can manage homepage sections"
   using (public.is_lousic_admin())
   with check (public.is_lousic_admin());
 
+revoke all on table public.artist_profiles from public, anon, authenticated;
+revoke all on table public.homepage_sections from public, anon, authenticated;
+
 grant select on public.artist_profiles to anon, authenticated;
 grant insert, update, delete on public.artist_profiles to authenticated;
 
