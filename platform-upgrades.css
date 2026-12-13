@@ -75,3 +75,14 @@ body[data-theme="dark"] .top50-table th { background:#15233a; }
   .music-discovery>div, .favourites-only, .discovery-status { grid-column:1/-1; }
   .playlist-create-row { flex-direction:column; }
 }
+
+/* PUBLIC ARTIST DIRECTORY */
+.artist-profiles-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(240px,1fr)); gap:18px; }
+.artist-profile-card { overflow:hidden; border:1px solid var(--line); border-radius:13px; background:var(--white); }
+.artist-profile-card>img, .artist-profile-placeholder { display:grid; width:100%; aspect-ratio:16/10; object-fit:cover; background:var(--sky); }
+.artist-profile-placeholder { place-items:center; color:#8bb5f4; font:700 90px "Space Grotesk",sans-serif; }
+.artist-profile-copy { padding:17px; }
+.artist-profile-copy h3 { margin:0 0 8px; font:700 20px "Space Grotesk",sans-serif; }
+.artist-profile-copy p { color:var(--muted); font-size:12px; line-height:1.7; white-space:pre-wrap; overflow-wrap:anywhere; }
+.artist-profile-links { display:flex; flex-wrap:wrap; gap:12px; margin-top:12px; }
+.artist-profile-links a { color:var(--blue); font-size:11px; font-weight:700; }
