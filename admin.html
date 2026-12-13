@@ -20,6 +20,8 @@
   <script defer src="admin-platform-upgrades.js"></script>
   <script defer src="admin-content-manager.js"></script>
   <script defer src="admin-albums.js"></script>
+  <script defer src="admin-release-subscribers.js"></script>
+  <script defer src="admin-theme.js"></script>
 </head>
 
 <body class="admin-body">
@@ -28,7 +30,7 @@
     <span class="brand-mark">L</span>
     <span>LOUSIC <small>ADMIN</small></span>
   </a>
-  <nav><a href="index.html">View website ↗</a></nav>
+  <nav><button id="admin-theme-toggle" class="admin-theme-toggle" type="button">🌙 Dark mode</button><a href="index.html">View website ↗</a></nav>
 </header>
 
 <main class="admin-wrap">
@@ -58,6 +60,14 @@
       </div>
       <button id="logout-btn" class="button button-outline" type="button">Sign out</button>
     </div>
+
+
+    <section class="admin-panel content-manager" id="release-subscribers-panel">
+      <div class="dashboard-top"><div><p class="eyebrow">COMMUNITY</p><h2>Release notification subscribers</h2><p class="muted">People who asked to hear about new music. Export the list when preparing an announcement.</p></div><button id="refresh-release-subscribers" class="button button-outline" type="button">Refresh</button></div>
+      <p id="release-subscribers-message" class="message" role="status">Loading subscribers…</p>
+      <button id="export-release-subscribers" class="button button-primary" type="button" disabled>Export CSV</button>
+      <div id="release-subscribers-list"><p class="muted">Loading…</p></div>
+    </section>
 
     <!-- ANALYTICS -->
     <section class="admin-panel content-manager" id="analytics-panel">
