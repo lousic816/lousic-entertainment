@@ -62,7 +62,7 @@
   }
   function renderPopular(){
     const target=$("trending-list");if(!target)return;
-    const list=songs().map(s=>({...s,streams:Number(s.card.querySelector(".stream-count")?.textContent||0)})).sort((a,b)=>b.streams-a.streams).slice(0,6);
+    const list=songs().map(s=>({...s,streams:Number((s.card.querySelector(".stream-count")?.textContent||"0").replace(/,/g,""))})).sort((a,b)=>b.streams-a.streams).slice(0,6);
     target.innerHTML=list.length?list.map((s,i)=>'<a class="trending-item" href="#song-'+encodeURIComponent(s.id)+'"><span class="trending-rank">'+(i+1)+'</span><span><strong>'+esc(s.title)+'</strong><small>'+esc(s.artist)+'</small></span><b>'+s.streams.toLocaleString()+' streams</b></a>').join(""):'<p class="muted">Popular songs will appear here.</p>';
   }
   async function renderWeekly(){
