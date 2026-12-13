@@ -23,3 +23,13 @@ body[data-theme="dark"] .chart-track, body[data-theme="dark"] .chart-dual { back
  .chart-label small { text-align:left; }
  .submission-inbox-tools { grid-template-columns:1fr; }
 }
+
+.admin-theme-toggle { border:1px solid var(--line); border-radius:8px; padding:9px 12px; background:var(--paper); color:var(--ink); font:600 12px "DM Sans",sans-serif; cursor:pointer; white-space:nowrap; }
+body[data-theme="dark"] .admin-theme-toggle { background:#15233a; color:var(--ink); border-color:var(--line); }
+body[data-theme="dark"] .admin-body .site-header { background:#0b1424; border-color:var(--line); }
+body[data-theme="dark"] .admin-body .admin-panel { background:#15233a; border-color:var(--line); }
+body[data-theme="dark"] .admin-body .admin-panel input, body[data-theme="dark"] .admin-body .admin-panel textarea, body[data-theme="dark"] .admin-body .admin-panel select { background:#101c30; color:var(--ink); border-color:#354761; }
+.release-subscriber-row { display:flex; justify-content:space-between; align-items:center; gap:12px; padding:12px 0; border-bottom:1px solid var(--line); }
+.release-subscriber-row strong { overflow-wrap:anywhere; }
+.release-subscriber-row small { color:var(--muted); }
+@media(max-width:600px) { .release-subscriber-row { align-items:flex-start; flex-direction:column; gap:4px; } }
