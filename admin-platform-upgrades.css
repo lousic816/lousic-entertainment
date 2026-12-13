@@ -1,0 +1,25 @@
+
+.analytics-extra { margin-top:18px; }
+.analytics-chart-grid { display:grid; grid-template-columns:1fr 1fr; gap:22px; margin-top:18px; }
+.analytics-chart-grid h3 { font:700 17px "Space Grotesk",sans-serif; }
+.horizontal-chart { display:grid; gap:14px; }
+.chart-row { display:grid; gap:6px; }
+.chart-label { display:flex; justify-content:space-between; align-items:baseline; gap:12px; }
+.chart-label strong { font-size:11px; }
+.chart-label small { color:var(--muted); font-size:10px; text-align:right; }
+.chart-track, .chart-dual { height:9px; display:block; border-radius:99px; overflow:hidden; background:var(--paper); }
+.chart-track span, .chart-streams, .chart-downloads { display:block; height:100%; border-radius:99px; background:var(--blue); }
+.chart-dual { position:relative; height:13px; background:transparent; overflow:visible; }
+.chart-dual span { position:absolute; left:0; top:0; }
+.chart-downloads { top:5px!important; background:#8bb5f4; opacity:.95; }
+.submission-inbox-tools { display:grid; grid-template-columns:minmax(180px,2fr) minmax(150px,1fr); gap:10px; margin:14px 0; }
+.submission-inbox-tools input, .submission-inbox-tools select { min-width:0; padding:11px; border:1px solid var(--line); border-radius:8px; background:var(--white); color:var(--ink); }
+.submission-inbox-tools p { grid-column:1/-1; margin:0; }
+.feature-admin-card[hidden] { display:none!important; }
+body[data-theme="dark"] .chart-track, body[data-theme="dark"] .chart-dual { background:#20324d; }
+@media(max-width:760px) {
+ .analytics-chart-grid { grid-template-columns:1fr; }
+ .chart-label { align-items:flex-start; flex-direction:column; gap:3px; }
+ .chart-label small { text-align:left; }
+ .submission-inbox-tools { grid-template-columns:1fr; }
+}
