@@ -287,7 +287,8 @@
         cover_url: mediaUrl(coverPath),
         spotify: validUrl(links[0]),
         youtube: validUrl(links[1]),
-        audiomack: validUrl(links[2])
+        audiomack: validUrl(links[2]),
+        published: true
       };
 
       const { error } = await db.from("songs").insert(payload);
