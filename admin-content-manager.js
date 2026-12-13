@@ -57,25 +57,32 @@
     const wrap = $("artist-profile-songs");
     if (!wrap) return;
     wrap.innerHTML = '<p class="muted">Loading published songs…</p>';
-    const result = await db.from("songs")
-      .select("id,title,artist,stream_count,download_count")
-      .eq("published",true).order("artist").order("title");
-    if (result.error) {
-      wrap.innerHTML = '<p class="message error">' + esc(result.error.message) + '</p>';
-      return;
+    try {
+      // Keep this request small and independent of artist-profile joins/RLS.
+      const result = await db.from("songs")
+        .select("id,title,artist,stream_count,download_count")
+        .eq("published", true)
+        .order("title", { ascending: true })
+        .limit(250);
+      if (result.error) throw result.error;
+      const songs = result.data || [];
+      if (!songs.length) {
+        wrap.innerHTML = '<p class="muted">No published songs yet. Publish songs first, then link them here.</p>';
+        return;
+      }
+      const chosen = new Set(selectedIds.map(String));
+      wrap.innerHTML = songs.map(song =>
+        '<label class="artist-song-choice"><input type="checkbox" value="' + esc(song.id) + '"' +
+        (chosen.has(String(song.id)) ? ' checked' : '') + '><span><strong>' + esc(song.title) +
+        '</strong><small>' + esc(song.artist || 'Unknown artist') + ' · ' +
+        Number(song.stream_count || 0).toLocaleString() + ' streams · ' +
+        Number(song.download_count || 0).toLocaleString() + ' downloads</small></span></label>'
+      ).join("");
+    } catch (error) {
+      console.error("Lousic artist song picker:", error);
+      wrap.innerHTML = '<p class="message error">Could not load published songs: ' +
+        esc(error.message || "Request failed") + '. Refresh this section to try again.</p>';
     }
-    if (!result.data.length) {
-      wrap.innerHTML = '<p class="muted">No published songs yet. Publish songs first, then link them here.</p>';
-      return;
-    }
-    const chosen = new Set(selectedIds.map(String));
-    wrap.innerHTML = result.data.map(song =>
-      '<label class="artist-song-choice"><input type="checkbox" value="' + esc(song.id) + '"' +
-      (chosen.has(String(song.id)) ? ' checked' : '') + '><span><strong>' + esc(song.title) +
-      '</strong><small>' + esc(song.artist || 'Unknown artist') + ' · ' +
-      Number(song.stream_count || 0).toLocaleString() + ' streams · ' +
-      Number(song.download_count || 0).toLocaleString() + ' downloads</small></span></label>'
-    ).join("");
   }
 
   async function loadArtistSongIds(profileId) {
@@ -238,10 +245,22 @@
     });
   }
 
+  let startInProgress = false;
   async function start() {
-    const authorised = await isAdmin();
-    if (!authorised) return;
-    await Promise.all([loadArtistProfiles(),loadHomepageSections(),loadArtistSongChoices()]);
+    if (startInProgress) return;
+    startInProgress = true;
+    try {
+      const authorised = await isAdmin();
+      if (!authorised) return;
+      await Promise.all([loadArtistProfiles(), loadHomepageSections(), loadArtistSongChoices()]);
+    } catch (error) {
+      console.error("Lousic admin content manager:", error);
+      const wrap = $("artist-profile-songs");
+      if (wrap) wrap.innerHTML = '<p class="message error">Admin content could not load: ' +
+        esc(error.message || "Unknown error") + '.</p>';
+    } finally {
+      startInProgress = false;
+    }
   }
 
   const form = $("artist-profile-form");
