@@ -7,7 +7,7 @@ create table if not exists public.release_subscribers (
   source text not null default 'website',
   constraint release_subscribers_email_valid check (
     length(email) between 5 and 254
-    and email ~* '^[A-Z0-9._%+-]+@[A-Z0-9.-]+\\.[A-Z]{2,}$'
+    and email ~* '^[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}$'
   )
 );
 create unique index if not exists release_subscribers_email_lower_uidx
