@@ -12,10 +12,13 @@
   <title>Lousic Admin</title>
   <link rel="manifest" href="admin-manifest.json">
   <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="admin-platform-upgrades.css">
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="config.js"></script>
   <script defer src="admin.js"></script>
   <script defer src="admin-features.js"></script>
+  <script defer src="admin-platform-upgrades.js"></script>
+  <script defer src="admin-content-manager.js"></script>
   <script defer src="admin-albums.js"></script>
 </head>
 
@@ -244,6 +247,41 @@
       <p id="artist-week-message" class="message" role="status"></p>
       <h3>Artist entries</h3>
       <div id="admin-artist-week-list"><p class="muted">Loading artists…</p></div>
+    </section>
+
+
+    <!-- ARTIST PROFILES -->
+    <section class="admin-panel content-manager" id="artist-profiles-admin">
+      <p class="eyebrow">ARTIST DIRECTORY</p>
+      <h2>Manage artist profiles</h2>
+      <p class="muted">Create reusable artist pages with biographies, artwork and social links.</p>
+      <form id="artist-profile-form" class="form-stack">
+        <input id="artist-profile-id" type="hidden">
+        <input id="artist-profile-current-image" type="hidden">
+        <label>Artist name<input id="artist-profile-name" maxlength="100" required></label>
+        <label>Biography<textarea id="artist-profile-bio" rows="5" maxlength="4000"></textarea></label>
+        <label>Artist photo<input id="artist-profile-image" type="file" accept="image/jpeg,image/png,image/webp"></label>
+        <label>Or artist image URL (optional)<input id="artist-profile-image-url" type="url" placeholder="https://…"></label>
+        <label>Website (optional)<input id="artist-profile-website" type="url" placeholder="https://…"></label>
+        <label>Instagram (optional)<input id="artist-profile-instagram" type="url" placeholder="https://instagram.com/…"></label>
+        <label>YouTube (optional)<input id="artist-profile-youtube" type="url" placeholder="https://youtube.com/…"></label>
+        <label><input id="artist-profile-active" type="checkbox" checked> Show this artist publicly</label>
+        <div class="link-row">
+          <button class="button button-primary" type="submit">Save artist profile</button>
+          <button id="artist-profile-clear" class="button button-outline" type="button">Clear form</button>
+        </div>
+      </form>
+      <p id="artist-profile-message" class="message" role="status"></p>
+      <div id="artist-profiles-list"><p class="muted">Loading artist profiles…</p></div>
+    </section>
+
+    <!-- HOMEPAGE CONTENT MANAGER -->
+    <section class="admin-panel content-manager" id="homepage-manager">
+      <p class="eyebrow">HOMEPAGE LAYOUT</p>
+      <h2>Homepage content manager</h2>
+      <p class="muted">Show or hide public homepage sections. Hidden sections remain saved and can be restored at any time.</p>
+      <p id="homepage-manager-message" class="message" role="status"></p>
+      <div id="homepage-sections-list"><p class="muted">Loading homepage settings…</p></div>
     </section>
 
     <!-- EDIT SONG -->

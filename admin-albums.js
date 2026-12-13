@@ -359,9 +359,8 @@
             title: trackTitles[i],
             artist,
             genre: genre || null,
-            audio_path: audioPath,
             audio_url: mediaUrl(audioPath),
-            cover_path: coverPath,
+            cover_url: mediaUrl(coverPath),
             published: true
           })
           .select("id")
@@ -657,13 +656,18 @@
       if (orphanSongIds.length) {
         const { data: songs, error } = await db
           .from("songs")
-          .select("id,audio_path")
+          .select("id,audio_url")
           .in("id", orphanSongIds);
 
         if (error) throw error;
 
         (songs || []).forEach(song => {
-          if (song.audio_path) paths.push(song.audio_path);
+          if (song.audio_url) {
+            const mediaPath = song.audio_url.includes("/storage/v1/object/public/media/")
+              ? decodeURIComponent(song.audio_url.split("/storage/v1/object/public/media/")[1].split("?")[0])
+              : song.audio_url;
+            if (!/^https?:\/\//i.test(mediaPath)) paths.push(mediaPath);
+          }
         });
       }
 
@@ -825,7 +829,7 @@
           genre: genre || null
         };
 
-        if (newCoverPath) songUpdate.cover_path = newCoverPath;
+        if (newCoverPath) songUpdate.cover_url = mediaUrl(newCoverPath);
 
         const { error } = await db
           .from("songs")

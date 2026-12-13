@@ -103,10 +103,10 @@
             <p class="muted">${escapeHtml(release.artist)}</p>
             ${release.genre ? `<span class="genre-label">${escapeHtml(release.genre)}</span>` : ""}
             ${description}
-            <p class="premiere-date">Premiere: ${escapeHtml(dateText(release.premiere_at))}</p>
+            <time class="premiere-date" datetime="${escapeHtml(release.premiere_at)}">Premiere: ${escapeHtml(dateText(release.premiere_at))}</time>
             <div class="countdown-box">
               <span class="countdown-label">COUNTDOWN</span>
-              <strong class="release-countdown" data-premiere="${escapeHtml(release.premiere_at)}">
+              <strong class="release-countdown" role="timer" aria-live="off" aria-label="Time until premiere" data-premiere="${escapeHtml(release.premiere_at)}">
                 ${escapeHtml(countdownText(release.premiere_at))}
               </strong>
             </div>
@@ -123,7 +123,16 @@
     };
 
     updateCountdowns();
-    countdownTimer = setInterval(updateCountdowns, 1000);
+    if (!document.hidden) countdownTimer = setInterval(updateCountdowns, 1000);
+    document.addEventListener("visibilitychange", () => {
+      if (document.hidden) {
+        if (countdownTimer) clearInterval(countdownTimer);
+        countdownTimer = null;
+      } else if (!countdownTimer) {
+        updateCountdowns();
+        countdownTimer = setInterval(updateCountdowns, 1000);
+      }
+    });
   }
 
   // ARTIST OF THE WEEK

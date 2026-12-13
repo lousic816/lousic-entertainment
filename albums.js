@@ -64,7 +64,7 @@
 
       if (!songId) return;
 
-      const { error } = await db.rpc("record_song_stream", {
+      const { error } = await db.rpc("increment_song_stream", {
         p_song_id: songId
       });
 
@@ -231,8 +231,9 @@
       if (songIds.length > 0) {
         const { data: songRows, error: songsError } = await db
           .from("songs")
-          .select("id,title,artist,audio_path,cover_path")
-          .in("id", songIds);
+          .select("id,title,artist,audio_url,cover_url")
+          .in("id", songIds)
+          .eq("published", true);
 
         if (songsError) throw songsError;
 
@@ -264,7 +265,7 @@
             `;
           }
 
-          const audioUrl = mediaUrl(song.audio_path);
+          const audioUrl = mediaUrl(song.audio_url);
 
           return `
             <div class="album-track"
@@ -407,12 +408,12 @@
             }
 
             const result = await window.LOUSIC_DOWNLOADS.download({
-              audioUrl: mediaUrl(song.audio_path),
-              coverUrl: mediaUrl(album?.cover_path || song.cover_path),
+              audioUrl: mediaUrl(song.audio_url),
+              coverUrl: mediaUrl(album?.cover_path || song.cover_url),
               artist: song.artist || album?.artist || "",
               title: song.title,
               album: album?.title || "",
-              audioPath: song.audio_path
+              audioPath: song.audio_url
             });
 
             const { error: countError } = await db.rpc(

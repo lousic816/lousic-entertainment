@@ -49,6 +49,10 @@
     cfg.supabaseAnonKey
   );
 
+  const mediaUrl = path => path
+    ? db.storage.from("media").getPublicUrl(path).data.publicUrl
+    : null;
+
   let busy = false;
 
   async function checkSession() {
@@ -167,9 +171,9 @@
     const songs = songsResult.data || [];
     const news = newsResult.data || [];
 
-    // Count all records, regardless of published status.
-    const publishedSongs = songs;
-    const publishedNews = news;
+    // Public-facing totals include only content marked as published.
+    const publishedSongs = songs.filter(song => song.published === true);
+    const publishedNews = news.filter(item => item.published === true);
 
     const totalStreams = publishedSongs.reduce(
       (sum, song) => sum + Number(song.stream_count || 0), 0
@@ -279,11 +283,12 @@
         artist: $("song-artist").value.trim(),
         genre: $("song-genre").value.trim() || null,
         lyrics: $("song-lyrics").value.trim() || null,
-        audio_path: audioPath,
-        cover_path: coverPath,
-        spotify_url: validUrl(links[0]),
-        youtube_url: validUrl(links[1]),
-        audiomack_url: validUrl(links[2])
+        audio_url: mediaUrl(audioPath),
+        cover_url: mediaUrl(coverPath),
+        spotify: validUrl(links[0]),
+        youtube: validUrl(links[1]),
+        audiomack: validUrl(links[2]),
+        published: true
       };
 
       const { error } = await db.from("songs").insert(payload);
@@ -426,7 +431,7 @@
 
     const { data: song, error } = await db
       .from("songs")
-      .select("id,title,artist,genre,lyrics,cover_path,spotify_url,youtube_url,audiomack_url")
+      .select("*")
       .eq("id", id)
       .single();
 
@@ -440,9 +445,9 @@
     $("edit-song-artist").value = song.artist || "";
     $("edit-song-genre").value = song.genre || "";
     $("edit-song-lyrics").value = song.lyrics || "";
-    $("edit-song-spotify").value = song.spotify_url || "";
-    $("edit-song-youtube").value = song.youtube_url || "";
-    $("edit-song-audiomack").value = song.audiomack_url || "";
+    $("edit-song-spotify").value = song.spotify || song.spotify_url || "";
+    $("edit-song-youtube").value = song.youtube || song.youtube_url || "";
+    $("edit-song-audiomack").value = song.audiomack || song.audiomack_url || "";
     $("edit-song-cover").value = "";
 
     $("edit-song-panel").hidden = false;
@@ -490,13 +495,13 @@
         artist: $("edit-song-artist").value.trim(),
         genre: $("edit-song-genre").value.trim() || null,
         lyrics: $("edit-song-lyrics").value.trim() || null,
-        spotify_url: validUrl(links[0]),
-        youtube_url: validUrl(links[1]),
-        audiomack_url: validUrl(links[2])
+        spotify: validUrl(links[0]),
+        youtube: validUrl(links[1]),
+        audiomack: validUrl(links[2])
       };
 
       if (newCoverPath) {
-        updates.cover_path = newCoverPath;
+        updates.cover_url = mediaUrl(newCoverPath);
       }
 
       // Audio path and counters are deliberately not changed.

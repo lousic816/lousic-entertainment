@@ -551,8 +551,11 @@
           title: item.song_title,
           artist: item.artist_name,
           genre: item.genre || null,
-          audio_path: audioDestination,
-          cover_path: coverDestination
+          audio_url: db.storage.from("media").getPublicUrl(audioDestination).data.publicUrl,
+          cover_url: coverDestination
+            ? db.storage.from("media").getPublicUrl(coverDestination).data.publicUrl
+            : null,
+          published: true
         });
 
       if (songError) throw songError;

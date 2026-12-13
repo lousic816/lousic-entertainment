@@ -5,6 +5,11 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#071a36">
+  <meta name="color-scheme" content="light dark">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+  <link rel="preconnect" href="https://oktaqblyphsgbmhxogfj.supabase.co">
 
   <!-- Google SEO -->
   <title>Lousic Entertainment | Malawian Music, New Releases & Artists</title>
@@ -20,6 +25,7 @@
 
   <!-- Social sharing -->
   <meta property="og:type" content="website">
+  <meta property="og:locale" content="en_MW">
   <meta property="og:title" content="Lousic Entertainment | Discover New Music">
   <meta property="og:description" content="Discover new music, releases, albums, EPs and artists from Lousic Entertainment.">
   <meta property="og:url" content="https://lousic816.github.io/lousic-entertainment/">
@@ -46,6 +52,7 @@
 
   <link rel="stylesheet" href="styles.css">
   <link rel="stylesheet" href="albums.css">
+  <link rel="stylesheet" href="platform-upgrades.css">
 
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="config.js"></script>
@@ -53,6 +60,8 @@
   <script defer src="app.js"></script>
   <script defer src="public-features.js"></script>
   <script defer src="albums.js"></script>
+  <script defer src="platform-upgrades.js"></script>
+  <script defer src="public-content-manager.js"></script>
 </head>
 
 <body>
@@ -89,7 +98,7 @@
 </section>
 
 <main>
-  <section class="hero">
+  <section class="hero" id="hero-section">
     <div class="hero-copy">
       <p class="eyebrow">INDEPENDENT MUSIC • NEW RELEASES • CULTURE</p>
       <h1>New sounds.<br><span>New stories.</span></h1>
@@ -154,6 +163,17 @@
     </div>
     <div id="artist-week-content">
       <p class="empty-state">Loading featured artist…</p>
+    </div>
+  </section>
+
+
+  <section class="section artist-profiles-section" id="artist-profiles" hidden>
+    <div class="section-heading">
+      <div><p class="eyebrow">MEET THE TALENT</p><h2>Artist profiles</h2></div>
+      <p class="section-note">Discover the artists behind the music.</p>
+    </div>
+    <div id="artist-profiles-public" class="artist-profiles-grid">
+      <p class="empty-state">Loading artist profiles…</p>
     </div>
   </section>
 
