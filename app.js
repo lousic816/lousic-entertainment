@@ -373,17 +373,17 @@
       }
 
       const albumCoverPath =
-        albumInfo?.cover_path || song.cover_path || "";
+        albumInfo?.cover_path || song.cover_url || song.cover_path || "";
 
       const albumTitle = albumInfo?.title || "";
 
       const result = await window.LOUSIC_DOWNLOADS.download({
-        audioUrl: media(song.audio_path),
+        audioUrl: media(song.audio_url || song.audio_path),
         coverUrl: albumCoverPath ? media(albumCoverPath) : "",
         artist: song.artist || albumInfo?.artist || "",
         title: song.title,
         album: albumTitle,
-        audioPath: song.audio_path
+        audioPath: song.audio_url || song.audio_path
       });
 
       const counted = await countEvent(
@@ -522,7 +522,7 @@
         <article class="music-card" id="song-${escapeHtml(s.id)}">
           <div class="cover">
             ${s.cover_path
-              ? `<img src="${escapeHtml(media(s.cover_path))}" alt="Cover for ${escapeHtml(s.title)}" loading="lazy" decoding="async">`
+              ? `<img src="${escapeHtml(media(s.cover_url || s.cover_path))}" alt="Cover for ${escapeHtml(s.title)}" loading="lazy" decoding="async">`
               : '<span class="cover-placeholder">L</span>'}
           </div>
 
@@ -541,7 +541,7 @@
             <audio
               class="song-audio"
               preload="none"
-              src="${escapeHtml(media(s.audio_path))}">
+              src="${escapeHtml(media(s.audio_url || s.audio_path))}">
             </audio>
 
             <div class="custom-player">
@@ -597,9 +597,9 @@
             </button>
 
             <div class="link-row">
-              ${link(s.spotify_url, "Spotify")}
-              ${link(s.youtube_url, "YouTube")}
-              ${link(s.audiomack_url, "Audiomack")}
+              ${link(s.spotify || s.spotify_url, "Spotify")}
+              ${link(s.youtube || s.youtube_url, "YouTube")}
+              ${link(s.audiomack || s.audiomack_url, "Audiomack")}
             </div>
           </div>
         </article>
