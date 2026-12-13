@@ -301,3 +301,11 @@ body[data-theme="dark"] .feature-status-label select {
     max-height: 240px;
   }
 }
+
+/* EMAIL RELEASE UPDATE SIGNUP */
+.release-notification-signup { padding-top: 12px; }
+.release-notification-signup .submission-box { width:100%; }
+.release-notification-signup h2 { margin:0 0 8px; font:700 30px "Space Grotesk",sans-serif; }
+.release-consent { display:flex!important; align-items:flex-start; gap:9px; font-weight:500!important; line-height:1.5; }
+.release-consent input { width:auto!important; margin-top:3px; }
+body[data-theme="dark"] .release-notification-signup .submission-box { background:#15233a; border-color:var(--line); }
