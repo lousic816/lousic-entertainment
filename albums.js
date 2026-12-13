@@ -232,7 +232,8 @@
         const { data: songRows, error: songsError } = await db
           .from("songs")
           .select("id,title,artist,audio_url,cover_url")
-          .in("id", songIds);
+          .in("id", songIds)
+          .eq("published", true);
 
         if (songsError) throw songsError;
 
