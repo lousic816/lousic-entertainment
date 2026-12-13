@@ -195,7 +195,7 @@
       if (!song.card.querySelector(".platform-song-actions")) {
         const actions = document.createElement("div");
         actions.className = "platform-song-actions";
-        actions.innerHTML = '<button type="button" class="favourite-song" aria-pressed="false">♡ Favourite</button><button type="button" class="add-playlist-song">＋ Add to playlist</button>';
+        actions.innerHTML = '<button type="button" class="favourite-song" aria-pressed="false">♡ Favourite</button><button type="button" class="add-playlist-song">＋ Add to playlist</button><button type="button" class="share-song">↗ Share song</button>';
         const content = song.card.querySelector(".card-content");
         if (content) content.appendChild(actions);
       }
@@ -231,6 +231,17 @@
     renderRankings();
     renderSavedPlaylists();
     applyFilters();
+    const requestedSong = new URLSearchParams(window.location.search).get("song");
+    if (requestedSong && !window.__lousicSharedSongFocused) {
+      const target = document.getElementById("song-" + requestedSong);
+      if (target) {
+        window.__lousicSharedSongFocused = true;
+        window.setTimeout(() => {
+          target.scrollIntoView({behavior:"smooth",block:"center"});
+          target.classList.add("shared-song-highlight");
+        },180);
+      }
+    }
   }
 
   $("song-search").addEventListener("input", applyFilters);
@@ -259,6 +270,18 @@
     const card = event.target.closest(".music-card");
     if (!card) return;
     const id = card.id.replace(/^song-/, "");
+    if (event.target.closest(".share-song")) {
+      const title = card.querySelector(".card-content h3")?.textContent.trim() || "Song";
+      const artist = card.querySelector(".card-content > .muted")?.textContent.trim() || "Lousic artist";
+      const shareUrl = new URL(window.location.href);
+      shareUrl.searchParams.set("song", id);
+      shareUrl.hash = "song-" + id;
+      const shareData = { title: title + " — " + artist, text: "Listen on Lousic Entertainment", url: shareUrl.href };
+      if (navigator.share) navigator.share(shareData).catch(() => {});
+      else if (navigator.clipboard?.writeText) navigator.clipboard.writeText(shareUrl.href).then(() => showStatus("Song link copied.")).catch(() => showStatus(shareUrl.href));
+      else window.prompt("Copy this song link:", shareUrl.href);
+      return;
+    }
     if (event.target.closest(".favourite-song")) {
       favourites = favourites.includes(id) ? favourites.filter(item => item !== id) : [...favourites, id];
       writeStore(KEY_FAV, favourites);
