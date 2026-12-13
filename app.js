@@ -312,6 +312,7 @@
     });
 
     audio.addEventListener("playing", async () => {
+      window.dispatchEvent(new CustomEvent("lousic:song-played", { detail: { id: String(song.id), title: song.title, artist: song.artist } }));
       playButton.textContent = "Ⅱ";
       playButton.setAttribute("aria-label", "Pause song");
 
@@ -341,6 +342,7 @@
       progress.value = 0;
       currentTime.textContent = "0:00";
       activeAudio = null;
+      window.dispatchEvent(new CustomEvent("lousic:song-ended", { detail: { id: String(song.id) } }));
     });
 
     audio.addEventListener("loadedmetadata", () => {
@@ -609,6 +611,27 @@
           </div>
         </article>
       `).join("");
+
+      const featuredContainer = document.getElementById("featured-track-content");
+      if (featuredContainer && songs.data.length) {
+        const featuredSong = [...songs.data].sort((left, right) =>
+          Number(right.stream_count || 0) - Number(left.stream_count || 0) ||
+          new Date(right.created_at || 0) - new Date(left.created_at || 0)
+        )[0];
+        const featuredCover = featuredSong.cover_url || featuredSong.cover_path;
+        featuredContainer.innerHTML = `
+          <div class="featured-track-inner">
+            <div class="featured-track-art">${featuredCover ? `<img src="${escapeHtml(media(featuredCover))}" alt="" loading="lazy">` : '<span>L</span>'}</div>
+            <div class="featured-track-copy">
+              <p class="eyebrow">FEATURED ON LOUSIC</p>
+              <h2>${escapeHtml(featuredSong.title)}</h2>
+              <p>${escapeHtml(featuredSong.artist)}</p>
+              <span class="featured-track-stats">${Number(featuredSong.stream_count || 0).toLocaleString()} streams</span>
+              <a class="button button-primary" href="#song-${encodeURIComponent(featuredSong.id)}">Listen now ↘</a>
+            </div>
+            <div class="featured-track-mark">L</div>
+          </div>`;
+      }
 
       const cards = musicEl.querySelectorAll(".music-card");
 
