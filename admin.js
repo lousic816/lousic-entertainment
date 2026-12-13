@@ -150,48 +150,19 @@
   async function loadAnalytics() {
     say("analytics-message", "Loading analytics…");
 
-    const [songsResult, newsResult] = await Promise.all([
-      db.from("songs")
-        .select("id,title,artist,stream_count,download_count,published"),
-
-      db.from("news")
-        .select("id,view_count,published")
-    ]);
-
-    if (songsResult.error || newsResult.error) {
-      say(
-        "analytics-message",
-        songsResult.error?.message || newsResult.error?.message ||
-          "Could not load analytics.",
-        true
-      );
+    const songsResult = await db.from("songs")
+      .select("id,title,artist,stream_count,download_count,published");
+    if (songsResult.error) {
+      say("analytics-message", songsResult.error.message || "Could not load analytics.", true);
       return;
     }
-
     const songs = songsResult.data || [];
-    const news = newsResult.data || [];
-
-    // Public-facing totals include only content marked as published.
     const publishedSongs = songs.filter(song => song.published === true);
-    const publishedNews = news.filter(item => item.published === true);
-
-    const totalStreams = publishedSongs.reduce(
-      (sum, song) => sum + Number(song.stream_count || 0), 0
-    );
-
-    const totalDownloads = publishedSongs.reduce(
-      (sum, song) => sum + Number(song.download_count || 0), 0
-    );
-
-    const totalViews = publishedNews.reduce(
-      (sum, item) => sum + Number(item.view_count || 0), 0
-    );
-
+    const totalStreams = publishedSongs.reduce((sum, song) => sum + Number(song.stream_count || 0), 0);
+    const totalDownloads = publishedSongs.reduce((sum, song) => sum + Number(song.download_count || 0), 0);
     $("analytics-streams").textContent = numberFormat(totalStreams);
     $("analytics-downloads").textContent = numberFormat(totalDownloads);
-    $("analytics-views").textContent = numberFormat(totalViews);
     $("analytics-songs").textContent = numberFormat(publishedSongs.length);
-    $("analytics-news").textContent = numberFormat(publishedNews.length);
 
     const topStreams = [...publishedSongs]
       .sort((a, b) =>
@@ -315,80 +286,18 @@
     }
   });
 
-  // PUBLISH NEWS
-  $("news-form").addEventListener("submit", async e => {
-    e.preventDefault();
-
-    if (busy) return;
-    busy = true;
-
-    const button = $("news-form").querySelector('button[type="submit"]');
-    button.disabled = true;
-
-    let imagePath = null;
-    let inserted = false;
-
-    try {
-      say("news-message", "Publishing news…");
-      imagePath = await upload($("news-image").files[0], "news");
-
-      const { error } = await db.from("news").insert({
-        title: $("news-title").value.trim(),
-        body: $("news-body").value.trim(),
-        image_path: imagePath
-      });
-
-      if (error) throw error;
-
-      inserted = true;
-      $("news-form").reset();
-      say("news-message", "News published successfully.");
-
-      await Promise.all([loadManage(), loadAnalytics()]);
-
-    } catch (err) {
-      if (!inserted && imagePath) {
-        await db.storage.from("media").remove([imagePath]);
-      }
-
-      say("news-message", err.message || "Publishing failed.", true);
-
-    } finally {
-      busy = false;
-      button.disabled = false;
-    }
-  });
-
-  // LOAD SONGS AND NEWS
+  // LOAD SONGS
   async function loadManage() {
-    const [songs, news] = await Promise.all([
-      db.from("songs")
-        .select("id,title,artist,created_at")
-        .order("created_at", { ascending: false }),
-
-      db.from("news")
-        .select("id,title,created_at")
-        .order("created_at", { ascending: false })
-    ]);
-
-    if (songs.error || news.error) {
-      $("manage-list").textContent = "Could not load content list.";
+    const songs = await db.from("songs")
+      .select("id,title,artist,created_at")
+      .order("created_at", { ascending: false });
+    if (songs.error) {
+      $("manage-list").textContent = "Could not load songs.";
       return;
     }
-
-    const rows = [
-      ...songs.data.map(x => ({
-        type: "Song",
-        id: x.id,
-        title: `${x.title} — ${x.artist}`
-      })),
-
-      ...news.data.map(x => ({
-        type: "News",
-        id: x.id,
-        title: x.title
-      }))
-    ];
+    const rows = (songs.data || []).map(x => ({
+      type: "Song", id: x.id, title: `${x.title} — ${x.artist}`
+    }));
 
     $("manage-list").innerHTML = rows.length
       ? rows.map(x => `
@@ -539,13 +448,13 @@
     say("edit-song-message", "");
   });
 
-  // DELETE SONG OR NEWS
+  // DELETE SONG ONLY
   async function removeItem(btn) {
     if (!confirm("Delete this published item?")) return;
 
     btn.disabled = true;
 
-    const table = btn.dataset.type === "Song" ? "songs" : "news";
+    const table = "songs";
 
     const { error } = await db
       .from(table)
