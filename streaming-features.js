@@ -29,7 +29,7 @@
   if(toolbar)toolbar.insertAdjacentElement("afterend",hub);
   const chips=document.createElement("div");chips.className="genre-chip-list";chips.id="genre-chip-list";if(toolbar)toolbar.appendChild(chips);
 
-  function songs(){return Array.from(music.querySelectorAll(".music-card")).map(card=>{const t=card.querySelector(".card-content h3"),a=card.querySelector(".card-content > .muted"),im=card.querySelector(".cover img");return{id:card.id.replace(/^song-/,""),title:t?.textContent.trim()||"Untitled",artist:a?.textContent.trim()||"Unknown artist",cover:im?.src||"",card};});}
+  function songs(){return Array.from(music.querySelectorAll(".music-card")).map(card=>{const t=card.querySelector(".card-content h3"),a=card.querySelector(".card-content > .muted"),im=card.querySelector(".cover img");if(a&&!a.dataset.artistName)a.dataset.artistName=a.firstChild?.textContent.trim()||a.textContent.trim();return{id:card.id.replace(/^song-/,""),title:t?.textContent.trim()||"Untitled",artist:a?.dataset.artistName||a?.textContent.trim()||"Unknown artist",cover:im?.src||"",card};});}
   function find(id){return songs().find(s=>String(s.id)===String(id));}
   function getVoter(){
     try{let id=localStorage.getItem(KV);if(!id){id=crypto.randomUUID?crypto.randomUUID():"xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx".replace(/[xy]/g,c=>{const r=Math.random()*16|0;return(c==="x"?r:(r&3|8)).toString(16);});localStorage.setItem(KV,id);}return id;}
