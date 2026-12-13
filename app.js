@@ -498,6 +498,7 @@
 
     const songs = await db.from("songs")
       .select("*")
+      .eq("published", true)
       .order("created_at", { ascending: false });
 
     // MUSIC
