@@ -29,10 +29,10 @@
   }
   async function checkAccess() {
     const { data, error } = await db.auth.getSession();
-    if (error || !data.session) { authorised = false; say("Sign in as the Lousic administrator to view subscribers."); return; }
+    if (error || !data.session) { authorised = false; rows = []; $("release-subscribers-list").textContent = "Sign in to view the subscriber list."; $("export-release-subscribers").disabled = true; say("Sign in as the Lousic administrator to view subscribers."); return; }
     const access = await db.rpc("is_lousic_admin");
     authorised = !access.error && access.data === true;
-    if (!authorised) { say("Administrator access required.",true); return; }
+    if (!authorised) { rows = []; $("release-subscribers-list").textContent = "Administrator access required."; $("export-release-subscribers").disabled = true; say("Administrator access required.",true); return; }
     await load();
   }
   $("refresh-release-subscribers")?.addEventListener("click",load);
