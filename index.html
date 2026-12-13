@@ -55,6 +55,7 @@
   <script defer src="public-features.js"></script>
   <script defer src="albums.js"></script>
   <script defer src="platform-upgrades.js"></script>
+  <script defer src="public-content-manager.js"></script>
 </head>
 
 <body>
@@ -91,7 +92,7 @@
 </section>
 
 <main>
-  <section class="hero">
+  <section class="hero" id="hero-section">
     <div class="hero-copy">
       <p class="eyebrow">INDEPENDENT MUSIC • NEW RELEASES • CULTURE</p>
       <h1>New sounds.<br><span>New stories.</span></h1>
@@ -156,6 +157,17 @@
     </div>
     <div id="artist-week-content">
       <p class="empty-state">Loading featured artist…</p>
+    </div>
+  </section>
+
+
+  <section class="section artist-profiles-section" id="artist-profiles" hidden>
+    <div class="section-heading">
+      <div><p class="eyebrow">MEET THE TALENT</p><h2>Artist profiles</h2></div>
+      <p class="section-note">Discover the artists behind the music.</p>
+    </div>
+    <div id="artist-profiles-public" class="artist-profiles-grid">
+      <p class="empty-state">Loading artist profiles…</p>
     </div>
   </section>
 
