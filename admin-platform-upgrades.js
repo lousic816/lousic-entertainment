@@ -38,7 +38,7 @@
       songsEl.textContent = "Analytics unavailable.";
       return;
     }
-    const songs = (songResult.data || []).filter(song => song.published !== false);
+    const songs = (songResult.data || []).filter(song => song.published === true);
     const artistMap = new Map();
     songs.forEach(song => {
       const name = song.artist || "Unknown artist";
