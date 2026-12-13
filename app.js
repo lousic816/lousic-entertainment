@@ -250,6 +250,7 @@
                 aria-label="${number} star${number === 1 ? "" : "s"}"
                 aria-pressed="${number === Number(summary.ownRating)}"
                 title="${number} star${number === 1 ? "" : "s"}"
+                ${summary.ownRating ? "disabled" : ""}
               >★</button>
             `).join("")}
           </div>
@@ -454,17 +455,15 @@
 
     const { error } = await db
       .from("song_ratings")
-      .upsert({
+      .insert({
         song_id: song.id,
         visitor_id: visitorId,
         rating
-      }, {
-        onConflict: "song_id,visitor_id"
       });
 
-    if (error) {
+    if (error && error.code !== "23505") {
       console.error("Rating save failed:", error.message);
-      message.textContent = "Could not save your rating. Please try again.";
+      message.textContent = "Could not save your rating. Please try again."; 
       buttons.forEach(button => button.disabled = false);
       return;
     }
@@ -478,8 +477,14 @@
       const ratingContainer = card.querySelector(".song-rating");
       ratingContainer.outerHTML = ratingMarkup(song, data || []);
       attachRatingEvents(card, song);
+      if (error?.code === "23505") {
+        const updatedMessage = card.querySelector(".rating-message");
+        if (updatedMessage) updatedMessage.textContent = "You have already rated this song. Your first rating is kept.";
+      }
     } else {
-      message.textContent = "Your rating was saved.";
+      message.textContent = error?.code === "23505"
+        ? "You have already rated this song."
+        : "Your rating was saved.";
       buttons.forEach(button => button.disabled = false);
     }
   }
