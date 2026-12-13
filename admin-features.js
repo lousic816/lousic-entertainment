@@ -139,6 +139,15 @@
 
       if (!sessionData.session) {
         authorised = false;
+        [
+          ["submissions-list", "submissions-message"],
+          ["admin-releases-list", "release-message"],
+          ["admin-artist-week-list", "artist-week-message"]
+        ].forEach(([listId, messageId]) => {
+          const list = $(listId);
+          if (list) list.innerHTML = '<p class="muted">Sign in to load this section.</p>';
+          message(messageId, "Sign in as the administrator to manage this section.");
+        });
         return;
       }
 
