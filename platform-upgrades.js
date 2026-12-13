@@ -33,7 +33,8 @@
   toolbar.innerHTML =
     '<div class="discovery-search"><label for="song-search">Search music</label><input id="song-search" type="search" placeholder="Search song or artist…" autocomplete="off"></div>' +
     '<div><label for="genre-filter">Genre</label><select id="genre-filter"><option value="">All genres</option></select></div>' +
-    '<div><label for="playlist-filter">Playlist</label><select id="playlist-filter"><option value="">All songs</option><option value="__favourites">Favourites</option></select></div>' +
+    '<div><label for="playlist-filter">Show</label><select id="playlist-filter"><option value="">All songs</option><option value="__favourites">Favourites</option></select></div>' +
+    '<div><label for="add-to-playlist-select">Add songs to</label><select id="add-to-playlist-select"><option value="">Choose playlist</option></select></div>' +
     '<label class="favourites-only"><input id="favourites-only" type="checkbox"> Favourites only</label>' +
     '<div class="playlist-create"><label for="new-playlist-name">New playlist</label><div class="playlist-create-row"><input id="new-playlist-name" maxlength="40" placeholder="Playlist name"><button type="button" id="create-playlist" class="button button-primary">Create</button></div></div>' +
     '<p id="discovery-status" class="discovery-status" role="status" aria-live="polite"></p>';
@@ -90,11 +91,18 @@
     const select = $("playlist-filter");
     if (!select) return;
     const current = select.value;
-    select.innerHTML = '<option value="">All songs</option><option value="__favourites">Favourites</option>' +
-      Object.keys(playlists).sort().map(name =>
-        '<option value="' + escapeHtml(name) + '">' + escapeHtml(name) + '</option>'
-      ).join("");
+    const target = $("add-to-playlist-select");
+    const names = Object.keys(playlists).sort();
+    const options = names.map(name =>
+      '<option value="' + escapeHtml(name) + '">' + escapeHtml(name) + '</option>'
+    ).join("");
+    select.innerHTML = '<option value="">All songs</option><option value="__favourites">Favourites</option>' + options;
     if (current && (current === "__favourites" || playlists[current])) select.value = current;
+    if (target) {
+      const targetCurrent = target.value;
+      target.innerHTML = '<option value="">Choose playlist</option>' + options;
+      if (targetCurrent && playlists[targetCurrent]) target.value = targetCurrent;
+    }
     activePlaylist = select.value;
   }
 
@@ -241,7 +249,7 @@
     writeStore(KEY_LISTS, playlists);
     input.value = "";
     renderPlaylistOptions();
-    $("playlist-filter").value = name;
+    $("add-to-playlist-select").value = name;
     applyFilters();
     renderSavedPlaylists();
     showStatus('Playlist "' + name + '" created on this device.');
@@ -259,7 +267,7 @@
       return;
     }
     if (event.target.closest(".add-playlist-song")) {
-      const name = $("playlist-filter").value;
+      const name = $("add-to-playlist-select").value;
       if (!name || name === "__favourites" || !playlists[name]) {
         showStatus("Choose or create a playlist first, then add the song.");
         $("playlist-filter").focus();
