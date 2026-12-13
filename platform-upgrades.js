@@ -284,7 +284,7 @@
   const observer = new MutationObserver(() => {
     if (MUSIC.querySelector(".music-card")) decorateCards();
   });
-  observer.observe(MUSIC, { childList: true, subtree: true });
+  observer.observe(MUSIC, { childList: true });
   renderPlaylistOptions();
   if (MUSIC.querySelector(".music-card")) decorateCards();
 })();
