@@ -74,7 +74,8 @@
 
       await Promise.all([
         loadManage(),
-        loadAnalytics()
+        loadAnalytics(),
+        loadVerifiedArtists()
       ]);
     } else {
       $("login-panel").hidden = false;
@@ -158,6 +159,11 @@
     }
     const songs = songsResult.data || [];
     const publishedSongs = songs.filter(song => song.published === true);
+    const ratingsResult = await db.from("song_ratings").select("rating");
+    const ratingRows = ratingsResult.error ? [] : (ratingsResult.data || []);
+    const ratingAverage = ratingRows.length ? ratingRows.reduce((sum, row) => sum + Number(row.rating || 0), 0) / ratingRows.length : 0;
+    $("analytics-rating").textContent = ratingRows.length ? ratingAverage.toFixed(1) + "/5" : "—";
+    $("analytics-rating-count").textContent = ratingRows.length.toLocaleString() + (ratingRows.length === 1 ? " rating" : " ratings");
     const totalStreams = publishedSongs.reduce((sum, song) => sum + Number(song.stream_count || 0), 0);
     const totalDownloads = publishedSongs.reduce((sum, song) => sum + Number(song.download_count || 0), 0);
     $("analytics-streams").textContent = numberFormat(totalStreams);
@@ -204,6 +210,45 @@
 
     say("analytics-message", "Analytics updated successfully.");
   }
+
+  // VERIFIED ARTISTS
+  async function loadVerifiedArtists() {
+    const list = $("verified-artists-list");
+    if (!list) return;
+    const { data, error } = await db.from("verified_artists")
+      .select("artist_name,verified,created_at")
+      .order("artist_name", { ascending: true });
+    if (error) { list.innerHTML = '<p class="muted">Could not load verified artists.</p>'; return; }
+    list.innerHTML = data && data.length ? data.map(item => `
+      <div class="manage-row">
+        <span><b>${escapeHtml(item.artist_name)}</b><small> · Verified</small></span>
+        <button type="button" class="delete-btn" data-unverify-artist="${escapeHtml(item.artist_name)}">Remove badge</button>
+      </div>`).join("") : '<p class="muted">No verified artists yet.</p>';
+    list.querySelectorAll("[data-unverify-artist]").forEach(button => {
+      button.addEventListener("click", async () => {
+        const artistName = button.dataset.unverifyArtist;
+        if (!confirm("Remove the verified badge from " + artistName + "?")) return;
+        button.disabled = true;
+        const { error: removeError } = await db.from("verified_artists").delete().eq("artist_name", artistName);
+        if (removeError) { say("verified-artist-message", removeError.message, true); button.disabled = false; return; }
+        say("verified-artist-message", "Verified badge removed.");
+        await loadVerifiedArtists();
+      });
+    });
+  }
+
+  $("verified-artist-form")?.addEventListener("submit", async event => {
+    event.preventDefault();
+    const name = $("verified-artist-name").value.trim();
+    if (!name) return;
+    const button = $("verified-artist-form").querySelector('button[type="submit"]');
+    button.disabled = true;
+    say("verified-artist-message", "Saving verified artist…");
+    const { error } = await db.from("verified_artists").insert({ artist_name: name, verified: true });
+    if (error) say("verified-artist-message", error.message, true);
+    else { $("verified-artist-form").reset(); say("verified-artist-message", "Verified badge added."); await loadVerifiedArtists(); }
+    button.disabled = false;
+  });
 
   $("refresh-analytics-btn").addEventListener("click", async () => {
     const button = $("refresh-analytics-btn");
@@ -259,7 +304,8 @@
         spotify: validUrl(links[0]),
         youtube: validUrl(links[1]),
         audiomack: validUrl(links[2]),
-        published: true
+        published: !$("song-publish-at").value,
+        scheduled_publish_at: $("song-publish-at").value ? new Date($("song-publish-at").value).toISOString() : null
       };
 
       const { error } = await db.from("songs").insert(payload);
@@ -267,7 +313,7 @@
 
       inserted = true;
       $("song-form").reset();
-      say("song-message", "Song published successfully.");
+      say("song-message", payload.scheduled_publish_at ? "Song uploaded and scheduled successfully." : "Song published successfully.");
 
       await Promise.all([loadManage(), loadAnalytics()]);
 
@@ -289,21 +335,21 @@
   // LOAD SONGS
   async function loadManage() {
     const songs = await db.from("songs")
-      .select("id,title,artist,created_at")
+      .select("id,title,artist,created_at,published,scheduled_publish_at")
       .order("created_at", { ascending: false });
     if (songs.error) {
       $("manage-list").textContent = "Could not load songs.";
       return;
     }
     const rows = (songs.data || []).map(x => ({
-      type: "Song", id: x.id, title: `${x.title} — ${x.artist}`
+      type: "Song", id: x.id, title: `${x.title} — ${x.artist}`, schedule: x.scheduled_publish_at
     }));
 
     $("manage-list").innerHTML = rows.length
       ? rows.map(x => `
           <div class="manage-row">
             <span>
-              <b>${x.type}</b> · ${escapeHtml(x.title)}
+              <b>${x.type}</b> · ${escapeHtml(x.title)}${x.schedule ? `<br><small>Scheduled: ${escapeHtml(new Date(x.schedule).toLocaleString())}</small>` : ""}
             </span>
 
             ${x.type === "Song" ? `
@@ -358,6 +404,9 @@
     $("edit-song-youtube").value = song.youtube || song.youtube_url || "";
     $("edit-song-audiomack").value = song.audiomack || song.audiomack_url || "";
     $("edit-song-cover").value = "";
+    const scheduled = song.scheduled_publish_at ? new Date(song.scheduled_publish_at) : null;
+    $("edit-song-publish-at").value = scheduled ? new Date(scheduled.getTime() - scheduled.getTimezoneOffset() * 60000).toISOString().slice(0,16) : "";
+    $("edit-song-published").checked = !!song.published || !!song.scheduled_publish_at;
 
     $("edit-song-panel").hidden = false;
     say("edit-song-message", "Editing: " + song.title);
@@ -406,7 +455,9 @@
         lyrics: $("edit-song-lyrics").value.trim() || null,
         spotify: validUrl(links[0]),
         youtube: validUrl(links[1]),
-        audiomack: validUrl(links[2])
+        audiomack: validUrl(links[2]),
+        scheduled_publish_at: $("edit-song-publish-at").value ? new Date($("edit-song-publish-at").value).toISOString() : null,
+        published: $("edit-song-publish-at").value ? false : $("edit-song-published").checked
       };
 
       if (newCoverPath) {
@@ -424,7 +475,7 @@
       $("edit-song-form").reset();
       $("edit-song-panel").hidden = true;
 
-      say("edit-song-message", "Song updated successfully.");
+      say("edit-song-message", updates.scheduled_publish_at ? "Song updated and scheduled successfully." : "Song updated successfully.");
 
       await Promise.all([loadManage(), loadAnalytics()]);
 
