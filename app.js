@@ -521,7 +521,7 @@
       musicEl.innerHTML = songs.data.map(s => `
         <article class="music-card" id="song-${escapeHtml(s.id)}">
           <div class="cover">
-            ${s.cover_path
+            ${(s.cover_url || s.cover_path)
               ? `<img src="${escapeHtml(media(s.cover_url || s.cover_path))}" alt="Cover for ${escapeHtml(s.title)}" loading="lazy" decoding="async">`
               : '<span class="cover-placeholder">L</span>'}
           </div>
