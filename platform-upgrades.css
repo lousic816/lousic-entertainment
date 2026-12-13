@@ -86,3 +86,6 @@ body[data-theme="dark"] .top50-table th { background:#15233a; }
 .artist-profile-copy p { color:var(--muted); font-size:12px; line-height:1.7; white-space:pre-wrap; overflow-wrap:anywhere; }
 .artist-profile-links { display:flex; flex-wrap:wrap; gap:12px; margin-top:12px; }
 .artist-profile-links a { color:var(--blue); font-size:11px; font-weight:700; }
+
+.platform-song-actions .share-song { background:var(--blue); color:#fff; border-color:var(--blue); }
+.music-card.shared-song-highlight { outline:3px solid var(--blue); outline-offset:4px; }
