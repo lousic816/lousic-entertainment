@@ -497,7 +497,7 @@
     if (!musicEl) return;
 
     const songs = await db.from("songs")
-      .select("*")
+      .select("id,title,artist,genre,lyrics,audio_url,cover_url,spotify,youtube,audiomack,published,created_at,stream_count,download_count")
       .eq("published", true)
       .order("created_at", { ascending: false });
 
