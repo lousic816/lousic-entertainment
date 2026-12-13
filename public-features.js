@@ -132,7 +132,7 @@
         updateCountdowns();
         countdownTimer = setInterval(updateCountdowns, 1000);
       }
-    }, { once: true });
+    });
   }
 
   // ARTIST OF THE WEEK
