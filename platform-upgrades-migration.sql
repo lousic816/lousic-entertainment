@@ -53,7 +53,7 @@ drop policy if exists "Public can view visible homepage sections"
 create policy "Public can view visible homepage sections"
   on public.homepage_sections
   for select to anon, authenticated
-  using (visible = true);
+  using (true);
 
 drop policy if exists "Admins can manage homepage sections"
   on public.homepage_sections;
