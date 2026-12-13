@@ -171,9 +171,9 @@
     const songs = songsResult.data || [];
     const news = newsResult.data || [];
 
-    // Count all records, regardless of published status.
-    const publishedSongs = songs;
-    const publishedNews = news;
+    // Public-facing totals include only content marked as published.
+    const publishedSongs = songs.filter(song => song.published === true);
+    const publishedNews = news.filter(item => item.published === true);
 
     const totalStreams = publishedSongs.reduce(
       (sum, song) => sum + Number(song.stream_count || 0), 0
