@@ -63,6 +63,8 @@
   <script defer src="platform-upgrades.js"></script>
   <script defer src="release-notifications.js"></script>
   <script defer src="public-content-manager.js"></script>
+  <script defer src="problem-reports.js"></script>
+  <script defer src="site-search.js"></script>
 </head>
 
 <body>
@@ -78,6 +80,7 @@
     <a href="#upcoming">Upcoming</a>
     <a href="#artist-week">Artist</a>
     <a href="#submit-music">Submit Music</a>
+    <a href="#report-problem">Report a Problem</a>
 
     <a class="social-link" href="https://youtube.com/@lousic816?si=S-GPf7uNLvqoHZlx" target="_blank" rel="noopener noreferrer">YouTube</a>
 
@@ -252,6 +255,21 @@
       <p id="public-submission-status" class="message" role="status"></p>
     </div>
   </section>
+
+  <section class="section submission-section" id="report-problem">
+    <div class="section-heading"><div><p class="eyebrow">HELP US IMPROVE</p><h2>Report a Problem</h2></div><p class="section-note">Tell us about an issue or share a complaint.</p></div>
+    <div class="submission-box">
+      <form id="problem-report-form" class="form-stack">
+        <label>Your name (optional)<input id="problem-name" maxlength="100"></label>
+        <label>Email address (optional)<input id="problem-email" type="email" maxlength="254"></label>
+        <label>What is the problem about?<select id="problem-category" required><option value="">Choose a category</option><option>Website issue</option><option>Music playback</option><option>Downloads</option><option>Music submission</option><option>Account or privacy</option><option>Other complaint</option></select></label>
+        <label>Describe the problem<textarea id="problem-description" rows="6" maxlength="3000" required placeholder="Explain what happened…"></textarea></label>
+        <label class="submission-trap" aria-hidden="true">Leave this field empty<input id="problem-website" tabindex="-1" autocomplete="off"></label>
+        <button class="button button-primary" type="submit">Send report</button>
+      </form>
+      <p id="problem-report-status" class="message" role="status"></p>
+    </div>
+  </section>
 </main>
 
 <footer>
@@ -264,6 +282,7 @@
 
   <div class="footer-links">
     <a href="#submit-music">Submit your music</a>
+    <a href="#report-problem">Report a problem</a>
     <a href="https://youtube.com/@lousic816?si=S-GPf7uNLvqoHZlx" target="_blank" rel="noopener noreferrer">YouTube</a>
     <a href="https://www.facebook.com/share/1F8PQPMZUb/" target="_blank" rel="noopener noreferrer">Facebook</a>
   </div>
