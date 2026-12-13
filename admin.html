@@ -24,6 +24,7 @@
   <script defer src="admin-theme.js"></script>
   <script defer src="problem-reports.js"></script>
   <script defer src="admin-search.js"></script>
+  <script defer src="pwa-install.js"></script>
 </head>
 
 <body class="admin-body">
@@ -351,14 +352,6 @@
   <a href="index.html">Public website</a>
 </footer>
 
-<script>
-if ("serviceWorker" in navigator) {
-  window.addEventListener("load", () => {
-    navigator.serviceWorker.register("./admin-sw.js").catch(error => {
-      console.error("Admin app registration failed:", error);
-    });
-  });
-}
-</script>
+
 </body>
   </html>
