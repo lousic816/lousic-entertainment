@@ -86,6 +86,7 @@
         <div class="admin-panel"><p class="eyebrow">TOTAL STREAMS</p><h2 id="analytics-streams">—</h2></div>
         <div class="admin-panel"><p class="eyebrow">TOTAL DOWNLOADS</p><h2 id="analytics-downloads">—</h2></div>
         <div class="admin-panel"><p class="eyebrow">PUBLISHED SONGS</p><h2 id="analytics-songs">—</h2></div>
+        <div class="admin-panel"><p class="eyebrow">AVERAGE RATING</p><h2 id="analytics-rating">—</h2><p id="analytics-rating-count" class="muted">No ratings yet</p></div>
       </div>
       <div class="admin-columns">
         <section class="admin-panel">
@@ -99,6 +100,18 @@
           <div id="analytics-top-downloads"><p class="muted">Loading…</p></div>
         </section>
       </div>
+    </section>
+
+    <section class="admin-panel content-manager" id="verified-artists-panel">
+      <p class="eyebrow">ARTIST TRUST</p>
+      <h2>Verified artist badges</h2>
+      <p class="muted">Add an artist's exact display name to show a verified badge beside their name on Lousic. Only verify artists whose identity you have checked.</p>
+      <form id="verified-artist-form" class="form-stack">
+        <label>Artist name<input id="verified-artist-name" maxlength="100" required placeholder="Enter the exact artist name"></label>
+        <button class="button button-primary" type="submit">Verify artist</button>
+      </form>
+      <p id="verified-artist-message" class="message" role="status"></p>
+      <div id="verified-artists-list"><p class="muted">Loading verified artists…</p></div>
     </section>
 
     <div class="admin-columns">
@@ -122,6 +135,7 @@
           <label>Lyrics (optional)
             <textarea id="song-lyrics" rows="8" maxlength="15000" placeholder="Paste the song lyrics here..."></textarea>
           </label>
+          <label>Publish date and time (optional)<input id="song-publish-at" type="datetime-local"><small class="muted">Leave blank to publish immediately. Set a future time to publish automatically.</small></label>
           <label>Cover image<input id="song-cover" type="file" accept="image/*"></label>
           <label>Audio file (MP3, WAV, M4A)
             <input id="song-audio" type="file" accept="audio/mpeg,audio/mp3,audio/wav,audio/x-wav,audio/mp4,audio/aac" required>
@@ -303,6 +317,8 @@
           </select>
         </label>
         <label>Lyrics<textarea id="edit-song-lyrics" rows="8" maxlength="15000" placeholder="Paste or edit the song lyrics..."></textarea></label>
+        <label>Schedule publishing (optional)<input id="edit-song-publish-at" type="datetime-local"><small class="muted">Choose a future time to keep this song hidden until then.</small></label>
+        <label class="inline-check"><input id="edit-song-published" type="checkbox"> Publish immediately</label>
         <label>Change cover artwork (optional)<input id="edit-song-cover" type="file" accept="image/*"></label>
         <label>Spotify link (optional)<input id="edit-song-spotify" type="url"></label>
         <label>YouTube link (optional)<input id="edit-song-youtube" type="url"></label>
