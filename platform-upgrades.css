@@ -89,3 +89,26 @@ body[data-theme="dark"] .top50-table th { background:#15233a; }
 
 .platform-song-actions .share-song { background:var(--blue); color:#fff; border-color:var(--blue); }
 .music-card.shared-song-highlight { outline:3px solid var(--blue); outline-offset:4px; }
+
+/* ARTIST PROFILE MUSIC AND PERFORMANCE */
+.artist-song-picker { border:1px solid var(--line); border-radius:10px; padding:13px; min-width:0; }
+.artist-song-picker legend { padding:0 6px; font-weight:700; }
+.artist-song-choice { display:flex!important; align-items:flex-start; gap:10px; padding:10px 2px; border-bottom:1px solid var(--line); font-weight:400!important; }
+.artist-song-choice input { width:auto!important; margin-top:3px; }
+.artist-song-choice span, .artist-song-choice small { display:block; }
+.artist-song-choice small { color:var(--muted); margin-top:3px; font-size:11px; }
+.artist-profile-music { border-top:1px solid var(--line); margin-top:15px; padding-top:13px; }
+.artist-profile-music h4 { margin:0 0 10px; font:700 15px "Space Grotesk",sans-serif; }
+.artist-profile-stats { display:flex; flex-wrap:wrap; gap:8px; margin-bottom:12px; }
+.artist-profile-stats span { padding:7px 9px; border-radius:7px; background:var(--paper); color:var(--muted); font-size:10px; }
+.artist-profile-stats strong { color:var(--ink); }
+.artist-profile-music ul { list-style:none; padding:0; margin:0; display:grid; gap:10px; }
+.artist-profile-music li { display:flex; align-items:center; gap:10px; min-width:0; }
+.artist-profile-music li>img { width:42px; height:42px; object-fit:cover; border-radius:6px; }
+.artist-profile-music li>span { display:grid; gap:3px; min-width:0; }
+.artist-profile-music li strong { font-size:12px; overflow-wrap:anywhere; }
+.artist-profile-music li small, .artist-song-platforms { color:var(--muted); font-size:10px; }
+.artist-song-platforms { display:flex; flex-wrap:wrap; gap:9px; }
+.artist-song-platforms a { color:var(--blue); font-weight:700; }
+.artist-profile-no-music { font-size:11px; color:var(--muted); }
+body[data-theme="dark"] .artist-profile-stats span { background:#20324d; }
