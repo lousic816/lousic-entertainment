@@ -1,0 +1,6 @@
+(() => {
+ "use strict";const $=id=>document.getElementById(id);const dash=$("dashboard");if(!dash)return;
+ const box=document.createElement("section");box.className="admin-panel admin-global-search";box.innerHTML='<p class="eyebrow">QUICK FIND</p><h2>Search admin</h2><input id="admin-global-search" type="search" placeholder="Find a tool, song, submission or report…" aria-label="Search admin dashboard"><p id="admin-search-status" class="muted" aria-live="polite"></p>';dash.insertBefore(box,dash.children[1]||null);
+ const input=$("admin-global-search");const sections=Array.from(dash.querySelectorAll(":scope > section, :scope > .admin-columns"));function filter(){const q=input.value.trim().toLowerCase();let hits=0;sections.forEach(section=>{if(section===box)return;const match=!q||section.textContent.toLowerCase().includes(q);section.hidden=!match;if(match)hits++;});$("admin-search-status").textContent=q?hits+" matching dashboard areas.":"Search tools and dashboard content.";if(q){dash.querySelectorAll("#submissions-list .feature-admin-card,#problem-reports-list .feature-admin-card,#manage-list .manage-row,#admin-albums-list .feature-admin-card").forEach(card=>{card.hidden=!card.textContent.toLowerCase().includes(q);});}}
+ input.addEventListener("input",filter);
+})();
