@@ -53,11 +53,56 @@
     return db.storage.from("media").getPublicUrl(path).data.publicUrl;
   }
 
+  async function loadArtistSongChoices(selectedIds = []) {
+    const wrap = $("artist-profile-songs");
+    if (!wrap) return;
+    wrap.innerHTML = '<p class="muted">Loading published songs…</p>';
+    const result = await db.from("songs")
+      .select("id,title,artist,stream_count,download_count")
+      .eq("published",true).order("artist").order("title");
+    if (result.error) {
+      wrap.innerHTML = '<p class="message error">' + esc(result.error.message) + '</p>';
+      return;
+    }
+    if (!result.data.length) {
+      wrap.innerHTML = '<p class="muted">No published songs yet. Publish songs first, then link them here.</p>';
+      return;
+    }
+    const chosen = new Set(selectedIds.map(String));
+    wrap.innerHTML = result.data.map(song =>
+      '<label class="artist-song-choice"><input type="checkbox" value="' + esc(song.id) + '"' +
+      (chosen.has(String(song.id)) ? ' checked' : '') + '><span><strong>' + esc(song.title) +
+      '</strong><small>' + esc(song.artist || 'Unknown artist') + ' · ' +
+      Number(song.stream_count || 0).toLocaleString() + ' streams · ' +
+      Number(song.download_count || 0).toLocaleString() + ' downloads</small></span></label>'
+    ).join("");
+  }
+
+  async function loadArtistSongIds(profileId) {
+    const result = await db.from("artist_profile_songs").select("song_id").eq("artist_profile_id",profileId);
+    if (result.error) throw result.error;
+    return (result.data || []).map(row => row.song_id);
+  }
+
+  async function saveArtistSongLinks(profileId) {
+    const selected = Array.from($("artist-profile-songs").querySelectorAll('input[type="checkbox"]:checked'))
+      .map(input => Number(input.value)).filter(Number.isSafeInteger);
+    const removed = await db.from("artist_profile_songs").delete().eq("artist_profile_id",profileId);
+    if (removed.error) throw removed.error;
+    if (selected.length) {
+      const inserted = await db.from("artist_profile_songs").insert(
+        selected.map(songId => ({artist_profile_id:profileId,song_id:songId}))
+      );
+      if (inserted.error) throw inserted.error;
+    }
+  }
+
   function clearArtistForm() {
     $("artist-profile-form").reset();
     $("artist-profile-id").value = "";
     $("artist-profile-current-image").value = "";
     $("artist-profile-active").checked = true;
+    if ($("artist-profile-songs")) $("artist-profile-songs").innerHTML = '<p class="muted">Choose songs to show on this artist profile.</p>';
     say("artist-profile-message","");
   }
 
@@ -99,6 +144,8 @@
     $("artist-profile-youtube").value = p.youtube_url || "";
     $("artist-profile-active").checked = !!p.active;
     $("artist-profile-image").value = "";
+    try { await loadArtistSongChoices(await loadArtistSongIds(id)); }
+    catch (error) { say("artist-profile-message",error.message,true); }
     say("artist-profile-message","Editing " + p.artist_name + ".");
     $("artist-profiles-admin").scrollIntoView({behavior:"smooth",block:"start"});
   }
@@ -141,9 +188,13 @@
       };
       let result;
       const id = $("artist-profile-id").value;
-      if (id) result = await db.from("artist_profiles").update(payload).eq("id",id);
-      else result = await db.from("artist_profiles").insert(payload);
+      if (id) {
+        result = await db.from("artist_profiles").update(payload).eq("id",id).select("id").single();
+      } else {
+        result = await db.from("artist_profiles").insert(payload).select("id").single();
+      }
       if (result.error) throw result.error;
+      await saveArtistSongLinks(result.data.id);
       clearArtistForm();
       say("artist-profile-message","Artist profile saved.");
       await loadArtistProfiles();
@@ -190,7 +241,7 @@
   async function start() {
     const authorised = await isAdmin();
     if (!authorised) return;
-    await Promise.all([loadArtistProfiles(),loadHomepageSections()]);
+    await Promise.all([loadArtistProfiles(),loadHomepageSections(),loadArtistSongChoices()]);
   }
 
   const form = $("artist-profile-form");
