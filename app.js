@@ -285,6 +285,18 @@
 
     let streamCounted = false;
 
+    // Fetch lightweight audio metadata before the visitor presses Play.
+    // On an intentional press, start buffering the selected track immediately.
+    audio.preload = "metadata";
+    playButton.addEventListener("pointerdown", () => {
+      if (audio.paused && audio.readyState < HTMLMediaElement.HAVE_FUTURE_DATA) {
+        audio.preload = "auto";
+        if (audio.networkState === HTMLMediaElement.NETWORK_EMPTY) {
+          audio.load();
+        }
+      }
+    }, { passive: true });
+
     playButton.addEventListener("click", async () => {
       if (audio.paused) {
         if (activeAudio && activeAudio !== audio) {
