@@ -1,4 +1,4 @@
-const CACHE_NAME = "lousic-shell-v1";
+const CACHE_NAME = "lousic-shell-v2";
 const SHELL = ["./", "./offline.html", "./icons/lousic.svg", "./icons/lousic-admin.svg"];
 
 self.addEventListener("install", event => {

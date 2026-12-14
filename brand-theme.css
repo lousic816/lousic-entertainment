@@ -381,3 +381,41 @@ body[data-theme="dark"] :focus-visible { outline-color: #D8C39D; }
   .site-header { background: var(--surface); }
   body[data-theme="dark"] .site-header { background: var(--page); }
 }
+
+
+/* Explicit public-page brand surfaces and form styling. */
+.submission-section,
+#submit-music,
+#report-problem {
+  background: var(--page) !important;
+  color: var(--ink) !important;
+}
+.submission-section .eyebrow,
+.section-heading .eyebrow {
+  color: var(--brand) !important;
+}
+.submission-box {
+  background: var(--surface) !important;
+  color: var(--ink) !important;
+  border-color: var(--line) !important;
+}
+.submission-box .muted,
+.submission-box small {
+  color: var(--muted) !important;
+}
+.submission-box .form-stack label {
+  color: var(--ink);
+}
+.submission-box .form-stack input,
+.submission-box .form-stack select,
+.submission-box .form-stack textarea {
+  background: var(--surface) !important;
+  color: var(--ink) !important;
+  border-color: var(--line) !important;
+}
+.submission-box .form-stack input:focus,
+.submission-box .form-stack select:focus,
+.submission-box .form-stack textarea:focus {
+  border-color: var(--brand) !important;
+  outline-color: rgba(185,154,98,.2) !important;
+}
