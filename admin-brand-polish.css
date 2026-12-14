@@ -1,0 +1,186 @@
+/* LOUSIC ADMIN — matching charcoal, ivory, silver and champagne identity. */
+.admin-body {
+  --admin-accent: #B99A62;
+  --admin-accent-dark: #967747;
+  --admin-page: #F7F7F5;
+  --admin-card: #FFFFFF;
+  --admin-ink: #202124;
+  --admin-muted: #73777D;
+  --admin-line: #E6E4DF;
+  background: var(--admin-page);
+  color: var(--admin-ink);
+}
+.admin-body .site-header {
+  min-height: 72px;
+  padding: 12px max(4vw, 22px);
+  border-bottom: 1px solid var(--admin-line);
+  box-shadow: 0 3px 16px rgba(20,20,20,.035);
+}
+.admin-body .brand { gap: 11px; font-weight: 800; letter-spacing: 1.1px; }
+.admin-body .brand-mark {
+  width: 40px; height: 40px; border-radius: 10px;
+  display: grid; place-items: center;
+  background: #171819; color: #D8C39D;
+  font-size: 23px; box-shadow: inset 0 0 0 1px rgba(216,195,157,.35);
+}
+.admin-body .brand small {
+  color: var(--admin-accent-dark);
+  font-size: 9px; letter-spacing: 1.8px; margin-left: 5px;
+}
+.admin-body .site-header nav { align-items: center; gap: 12px; }
+.admin-body .site-header nav a {
+  color: var(--admin-ink); font-size: 12px; font-weight: 700;
+  text-decoration: none; padding: 10px 13px; border-radius: 8px;
+}
+.admin-body .site-header nav a:hover { background: #F4F0E8; color: #80663C; }
+.admin-body .admin-theme-toggle,
+.admin-body .button-outline {
+  border: 1px solid var(--admin-line); background: #fff; color: var(--admin-ink);
+  border-radius: 8px; font-weight: 700;
+}
+.admin-body .admin-theme-toggle:hover,
+.admin-body .button-outline:hover { border-color: var(--admin-accent); color: #80663C; }
+.admin-body .admin-wrap { max-width: 1220px; margin: 38px auto 60px; }
+.admin-body .dashboard-top { gap: 20px; margin-bottom: 22px; }
+.admin-body .dashboard-top h1,
+.admin-body #login-panel h1 {
+  color: var(--admin-ink); font-size: clamp(30px,4vw,42px);
+  letter-spacing: -1.4px; line-height: 1.08;
+}
+.admin-body .eyebrow {
+  color: #967747; font-size: 10px; letter-spacing: 1.8px;
+  font-weight: 800;
+}
+.admin-body .admin-panel {
+  background: var(--admin-card); color: var(--admin-ink);
+  border: 1px solid var(--admin-line); border-radius: 14px;
+  box-shadow: 0 7px 24px rgba(20,24,28,.035);
+}
+.admin-body .admin-panel h2 { color: var(--admin-ink); letter-spacing: -.55px; }
+.admin-body .admin-panel h3 { color: var(--admin-ink); }
+.admin-body .admin-panel .muted,
+.admin-body .muted { color: var(--admin-muted); }
+.admin-body .content-manager { margin-top: 20px; }
+.admin-body .admin-columns { gap: 16px; }
+.admin-body #analytics-panel > .admin-columns:first-of-type > .admin-panel {
+  min-height: 124px; display: flex; flex-direction: column; justify-content: center;
+  border-top: 3px solid var(--admin-accent);
+}
+.admin-body #analytics-panel > .admin-columns:first-of-type h2 {
+  font-size: clamp(27px,3vw,36px); font-variant-numeric: tabular-nums;
+}
+.admin-body .form-stack { gap: 13px; }
+.admin-body .form-stack label { color: #45464A; font-size: 12px; }
+.admin-body .form-stack input:not([type=checkbox]),
+.admin-body .form-stack textarea,
+.admin-body .form-stack select,
+.admin-body .submission-inbox-tools input,
+.admin-body .submission-inbox-tools select {
+  border: 1px solid #DCDAD4; border-radius: 8px;
+  background: #fff; color: #202124; min-height: 43px;
+}
+.admin-body .form-stack input:focus,
+.admin-body .form-stack textarea:focus,
+.admin-body .form-stack select:focus {
+  outline: 3px solid rgba(185,154,98,.17); border-color: var(--admin-accent);
+}
+.admin-body .button-primary,
+.admin-body .share-btn,
+.admin-body .weekly-vote-button {
+  background: var(--admin-accent); border: 1px solid var(--admin-accent);
+  color: #171819; border-radius: 8px; font-weight: 800;
+}
+.admin-body .button-primary:hover,
+.admin-body .share-btn:hover,
+.admin-body .weekly-vote-button:hover {
+  background: #C5A875; border-color: #C5A875; color: #171819;
+}
+.admin-body .button { min-height: 42px; }
+.admin-body .message { color: #6D704F; }
+.admin-body .message.error { color: #A33B32; }
+.admin-body .manage-row,
+.admin-body .release-subscriber-row { border-color: var(--admin-line); }
+.admin-body .delete-btn {
+  border-color: #E8C9C4; background: #FFF9F8; color: #A33B32;
+}
+.admin-body .chart-track,
+.admin-body .chart-dual { background: #EEECE7; }
+.admin-body .chart-track span,
+.admin-body .chart-streams,
+.admin-body .chart-downloads { background: var(--admin-accent); }
+.admin-body .chart-downloads { opacity: .72; }
+.admin-body .artist-song-picker {
+  border: 1px solid var(--admin-line); border-radius: 10px; padding: 14px;
+}
+.admin-body .artist-song-picker legend { color: #80663C; font-weight: 800; padding: 0 6px; }
+.admin-body .admin-panel button:focus-visible,
+.admin-body .admin-panel a:focus-visible,
+.admin-body .admin-panel input:focus-visible,
+.admin-body .admin-panel select:focus-visible,
+.admin-body .admin-panel textarea:focus-visible {
+  outline: 3px solid rgba(185,154,98,.32); outline-offset: 2px;
+}
+.admin-body footer { border-top: 1px solid var(--admin-line); }
+.admin-body #login-panel {
+  max-width: 460px; padding: 36px; margin: 58px auto;
+  border-top: 4px solid var(--admin-accent);
+}
+.admin-body #login-panel .button-primary { width: 100%; }
+.admin-body #login-panel .small-link { color: #80663C; }
+body.admin-body[data-theme="dark"] {
+  --admin-page: #141515;
+  --admin-card: #1D1E1E;
+  --admin-ink: #F2F1EE;
+  --admin-muted: #B4B1AA;
+  --admin-line: #343432;
+  background: var(--admin-page); color: var(--admin-ink);
+}
+body.admin-body[data-theme="dark"] .site-header,
+body.admin-body[data-theme="dark"] footer { background: #141515; border-color: var(--admin-line); }
+body.admin-body[data-theme="dark"] .brand,
+body.admin-body[data-theme="dark"] .site-header nav a { color: var(--admin-ink); }
+body.admin-body[data-theme="dark"] .site-header nav a:hover { background: #292720; color: #E3CEA8; }
+body.admin-body[data-theme="dark"] .admin-panel {
+  background: var(--admin-card); color: var(--admin-ink);
+  border-color: var(--admin-line); box-shadow: none;
+}
+body.admin-body[data-theme="dark"] .admin-panel h1,
+body.admin-body[data-theme="dark"] .admin-panel h2,
+body.admin-body[data-theme="dark"] .admin-panel h3,
+body.admin-body[data-theme="dark"] .dashboard-top h1 { color: var(--admin-ink); }
+body.admin-body[data-theme="dark"] .admin-panel .muted,
+body.admin-body[data-theme="dark"] .muted { color: var(--admin-muted); }
+body.admin-body[data-theme="dark"] .form-stack label { color: #E2E0DB; }
+body.admin-body[data-theme="dark"] .form-stack input:not([type=checkbox]),
+body.admin-body[data-theme="dark"] .form-stack textarea,
+body.admin-body[data-theme="dark"] .form-stack select,
+body.admin-body[data-theme="dark"] .submission-inbox-tools input,
+body.admin-body[data-theme="dark"] .submission-inbox-tools select {
+  background: #141515; color: #F2F1EE; border-color: #45443F;
+}
+body.admin-body[data-theme="dark"] .admin-theme-toggle,
+body.admin-body[data-theme="dark"] .button-outline {
+  background: #1D1E1E; color: #F2F1EE; border-color: #45443F;
+}
+body.admin-body[data-theme="dark"] .button-primary,
+body.admin-body[data-theme="dark"] .share-btn,
+body.admin-body[data-theme="dark"] .weekly-vote-button {
+  background: #C5A875; border-color: #C5A875; color: #171819;
+}
+body.admin-body[data-theme="dark"] .chart-track,
+body.admin-body[data-theme="dark"] .chart-dual { background: #343432; }
+body.admin-body[data-theme="dark"] .artist-song-picker { border-color: var(--admin-line); }
+body.admin-body[data-theme="dark"] .delete-btn { background: #2A1D1B; border-color: #65403A; color: #F0B7AD; }
+@media (max-width: 760px) {
+  .admin-body .site-header { align-items: center; flex-direction: row; }
+  .admin-body .site-header nav { width: auto; margin-left: auto; overflow: visible; }
+  .admin-body .admin-wrap { margin: 22px auto 42px; }
+  .admin-body .dashboard-top { align-items: flex-start; }
+  .admin-body .admin-panel { padding: 19px; }
+  .admin-body #login-panel { margin: 28px auto; padding: 25px; }
+}
+@media (max-width: 420px) {
+  .admin-body .site-header { align-items: flex-start; flex-direction: column; }
+  .admin-body .site-header nav { width: 100%; margin: 0; justify-content: flex-start; }
+  .admin-body .site-header nav a { padding: 9px 10px; }
+}
