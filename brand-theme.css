@@ -419,3 +419,34 @@ body[data-theme="dark"] :focus-visible { outline-color: #D8C39D; }
   border-color: var(--brand) !important;
   outline-color: rgba(185,154,98,.2) !important;
 }
+
+
+/* Refined genre selectors across upload, edit and release forms. */
+.admin-body .form-stack select,
+.submission-box .form-stack select {
+  min-height: 48px;
+  padding: 12px 42px 12px 14px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background-color: var(--surface);
+  color: var(--ink);
+  font: inherit;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  box-shadow: 0 2px 8px rgba(20, 20, 20, .035);
+  transition: border-color .18s ease, box-shadow .18s ease, transform .18s ease;
+}
+.admin-body .form-stack select:hover,
+.submission-box .form-stack select:hover { border-color: var(--brand); }
+.admin-body .form-stack select:focus,
+.submission-box .form-stack select:focus {
+  border-color: var(--brand);
+  outline: 3px solid rgba(185,154,98,.18);
+  box-shadow: 0 5px 18px rgba(185,154,98,.10);
+}
+.admin-body .form-stack select optgroup,
+.submission-box .form-stack select optgroup {
+  color: var(--brand-hover);
+  font-weight: 700;
+}
