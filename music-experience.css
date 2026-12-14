@@ -23,3 +23,5 @@ body[data-theme="dark"] .recommendation-card{background:#003E8F;color:#fff;borde
 body[data-theme="dark"] .recommendation-card small{color:rgba(255,255,255,.76)}
 body[data-theme="dark"] .recommendation-play{color:#fff}
 @media(max-width:560px){.lousic-now-playing{padding:18px}.now-playing-cover{width:min(72vw,300px)}.recommendation-grid{grid-template-columns:1fr}}
+
+.open-now-playing{margin-top:8px;width:100%;padding:9px 12px;border:1px solid var(--line);border-radius:9px;background:var(--paper);color:var(--ink);font-weight:700;cursor:pointer}.now-playing-inner .eyebrow{letter-spacing:.12em}
