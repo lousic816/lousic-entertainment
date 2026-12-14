@@ -197,10 +197,17 @@
       const shareUrl = new URL(window.location.href);
       shareUrl.searchParams.set("song", id);
       shareUrl.hash = "song-" + id;
-      const shareData = { title: title + " — " + artist, text: "Listen on Lousic Entertainment", url: shareUrl.href };
-      if (navigator.share) navigator.share(shareData).catch(() => {});
-      else if (navigator.clipboard?.writeText) navigator.clipboard.writeText(shareUrl.href).then(() => showStatus("Song link copied.")).catch(() => showStatus(shareUrl.href));
-      else window.prompt("Copy this song link:", shareUrl.href);
+      const shareMessage = "Listen to " + artist + " " + title + "\n" + shareUrl.href;
+      const shareData = { title: "Listen to " + artist + " " + title, text: shareMessage };
+      if (navigator.share) {
+        navigator.share(shareData).catch(() => {});
+      } else if (navigator.clipboard?.writeText) {
+        navigator.clipboard.writeText(shareMessage)
+          .then(() => showStatus("Song message and link copied."))
+          .catch(() => window.prompt("Copy this song message:", shareMessage));
+      } else {
+        window.prompt("Copy this song message:", shareMessage);
+      }
       return;
     }
     if (event.target.closest(".favourite-song")) {
