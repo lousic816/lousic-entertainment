@@ -21,6 +21,8 @@
   document.body.appendChild(player);
   const cover=player.querySelector(".now-playing-cover"),title=player.querySelector(".now-playing-title"),artist=player.querySelector(".now-playing-artist"),seek=player.querySelector('input[type="range"]'),current=player.querySelector(".now-playing-current"),duration=player.querySelector(".now-playing-duration"),toggle=player.querySelector(".now-playing-toggle");
   let active=null,raf=0;
+  function decorateCards(){music.querySelectorAll(".music-card").forEach(card=>{const controls=card.querySelector(".custom-player");if(controls&&!controls.querySelector(".open-now-playing")){const b=document.createElement("button");b.type="button";b.className="open-now-playing";b.textContent="⛶ Full-screen player";controls.appendChild(b);}});}
+  music.addEventListener("click",e=>{const button=e.target.closest(".open-now-playing");if(!button)return;const card=button.closest(".music-card");const song=getSongs().find(s=>s.card===card);if(song)open(song);});
   const time=s=>Number.isFinite(s)?Math.floor(s/60)+":"+String(Math.floor(s%60)).padStart(2,"0"):"0:00";
   function sync(){
     if(!active)return;
@@ -46,7 +48,7 @@
   toggle.addEventListener("click",()=>{if(active)active.card.querySelector(".player-play")?.click();});
   seek.addEventListener("input",()=>{if(!active)return;const a=active.card.querySelector("audio.song-audio");if(a&&a.duration)a.currentTime=a.duration*(Number(seek.value)/100);});
   document.addEventListener("keydown",e=>{if(e.key==="Escape"&&!player.hidden)close();});
-  window.addEventListener("lousic:song-played",e=>{const id=String(e.detail?.id||"");const song=getSongs().find(s=>s.id===id);if(song)open(song);});
+  window.addEventListener("lousic:song-played",e=>{const id=String(e.detail?.id||"");const song=getSongs().find(s=>s.id===id);if(song){active=song;if(!player.hidden)open(song);}});
   const rec=document.createElement("section");
   rec.className="section lousic-recommendations";
   rec.id="recommended-for-you";
@@ -67,6 +69,6 @@
   }
   rec.addEventListener("click",e=>{const a=e.target.closest(".recommendation-play");if(!a)return;e.preventDefault();const id=decodeURIComponent(a.getAttribute("href").slice("#song-".length));document.getElementById("song-"+id)?.querySelector(".player-play")?.click();});
   window.addEventListener("lousic:song-played",renderRecommendations);
-  const observer=new MutationObserver(renderRecommendations);observer.observe(music,{childList:true,subtree:true});
-  renderRecommendations();
+  const observer=new MutationObserver(()=>{decorateCards();renderRecommendations();});observer.observe(music,{childList:true,subtree:true});
+  decorateCards();renderRecommendations();
 })();
