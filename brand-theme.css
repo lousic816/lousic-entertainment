@@ -1,18 +1,16 @@
-/* LOUSIC — refined, minimal colour system
-   Calm neutral surfaces, deep ink, and one restrained brand-blue accent.
-   The logo remains #003E8F and white. */
+/* LOUSIC — professional charcoal, ivory, silver and champagne palette. */
 
 :root {
-  --brand: #003E8F;
-  --brand-hover: #002F6C;
-  --brand-soft: #EEF3FA;
-  --ink: #172033;
-  --muted: #687386;
-  --line: #E7EAF0;
-  --page: #F7F8FA;
+  --brand: #B99A62;
+  --brand-hover: #967747;
+  --brand-soft: #F4F0E8;
+  --ink: #202124;
+  --muted: #73777D;
+  --line: #E6E4DF;
+  --page: #F7F7F5;
   --surface: #FFFFFF;
-  --hero: #111B2B;
-  --hero-muted: #C6CEDA;
+  --hero: #171819;
+  --hero-muted: #C8C7C2;
   --shadow: 0 8px 24px rgba(16, 24, 40, .045);
 }
 
@@ -58,9 +56,9 @@ footer a:hover,
   color: #fff;
 }
 
-.hero .eyebrow { color: #B8CCF0; }
-.hero h1 span { color: #A9C4F5; }
-.hero-tag { color: #D5E0F2; }
+.hero .eyebrow { color: #E0D1B2; }
+.hero h1 span { color: #D8C09A; }
+.hero-tag { color: #E7E1D6; }
 .hero-intro { color: var(--hero-muted); }
 .hero-letter { color: rgba(255,255,255,.055); text-shadow: none; }
 .orbit { border-color: rgba(255,255,255,.16); }
@@ -140,7 +138,7 @@ footer a:hover,
 .featured-track-inner p,
 .featured-track-stats { color: var(--hero-muted); }
 
-.featured-track-copy .eyebrow { color: #B8CCF0; }
+.featured-track-copy .eyebrow { color: #E0D1B2; }
 .featured-track-mark { color: rgba(255,255,255,.06); }
 
 .genre-label,
@@ -189,7 +187,7 @@ footer a:hover,
 .form-stack input:focus,
 .form-stack textarea:focus,
 .form-stack select:focus {
-  outline: 3px solid rgba(0,62,143,.12);
+  outline: 3px solid rgba(185,154,98,.16);
   border-color: var(--brand);
 }
 
@@ -253,7 +251,7 @@ body[data-theme="dark"] .featured-track-inner {
 body[data-theme="dark"] .hero .eyebrow,
 body[data-theme="dark"] .hero h1 span,
 body[data-theme="dark"] .hero-tag,
-body[data-theme="dark"] .featured-track-copy .eyebrow { color: #C2D4F4; }
+body[data-theme="dark"] .featured-track-copy .eyebrow { color: #E0D1B2; }
 
 body[data-theme="dark"] .hero-intro,
 body[data-theme="dark"] .featured-track-inner p,
@@ -289,8 +287,8 @@ body[data-theme="dark"] .queue-actions button {
 }
 
 body[data-theme="dark"] .verified-badge {
-  background: rgba(0,62,143,.32);
-  color: #DCE8FA;
+  background: rgba(185,154,98,.32);
+  color: #F4EBDD;
 }
 
 body[data-theme="dark"] .construction-banner {
@@ -303,11 +301,11 @@ body[data-theme="dark"] .construction-text p,
 body[data-theme="dark"] #close-construction { color: var(--muted); }
 
 :focus-visible {
-  outline: 3px solid rgba(0,62,143,.32);
+  outline: 3px solid rgba(185,154,98,.32);
   outline-offset: 3px;
 }
 
-body[data-theme="dark"] :focus-visible { outline-color: #9DBCF0; }
+body[data-theme="dark"] :focus-visible { outline-color: #D8C09A; }
 
 @media (max-width: 640px) {
   .site-header { background: #fff; }
@@ -315,4 +313,71 @@ body[data-theme="dark"] :focus-visible { outline-color: #9DBCF0; }
   .music-card { border-radius: 14px; }
   .button { min-height: 44px; }
   body[data-theme="dark"] .site-header { background: #101722; }
+}
+
+
+/* Final brand-wide overrides: remove the previous blue identity. */
+:root {
+  --brand: #B99A62;
+  --brand-hover: #967747;
+  --brand-soft: #F4F0E8;
+  --ink: #202124;
+  --muted: #73777D;
+  --line: #E6E4DF;
+  --page: #F7F7F5;
+  --surface: #FFFFFF;
+  --hero: #171819;
+  --hero-muted: #C8C7C2;
+}
+body[data-theme="dark"] {
+  --brand: #C5A875;
+  --brand-hover: #D5BB8D;
+  --brand-soft: #302B23;
+  --ink: #F2F1EE;
+  --muted: #B4B1AA;
+  --line: #343432;
+  --page: #141515;
+  --surface: #1D1E1E;
+  --hero: #0E0F0F;
+  --hero-muted: #C8C7C2;
+}
+.button-primary, .social-link, .share-btn, .player-play,
+.weekly-vote-button, .genre-label, .verified-badge,
+.genre-chip.active {
+  background: var(--brand);
+  color: #171819;
+  border-color: var(--brand);
+}
+.button-primary:hover, .social-link:hover, .share-btn:hover,
+.player-play:hover, .weekly-vote-button:hover {
+  background: var(--brand-hover);
+  color: #171819;
+}
+.text-link, .small-link, .lyrics-panel summary { color: var(--brand-hover); }
+.hero, .featured-track-inner {
+  background: #171819 !important;
+  color: #fff;
+}
+.hero .eyebrow, .hero h1 span, .hero-tag,
+.featured-track-copy .eyebrow { color: #D8C39D; }
+.featured-track-inner p, .featured-track-stats { color: #D0CEC8; }
+.featured-track-copy .button { background: #fff; color: #171819; }
+.featured-track-art { background: #292A29; }
+.featured-track-art span, .cover-placeholder { color: #B99A62; }
+.orbit { border-color: rgba(255,255,255,.16); }
+.genre-label, .verified-badge { background: #F4F0E8; color: #6E5832; }
+body[data-theme="dark"] .genre-label,
+body[data-theme="dark"] .verified-badge { background: #393124; color: #E3CEA8; }
+.construction-banner { background: #F1EFEA; color: #202124; border-color: #E1DDD4; }
+body[data-theme="dark"] .construction-banner { background: #242321; color: #F2F1EE; border-color: #343432; }
+.form-stack input:focus, .form-stack textarea:focus, .form-stack select:focus {
+  outline: 3px solid rgba(185,154,98,.18);
+  border-color: var(--brand);
+}
+:focus-visible { outline-color: rgba(185,154,98,.55); }
+body[data-theme="dark"] :focus-visible { outline-color: #D8C39D; }
+.player-progress, .form-stack input[type="checkbox"] { accent-color: var(--brand); }
+@media (max-width: 640px) {
+  .site-header { background: var(--surface); }
+  body[data-theme="dark"] .site-header { background: var(--page); }
 }
