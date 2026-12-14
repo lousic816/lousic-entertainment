@@ -135,3 +135,15 @@ body[data-theme=dark] .empty-state{background:var(--surface);border-color:var(--
  .admin-body .site-header nav{width:100%;margin:0}
  .admin-body #analytics-panel>.admin-columns:first-of-type{grid-template-columns:1fr 1fr}
 }
+
+/* Compact expandable groups for secondary admin tasks */
+.admin-module{margin-top:13px;border:1px solid var(--line);border-radius:16px;background:var(--surface);overflow:hidden}
+.admin-module>summary{display:flex;align-items:center;justify-content:space-between;gap:16px;list-style:none;cursor:pointer;padding:18px 22px;font-weight:700;font-size:14px}
+.admin-module>summary::-webkit-details-marker{display:none}
+.admin-module>summary:after{content:"＋";font-size:19px;color:var(--brand-strong);font-weight:400}
+.admin-module[open]>summary:after{content:"−"}
+.admin-module-action{margin-left:auto;color:var(--muted);font-size:11px;font-weight:600}
+.admin-module>.admin-panel{margin:0;border:0;border-top:1px solid var(--line);border-radius:0;box-shadow:none}
+.admin-body #artist-profiles-admin{display:none!important}
+body[data-theme=dark] .admin-module{background:var(--surface);border-color:var(--line)}
+body[data-theme=dark] .admin-module>summary{color:var(--ink)}
