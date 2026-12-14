@@ -35,8 +35,6 @@
         action.textContent = details.open ? "Close" : "Open";
       });
     });
-    const profileTools = document.getElementById("artist-profiles-admin");
-    if (profileTools) profileTools.hidden = true;
   };
   if (document.readyState === "loading") {
     document.addEventListener("DOMContentLoaded", organize, { once: true });
