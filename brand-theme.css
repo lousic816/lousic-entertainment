@@ -1,50 +1,211 @@
-/* LOUSIC BRAND THEME — exact logo palette: deep blue #003E8F + white */
-:root{
- --navy:#003E8F;--blue:#003E8F;--sky:rgba(0,62,143,.09);
- --ink:#003E8F;--muted:rgba(0,62,143,.72);--line:rgba(0,62,143,.20);
- --paper:#fff;--white:#fff;color-scheme:light;
+/* LOUSIC — clean brand theme
+   Palette: logo blue #003E8F and white, supported by neutral greys.
+   Keep surfaces calm; reserve brand blue for actions and emphasis. */
+
+:root {
+  --navy: #003E8F;
+  --blue: #003E8F;
+  --sky: #eef3fa;
+  --ink: #202938;
+  --muted: #697586;
+  --line: #e5e9f0;
+  --paper: #f6f8fb;
+  --white: #ffffff;
 }
-body,body.admin-body{background:#fff!important;color:#003E8F!important}
-.site-header,footer{background:#fff!important;border-color:rgba(0,62,143,.22)!important}
-.site-header a,footer a,.brand,.footer-brand{color:#003E8F}
-.brand small,.muted,.section-note,.player-time{color:rgba(0,62,143,.72)!important}
-.brand-mark{background:#003E8F!important;color:#fff!important}
-.hero{background:#003E8F!important;color:#fff!important}
-.hero .eyebrow,.hero h1 span,.hero-tag{color:#fff!important}
-.hero-intro{color:rgba(255,255,255,.88)!important}
-.hero-letter{color:rgba(255,255,255,.12)!important;text-shadow:none!important}
-.orbit{border-color:rgba(255,255,255,.35)!important}
-.button-light,.featured-track-copy .button{background:#fff!important;color:#003E8F!important}
-.button-primary,.social-link,.share-btn,.player-play,.weekly-vote-button{background:#003E8F!important;color:#fff!important}
-.button-outline,#theme-toggle,.admin-theme-toggle{border-color:#003E8F!important;color:#003E8F!important;background:#fff!important}
-.music-card,.news-card,.admin-panel,.listening-hub-column,.custom-player,.lyrics-panel,.song-rating,.submission-box{background:#fff!important;border:1px solid rgba(0,62,143,.22)!important;color:#003E8F!important;box-shadow:0 8px 28px rgba(0,62,143,.07)}
-.cover,.featured-track-art{background:rgba(0,62,143,.09)!important}
-.cover-placeholder,.featured-track-art span{color:#003E8F!important}
-.text-link,.small-link,.lyrics-panel summary{color:#003E8F!important}
-.news-band,.featured-track-section{background:rgba(0,62,143,.055)!important}
-.featured-track-inner{background:#003E8F!important;color:#fff!important}
-.featured-track-inner p,.featured-track-stats{color:rgba(255,255,255,.86)!important}
-.featured-track-copy .eyebrow{color:#fff!important}
-.featured-track-mark{color:rgba(255,255,255,.08)!important}
-.genre-label,.verified-badge,.genre-chip.active{background:#003E8F!important;color:#fff!important}
-.genre-chip,.platform-song-actions button,.copy-lyrics,.queue-actions button{background:#fff!important;color:#003E8F!important;border-color:rgba(0,62,143,.25)!important}
-.player-progress{accent-color:#003E8F}
-.admin-body{background:#fff!important}
-.admin-panel h1,.admin-panel h2,.dashboard-top h1,.section-heading h2{color:#003E8F!important}
-.form-stack input,.form-stack textarea,.form-stack select,.submission-inbox-tools input,.submission-inbox-tools select{background:#fff!important;color:#003E8F!important;border:1px solid rgba(0,62,143,.35)!important}
-.form-stack input:focus,.form-stack textarea:focus,.form-stack select:focus{outline:2px solid rgba(0,62,143,.25)!important;border-color:#003E8F!important}
-.construction-banner{background:rgba(0,62,143,.08)!important;color:#003E8F!important;border-color:rgba(0,62,143,.2)!important}
-.construction-text p{color:rgba(0,62,143,.8)!important}
-#close-construction{color:#003E8F!important}
-body[data-theme="dark"]{--ink:#fff;--muted:rgba(255,255,255,.78);--line:rgba(255,255,255,.24);--paper:#003E8F;--white:#003E8F;background:#003E8F!important;color:#fff!important;color-scheme:dark}
-body[data-theme="dark"] .site-header,body[data-theme="dark"] footer,body[data-theme="dark"] .music-card,body[data-theme="dark"] .news-card,body[data-theme="dark"] .admin-panel,body[data-theme="dark"] .listening-hub-column,body[data-theme="dark"] .custom-player,body[data-theme="dark"] .lyrics-panel,body[data-theme="dark"] .song-rating{background:#003E8F!important;color:#fff!important;border-color:rgba(255,255,255,.25)!important}
-body[data-theme="dark"] .site-header a,body[data-theme="dark"] footer a,body[data-theme="dark"] .brand,body[data-theme="dark"] .brand small,body[data-theme="dark"] .admin-panel h1,body[data-theme="dark"] .admin-panel h2,body[data-theme="dark"] .dashboard-top h1,body[data-theme="dark"] .section-heading h2{color:#fff!important}
-body[data-theme="dark"] .muted,body[data-theme="dark"] .section-note,body[data-theme="dark"] .player-time{color:rgba(255,255,255,.78)!important}
-body[data-theme="dark"] .form-stack input,body[data-theme="dark"] .form-stack textarea,body[data-theme="dark"] .form-stack select{background:#003E8F!important;color:#fff!important;border-color:rgba(255,255,255,.4)!important}
-body[data-theme="dark"] .button-outline,body[data-theme="dark"] #theme-toggle,body[data-theme="dark"] .admin-theme-toggle{background:#003E8F!important;color:#fff!important;border-color:#fff!important}
-body[data-theme="dark"] .news-band,body[data-theme="dark"] .featured-track-section{background:rgba(255,255,255,.08)!important}
-body[data-theme="dark"] .construction-banner{background:#003E8F!important;color:#fff!important;border-color:rgba(255,255,255,.3)!important}
-body[data-theme="dark"] .construction-text p,body[data-theme="dark"] #close-construction{color:#fff!important}
-@media(max-width:640px){.site-header{background:#fff!important}.hero{min-height:390px}.music-card{border-radius:14px}.button{min-height:44px}}
-:focus-visible{outline:3px solid #003E8F!important;outline-offset:3px}
-body[data-theme="dark"] :focus-visible{outline-color:#fff!important}
+
+body, body.admin-body {
+  background: #fff;
+  color: var(--ink);
+}
+
+.site-header, footer {
+  background: #fff;
+  color: var(--ink);
+  border-color: var(--line);
+}
+.site-header a, footer a, .brand, .footer-brand { color: var(--ink); }
+.site-header nav a:hover, footer a:hover, .text-link:hover, .small-link:hover { color: var(--blue); }
+.brand small, .muted, .section-note, .player-time { color: var(--muted); }
+.brand-mark { background: var(--blue); color: #fff; }
+.brand-logo { border-radius: 9px; }
+
+.hero {
+  background: var(--blue);
+  color: #fff;
+}
+.hero .eyebrow, .hero h1 span, .hero-tag { color: #fff; }
+.hero-intro { color: rgba(255,255,255,.86); }
+.hero-letter { color: rgba(255,255,255,.10); text-shadow: none; }
+.orbit { border-color: rgba(255,255,255,.28); }
+.button-light, .featured-track-copy .button {
+  background: #fff;
+  color: var(--blue);
+}
+.button-primary, .social-link, .share-btn, .player-play, .weekly-vote-button {
+  background: var(--blue);
+  color: #fff;
+}
+.button-primary:hover, .social-link:hover, .share-btn:hover { background: #002f6d; }
+.button-outline, #theme-toggle, .admin-theme-toggle {
+  border-color: #cbd3df;
+  color: var(--ink);
+  background: #fff;
+}
+#theme-toggle:hover, .button-outline:hover, .admin-theme-toggle:hover {
+  border-color: var(--blue);
+  color: var(--blue);
+}
+
+.music-card, .news-card, .admin-panel, .listening-hub-column,
+.custom-player, .lyrics-panel, .song-rating, .submission-box {
+  background: #fff;
+  border: 1px solid var(--line);
+  color: var(--ink);
+  box-shadow: 0 5px 20px rgba(22, 35, 55, .045);
+}
+.music-card:hover, .album-card:hover {
+  box-shadow: 0 10px 26px rgba(22, 35, 55, .075);
+}
+.cover, .featured-track-art { background: var(--sky); }
+.cover-placeholder, .featured-track-art span { color: var(--blue); }
+.text-link, .small-link, .lyrics-panel summary { color: var(--blue); }
+.news-band, .featured-track-section { background: var(--paper); }
+.featured-track-inner { background: var(--blue); color: #fff; }
+.featured-track-inner p, .featured-track-stats { color: rgba(255,255,255,.86); }
+.featured-track-copy .eyebrow { color: #fff; }
+.featured-track-mark { color: rgba(255,255,255,.08); }
+
+.genre-label, .verified-badge, .genre-chip.active {
+  background: var(--blue);
+  color: #fff;
+}
+.genre-chip, .platform-song-actions button, .copy-lyrics, .queue-actions button {
+  background: #fff;
+  color: var(--ink);
+  border-color: var(--line);
+}
+.genre-chip:hover, .platform-song-actions button:hover, .copy-lyrics:hover {
+  border-color: var(--blue);
+  color: var(--blue);
+}
+.player-progress, .form-stack input[type="checkbox"] { accent-color: var(--blue); }
+
+.admin-body { background: var(--paper); }
+.admin-panel h1, .admin-panel h2, .dashboard-top h1, .section-heading h2 {
+  color: var(--ink);
+}
+.form-stack input, .form-stack textarea, .form-stack select,
+.submission-inbox-tools input, .submission-inbox-tools select {
+  background: #fff;
+  color: var(--ink);
+  border: 1px solid #d7dee8;
+}
+.form-stack input:focus, .form-stack textarea:focus, .form-stack select:focus {
+  outline: 2px solid rgba(0,62,143,.16);
+  border-color: var(--blue);
+}
+.construction-banner {
+  background: #f2f5f9;
+  color: var(--ink);
+  border-color: var(--line);
+}
+.construction-text p { color: var(--muted); }
+#close-construction { color: var(--ink); }
+.empty-state { color: var(--muted); }
+
+body[data-theme="dark"] {
+  --ink: #edf2f8;
+  --muted: #aab5c4;
+  --line: #2b3748;
+  --paper: #151e2b;
+  --white: #101722;
+  background: #101722;
+  color: var(--ink);
+  color-scheme: dark;
+}
+body[data-theme="dark"] .site-header,
+body[data-theme="dark"] footer {
+  background: #101722;
+  color: var(--ink);
+  border-color: var(--line);
+}
+body[data-theme="dark"] .site-header a,
+body[data-theme="dark"] footer a,
+body[data-theme="dark"] .brand,
+body[data-theme="dark"] .brand small,
+body[data-theme="dark"] .footer-brand { color: var(--ink); }
+body[data-theme="dark"] .music-card,
+body[data-theme="dark"] .news-card,
+body[data-theme="dark"] .admin-panel,
+body[data-theme="dark"] .listening-hub-column,
+body[data-theme="dark"] .custom-player,
+body[data-theme="dark"] .lyrics-panel,
+body[data-theme="dark"] .song-rating,
+body[data-theme="dark"] .submission-box {
+  background: #182333;
+  color: var(--ink);
+  border-color: var(--line);
+  box-shadow: none;
+}
+body[data-theme="dark"] .hero { background: #00336f; color: #fff; }
+body[data-theme="dark"] .hero .eyebrow,
+body[data-theme="dark"] .hero h1 span,
+body[data-theme="dark"] .hero-tag { color: #fff; }
+body[data-theme="dark"] .hero-intro { color: rgba(255,255,255,.86); }
+body[data-theme="dark"] .news-band,
+body[data-theme="dark"] .featured-track-section { background: #131d2a; }
+body[data-theme="dark"] .featured-track-inner { background: #00336f; color: #fff; }
+body[data-theme="dark"] .featured-track-inner p,
+body[data-theme="dark"] .featured-track-stats { color: rgba(255,255,255,.86); }
+body[data-theme="dark"] .muted,
+body[data-theme="dark"] .section-note,
+body[data-theme="dark"] .player-time { color: var(--muted); }
+body[data-theme="dark"] .form-stack input,
+body[data-theme="dark"] .form-stack textarea,
+body[data-theme="dark"] .form-stack select,
+body[data-theme="dark"] .submission-inbox-tools input,
+body[data-theme="dark"] .submission-inbox-tools select {
+  background: #101722;
+  color: var(--ink);
+  border-color: #3a485c;
+}
+body[data-theme="dark"] .button-outline,
+body[data-theme="dark"] #theme-toggle,
+body[data-theme="dark"] .admin-theme-toggle {
+  background: #182333;
+  color: var(--ink);
+  border-color: #46556a;
+}
+body[data-theme="dark"] .genre-chip,
+body[data-theme="dark"] .platform-song-actions button,
+body[data-theme="dark"] .copy-lyrics,
+body[data-theme="dark"] .queue-actions button {
+  background: #182333;
+  color: var(--ink);
+  border-color: var(--line);
+}
+body[data-theme="dark"] .verified-badge {
+  background: rgba(0,62,143,.35);
+  color: #d9e8ff;
+}
+body[data-theme="dark"] .construction-banner {
+  background: #182333;
+  color: var(--ink);
+  border-color: var(--line);
+}
+body[data-theme="dark"] .construction-text p,
+body[data-theme="dark"] #close-construction { color: var(--muted); }
+
+:focus-visible {
+  outline: 3px solid rgba(0,62,143,.45);
+  outline-offset: 3px;
+}
+body[data-theme="dark"] :focus-visible { outline-color: #9fc4ff; }
+
+@media (max-width: 640px) {
+  .site-header { background: #fff; }
+  .hero { min-height: 390px; }
+  .music-card { border-radius: 14px; }
+  .button { min-height: 44px; }
+  body[data-theme="dark"] .site-header { background: #101722; }
+}
