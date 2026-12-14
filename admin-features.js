@@ -142,7 +142,6 @@
         [
           ["submissions-list", "submissions-message"],
           ["admin-releases-list", "release-message"],
-          ["admin-artist-week-list", "artist-week-message"]
         ].forEach(([listId, messageId]) => {
           const list = $(listId);
           if (list) list.innerHTML = '<p class="muted">Sign in to load this section.</p>';
@@ -172,7 +171,6 @@
       const panels = [
         ["submissions-list", "submissions-message"],
         ["admin-releases-list", "release-message"],
-        ["admin-artist-week-list", "artist-week-message"]
       ];
 
       panels.forEach(([listId, messageId]) => {
@@ -192,11 +190,7 @@
   async function loadAllFeatures() {
     if (!authorised) return;
 
-    await Promise.allSettled([
-      loadSubmissions(),
-      loadReleases(),
-      loadArtists()
-    ]);
+    await Promise.allSettled([loadSubmissions(), loadReleases()]);
   }
 
   db.auth.onAuthStateChange((event, session) => {
@@ -914,260 +908,6 @@
     }
   }
 
-  // ==========================================
-  // ARTIST OF THE WEEK
-  // ==========================================
-
-  function clearArtistForm() {
-    $("artist-week-form").reset();
-    $("artist-week-id").value = "";
-    $("artist-week-start").value = today();
-    $("artist-week-active").checked = true;
-    $("artist-week-image").value = "";
-
-    message("artist-week-message", "Form cleared.");
-  }
-
-  $("artist-week-start").value = today();
-
-  $("cancel-artist-week-btn")?.addEventListener(
-    "click",
-    clearArtistForm
-  );
-
-  $("artist-week-form")?.addEventListener("submit", async event => {
-    event.preventDefault();
-
-    if (!authorised || busy) return;
-
-    busy = true;
-
-    const button = $("artist-week-form")
-      .querySelector('button[type="submit"]');
-
-    button.disabled = true;
-
-    let newImagePath = null;
-    let saved = false;
-
-    try {
-      message("artist-week-message", "Saving artist…");
-
-      const artistId = $("artist-week-id").value;
-      const imageFile = $("artist-week-image").files[0];
-
-      let imageUrl = null;
-
-      if (imageFile) {
-        const uploaded = await uploadImage(
-          imageFile,
-          "artists"
-        );
-
-        newImagePath = uploaded.path;
-        imageUrl = uploaded.url;
-      }
-
-      const payload = {
-        artist_name: $("artist-week-name").value.trim(),
-        biography: $("artist-week-bio").value.trim(),
-        featured_song_title:
-          $("artist-week-song-title").value.trim() || null,
-        featured_song_url:
-          validUrl($("artist-week-song-url").value.trim()),
-        week_start: $("artist-week-start").value,
-        active: $("artist-week-active").checked
-      };
-
-      if (!payload.artist_name || !payload.biography) {
-        throw new Error("Enter the artist name and biography.");
-      }
-
-      if (!payload.week_start) {
-        throw new Error("Choose the week starting date.");
-      }
-
-      if ($("artist-week-song-url").value.trim() &&
-          !payload.featured_song_url) {
-        throw new Error("Enter a valid featured song link.");
-      }
-
-      if (imageUrl) {
-        payload.image_url = imageUrl;
-      }
-
-      const result = artistId
-        ? await db
-            .from("artist_of_week")
-            .update(payload)
-            .eq("id", artistId)
-        : await db
-            .from("artist_of_week")
-            .insert(payload);
-
-      if (result.error) throw result.error;
-
-      saved = true;
-      clearArtistForm();
-
-      message(
-        "artist-week-message",
-        "Artist of the Week saved successfully."
-      );
-
-      await loadArtists();
-
-    } catch (error) {
-      if (!saved && newImagePath) {
-        await removeUploaded(newImagePath);
-      }
-
-      message(
-        "artist-week-message",
-        error.message || "Could not save artist.",
-        true
-      );
-
-    } finally {
-      busy = false;
-      button.disabled = false;
-    }
-  });
-
-  async function loadArtists() {
-    if (!authorised) return;
-
-    const list = $("admin-artist-week-list");
-    if (!list) return;
-
-    list.innerHTML = '<p class="muted">Loading artists…</p>';
-
-    try {
-      const { data, error } = await db
-        .from("artist_of_week")
-        .select("*")
-        .order("week_start", { ascending: false });
-
-      if (error) throw error;
-
-      if (!data || !data.length) {
-        list.innerHTML =
-          '<p class="muted">No Artist of the Week entries yet.</p>';
-        return;
-      }
-
-      list.innerHTML = data.map(item => `
-        <article class="feature-admin-card">
-          <div>
-            <p class="eyebrow">
-              ${item.active ? "ACTIVE" : "INACTIVE"}
-            </p>
-
-            <h3>${escapeHtml(item.artist_name)}</h3>
-
-            <p class="muted">
-              Week starting: ${escapeHtml(item.week_start)}
-            </p>
-
-            <p>${escapeHtml(
-              String(item.biography || "").slice(0, 220)
-            )}${String(item.biography || "").length > 220 ? "…" : ""}</p>
-
-            ${item.featured_song_title
-              ? `<p class="muted">Featured song: ${escapeHtml(item.featured_song_title)}</p>`
-              : ""}
-          </div>
-
-          <div class="feature-actions">
-            <button class="button button-outline artist-edit"
-              type="button" data-id="${escapeHtml(item.id)}">
-              Edit
-            </button>
-
-            <button class="delete-btn artist-delete"
-              type="button" data-id="${escapeHtml(item.id)}">
-              Delete
-            </button>
-          </div>
-        </article>
-      `).join("");
-
-      list.querySelectorAll(".artist-edit").forEach(button => {
-        button.addEventListener("click", () => {
-          editArtist(button.dataset.id);
-        });
-      });
-
-      list.querySelectorAll(".artist-delete").forEach(button => {
-        button.addEventListener("click", () => {
-          deleteArtist(button.dataset.id);
-        });
-      });
-
-    } catch (error) {
-      console.error("Load artists:", error);
-
-      list.innerHTML =
-        `<p class="message error">${escapeHtml(error.message)}</p>`;
-
-      message("artist-week-message", error.message, true);
-    }
-  }
-
-  async function editArtist(id) {
-    try {
-      const { data, error } = await db
-        .from("artist_of_week")
-        .select("*")
-        .eq("id", id)
-        .single();
-
-      if (error) throw error;
-
-      $("artist-week-id").value = data.id;
-      $("artist-week-name").value = data.artist_name || "";
-      $("artist-week-bio").value = data.biography || "";
-      $("artist-week-song-title").value =
-        data.featured_song_title || "";
-      $("artist-week-song-url").value =
-        data.featured_song_url || "";
-      $("artist-week-start").value = data.week_start || today();
-      $("artist-week-active").checked = !!data.active;
-      $("artist-week-image").value = "";
-
-      message(
-        "artist-week-message",
-        "Editing: " + data.artist_name
-      );
-
-      $("artist-week-panel").scrollIntoView({
-        behavior: "smooth",
-        block: "start"
-      });
-
-    } catch (error) {
-      message("artist-week-message", error.message, true);
-    }
-  }
-
-  async function deleteArtist(id) {
-    if (!confirm("Delete this Artist of the Week entry?")) return;
-
-    try {
-      const { error } = await db
-        .from("artist_of_week")
-        .delete()
-        .eq("id", id);
-
-      if (error) throw error;
-
-      message("artist-week-message", "Artist entry deleted.");
-      await loadArtists();
-
-    } catch (error) {
-      message("artist-week-message", error.message, true);
-    }
-  }
 
   // ==========================================
   // START
