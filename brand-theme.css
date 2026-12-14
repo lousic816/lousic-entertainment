@@ -1,0 +1,50 @@
+/* LOUSIC BRAND THEME — exact logo palette: deep blue #003E8F + white */
+:root{
+ --navy:#003E8F;--blue:#003E8F;--sky:rgba(0,62,143,.09);
+ --ink:#003E8F;--muted:rgba(0,62,143,.72);--line:rgba(0,62,143,.20);
+ --paper:#fff;--white:#fff;color-scheme:light;
+}
+body,body.admin-body{background:#fff!important;color:#003E8F!important}
+.site-header,footer{background:#fff!important;border-color:rgba(0,62,143,.22)!important}
+.site-header a,footer a,.brand,.footer-brand{color:#003E8F}
+.brand small,.muted,.section-note,.player-time{color:rgba(0,62,143,.72)!important}
+.brand-mark{background:#003E8F!important;color:#fff!important}
+.hero{background:#003E8F!important;color:#fff!important}
+.hero .eyebrow,.hero h1 span,.hero-tag{color:#fff!important}
+.hero-intro{color:rgba(255,255,255,.88)!important}
+.hero-letter{color:rgba(255,255,255,.12)!important;text-shadow:none!important}
+.orbit{border-color:rgba(255,255,255,.35)!important}
+.button-light,.featured-track-copy .button{background:#fff!important;color:#003E8F!important}
+.button-primary,.social-link,.share-btn,.player-play,.weekly-vote-button{background:#003E8F!important;color:#fff!important}
+.button-outline,#theme-toggle,.admin-theme-toggle{border-color:#003E8F!important;color:#003E8F!important;background:#fff!important}
+.music-card,.news-card,.admin-panel,.listening-hub-column,.custom-player,.lyrics-panel,.song-rating,.submission-box{background:#fff!important;border:1px solid rgba(0,62,143,.22)!important;color:#003E8F!important;box-shadow:0 8px 28px rgba(0,62,143,.07)}
+.cover,.featured-track-art{background:rgba(0,62,143,.09)!important}
+.cover-placeholder,.featured-track-art span{color:#003E8F!important}
+.text-link,.small-link,.lyrics-panel summary{color:#003E8F!important}
+.news-band,.featured-track-section{background:rgba(0,62,143,.055)!important}
+.featured-track-inner{background:#003E8F!important;color:#fff!important}
+.featured-track-inner p,.featured-track-stats{color:rgba(255,255,255,.86)!important}
+.featured-track-copy .eyebrow{color:#fff!important}
+.featured-track-mark{color:rgba(255,255,255,.08)!important}
+.genre-label,.verified-badge,.genre-chip.active{background:#003E8F!important;color:#fff!important}
+.genre-chip,.platform-song-actions button,.copy-lyrics,.queue-actions button{background:#fff!important;color:#003E8F!important;border-color:rgba(0,62,143,.25)!important}
+.player-progress{accent-color:#003E8F}
+.admin-body{background:#fff!important}
+.admin-panel h1,.admin-panel h2,.dashboard-top h1,.section-heading h2{color:#003E8F!important}
+.form-stack input,.form-stack textarea,.form-stack select,.submission-inbox-tools input,.submission-inbox-tools select{background:#fff!important;color:#003E8F!important;border:1px solid rgba(0,62,143,.35)!important}
+.form-stack input:focus,.form-stack textarea:focus,.form-stack select:focus{outline:2px solid rgba(0,62,143,.25)!important;border-color:#003E8F!important}
+.construction-banner{background:rgba(0,62,143,.08)!important;color:#003E8F!important;border-color:rgba(0,62,143,.2)!important}
+.construction-text p{color:rgba(0,62,143,.8)!important}
+#close-construction{color:#003E8F!important}
+body[data-theme="dark"]{--ink:#fff;--muted:rgba(255,255,255,.78);--line:rgba(255,255,255,.24);--paper:#003E8F;--white:#003E8F;background:#003E8F!important;color:#fff!important;color-scheme:dark}
+body[data-theme="dark"] .site-header,body[data-theme="dark"] footer,body[data-theme="dark"] .music-card,body[data-theme="dark"] .news-card,body[data-theme="dark"] .admin-panel,body[data-theme="dark"] .listening-hub-column,body[data-theme="dark"] .custom-player,body[data-theme="dark"] .lyrics-panel,body[data-theme="dark"] .song-rating{background:#003E8F!important;color:#fff!important;border-color:rgba(255,255,255,.25)!important}
+body[data-theme="dark"] .site-header a,body[data-theme="dark"] footer a,body[data-theme="dark"] .brand,body[data-theme="dark"] .brand small,body[data-theme="dark"] .admin-panel h1,body[data-theme="dark"] .admin-panel h2,body[data-theme="dark"] .dashboard-top h1,body[data-theme="dark"] .section-heading h2{color:#fff!important}
+body[data-theme="dark"] .muted,body[data-theme="dark"] .section-note,body[data-theme="dark"] .player-time{color:rgba(255,255,255,.78)!important}
+body[data-theme="dark"] .form-stack input,body[data-theme="dark"] .form-stack textarea,body[data-theme="dark"] .form-stack select{background:#003E8F!important;color:#fff!important;border-color:rgba(255,255,255,.4)!important}
+body[data-theme="dark"] .button-outline,body[data-theme="dark"] #theme-toggle,body[data-theme="dark"] .admin-theme-toggle{background:#003E8F!important;color:#fff!important;border-color:#fff!important}
+body[data-theme="dark"] .news-band,body[data-theme="dark"] .featured-track-section{background:rgba(255,255,255,.08)!important}
+body[data-theme="dark"] .construction-banner{background:#003E8F!important;color:#fff!important;border-color:rgba(255,255,255,.3)!important}
+body[data-theme="dark"] .construction-text p,body[data-theme="dark"] #close-construction{color:#fff!important}
+@media(max-width:640px){.site-header{background:#fff!important}.hero{min-height:390px}.music-card{border-radius:14px}.button{min-height:44px}}
+:focus-visible{outline:3px solid #003E8F!important;outline-offset:3px}
+body[data-theme="dark"] :focus-visible{outline-color:#fff!important}
