@@ -135,58 +135,6 @@
     });
   }
 
-  // ARTIST OF THE WEEK
-  async function loadArtistOfWeek() {
-    const container = $("artist-week-content");
-    if (!container) return;
-
-    container.innerHTML = '<p class="empty-state">Loading featured artist…</p>';
-
-    const { data, error } = await db
-      .from("artist_of_week")
-      .select("*")
-      .eq("active", true)
-      .order("week_start", { ascending: false })
-      .limit(1);
-
-    if (error) {
-      console.error("Artist of the Week:", error.message);
-      container.innerHTML = '<p class="empty-state">The featured artist is temporarily unavailable.</p>';
-      return;
-    }
-
-    if (!data || !data.length) {
-      container.innerHTML = '<p class="empty-state">Our next featured artist will be announced soon.</p>';
-      return;
-    }
-
-    const artist = data[0];
-    const image = safeHttpUrl(artist.image_url);
-    const songUrl = safeHttpUrl(artist.featured_song_url);
-
-    container.innerHTML = `
-      <article class="artist-feature-card">
-        <div class="artist-feature-image">
-          ${image
-            ? `<img src="${escapeHtml(image)}" alt="${escapeHtml(artist.artist_name)}" loading="lazy">`
-            : `<div class="artist-placeholder">L</div>`}
-        </div>
-        <div class="artist-feature-copy">
-          <p class="eyebrow">THIS WEEK'S FEATURED ARTIST</p>
-          <h3>${escapeHtml(artist.artist_name)}</h3>
-          <p class="artist-week-date">Week starting ${escapeHtml(artist.week_start)}</p>
-          <p class="artist-biography">${escapeHtml(artist.biography)}</p>
-          ${artist.featured_song_title ? `
-            <div class="artist-feature-song">
-              <span class="eyebrow">FEATURED SONG</span>
-              <p>${escapeHtml(artist.featured_song_title)}</p>
-              ${songUrl
-                ? `<a class="button button-primary" href="${escapeHtml(songUrl)}" target="_blank" rel="noopener noreferrer">Listen to song ↗</a>`
-                : ""}
-            </div>` : ""}
-        </div>
-      </article>`;
-  }
 
   // AUDIO FILE SUBMISSIONS
   const submissionForm = $("public-submission-form");
@@ -355,10 +303,7 @@
   });
 
   async function start() {
-    await Promise.all([
-      loadUpcomingReleases(),
-      loadArtistOfWeek()
-    ]);
+    await loadUpcomingReleases();
   }
 
   start();
