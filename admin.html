@@ -273,18 +273,13 @@
     <section class="admin-panel content-manager" id="artist-profiles-admin">
       <p class="eyebrow">ARTIST DIRECTORY</p>
       <h2>Manage artist profiles</h2>
-      <p class="muted">Create reusable artist pages with biographies, artwork and social links.</p>
+      <p class="muted">Artist profiles are created automatically when songs are uploaded. Add or update a biography and profile photo here; matching songs are linked automatically.</p>
       <form id="artist-profile-form" class="form-stack">
         <input id="artist-profile-id" type="hidden">
         <input id="artist-profile-current-image" type="hidden">
         <label>Artist name<input id="artist-profile-name" maxlength="100" required></label>
         <label>Biography<textarea id="artist-profile-bio" rows="5" maxlength="4000"></textarea></label>
         <label>Artist photo<input id="artist-profile-image" type="file" accept="image/jpeg,image/png,image/webp"></label>
-        <label>Or artist image URL (optional)<input id="artist-profile-image-url" type="url" placeholder="https://…"></label>
-        <label>Website (optional)<input id="artist-profile-website" type="url" placeholder="https://…"></label>
-        <label>Instagram (optional)<input id="artist-profile-instagram" type="url" placeholder="https://instagram.com/…"></label>
-        <label>YouTube (optional)<input id="artist-profile-youtube" type="url" placeholder="https://youtube.com/…"></label>
-        <fieldset class="artist-song-picker"><legend>Music for this artist</legend><p class="muted">Select published songs that belong on this artist profile. Their stream and download totals are calculated automatically.</p><div id="artist-profile-songs"><p class="muted">Loading published songs…</p></div></fieldset>
         <label><input id="artist-profile-active" type="checkbox" checked> Show this artist publicly</label>
         <div class="link-row">
           <button class="button button-primary" type="submit">Save artist profile</button>

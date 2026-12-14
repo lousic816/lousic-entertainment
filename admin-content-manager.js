@@ -145,10 +145,6 @@
     $("artist-profile-name").value = p.artist_name || "";
     $("artist-profile-bio").value = p.biography || "";
     $("artist-profile-current-image").value = p.image_url || "";
-    $("artist-profile-image-url").value = p.image_url || "";
-    $("artist-profile-website").value = p.website_url || "";
-    $("artist-profile-instagram").value = p.instagram_url || "";
-    $("artist-profile-youtube").value = p.youtube_url || "";
     $("artist-profile-active").checked = !!p.active;
     $("artist-profile-image").value = "";
     try { await loadArtistSongChoices(await loadArtistSongIds(id)); }
@@ -174,23 +170,12 @@
     try {
       const name = $("artist-profile-name").value.trim();
       const biography = $("artist-profile-bio").value.trim();
-      const website = allowedUrl($("artist-profile-website").value.trim());
-      const instagram = allowedUrl($("artist-profile-instagram").value.trim());
-      const youtube = allowedUrl($("artist-profile-youtube").value.trim());
       if (!name) throw new Error("Enter an artist name.");
-      if ($("artist-profile-website").value && !website) throw new Error("Enter a valid website URL.");
-      if ($("artist-profile-instagram").value && !instagram) throw new Error("Enter a valid Instagram URL.");
-      if ($("artist-profile-youtube").value && !youtube) throw new Error("Enter a valid YouTube URL.");
       let imageUrl = $("artist-profile-current-image").value || null;
       const uploaded = await uploadArtistImage($("artist-profile-image").files[0]);
       if (uploaded) imageUrl = uploaded;
-      else if ($("artist-profile-image-url").value.trim()) {
-        imageUrl = allowedUrl($("artist-profile-image-url").value.trim());
-        if (!imageUrl) throw new Error("Enter a valid image URL.");
-      }
       const payload = {
         artist_name:name, biography:biography, image_url:imageUrl,
-        website_url:website, instagram_url:instagram, youtube_url:youtube,
         active:$("artist-profile-active").checked, updated_at:new Date().toISOString()
       };
       let result;
@@ -201,9 +186,8 @@
         result = await db.from("artist_profiles").insert(payload).select("id").single();
       }
       if (result.error) throw result.error;
-      await saveArtistSongLinks(result.data.id);
       clearArtistForm();
-      say("artist-profile-message","Artist profile saved.");
+      say("artist-profile-message","Artist profile saved. Songs are linked automatically using each song’s artist name.");
       await loadArtistProfiles();
     } catch (error) {
       say("artist-profile-message",migrationMessage(error),true);
