@@ -201,9 +201,8 @@
         result = await db.from("artist_profiles").insert(payload).select("id").single();
       }
       if (result.error) throw result.error;
-      await saveArtistSongLinks(result.data.id);
       clearArtistForm();
-      say("artist-profile-message","Artist profile saved.");
+      say("artist-profile-message","Artist profile saved. Songs are linked automatically using each song’s artist name.");
       await loadArtistProfiles();
     } catch (error) {
       say("artist-profile-message",migrationMessage(error),true);
