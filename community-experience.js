@@ -222,9 +222,20 @@
       if (db && !song.card.querySelector(".community-comments")) {
         const box = document.createElement("div");
         box.className = "community-comments";
-        box.innerHTML = '<details><summary>Comments</summary><div class="community-comment-list">Loading comments…</div><form class="community-comment-form"><input name="display_name" maxlength="60" placeholder="Your name" required><textarea name="body" maxlength="500" rows="2" placeholder="Comment (reviewed before appearing)" required></textarea><button type="submit">Submit comment</button><small role="status"></small></form></details>';
+        box.innerHTML = '<details><summary>Comments</summary><div class="community-comment-list">Open comments to load them.</div><form class="community-comment-form"><input name="display_name" maxlength="60" placeholder="Your name" required><textarea name="body" maxlength="500" rows="2" placeholder="Comment (reviewed before appearing)" required></textarea><button type="submit">Submit comment</button><small role="status"></small></form></details>';
         song.card.querySelector(".card-content")?.appendChild(box);
-        loadComments(song.id, box);
+
+        const details = box.querySelector("details");
+        details?.addEventListener("toggle", () => {
+          if (!details.open || box.dataset.commentsLoaded === "true") return;
+          box.dataset.commentsLoaded = "true";
+          loadComments(song.id, box).catch(error => {
+            box.dataset.commentsLoaded = "false";
+            const list = box.querySelector(".community-comment-list");
+            if (list) list.textContent = "Comments are temporarily unavailable.";
+            console.warn("Could not load song comments:", error);
+          });
+        });
       }
     });
     renderLists();
