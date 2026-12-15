@@ -1,6 +1,8 @@
 
 (() => {
   "use strict";
+  const pageView = new URLSearchParams(location.search).get("view");
+  if (pageView && pageView !== "albums") return;
 
   const cfg = window.LOUSIC_CONFIG || {};
   const container = document.getElementById("albums-list");
