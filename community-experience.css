@@ -42,3 +42,48 @@
 .community-waveform.playing i:nth-child(3n+1){animation-delay:.4s}
 @keyframes lousic-wave{to{transform:scaleY(1)}}
 @media(max-width:600px){.community-heading{align-items:flex-start;flex-direction:column}.community-heading form{width:100%}.community-heading input{flex:1;width:50%}.community-playlist{flex-direction:column}.community-comment-form,.community-reply-form{grid-template-columns:1fr}.community-comment-form textarea,.community-comment-form small,.community-reply-form small{grid-column:1}}
+
+
+/* Featured artist catalogue on public artist profiles */
+.artist-profile-releases {
+  margin: 14px 0 10px;
+  border-top: 1px solid var(--line, rgba(127,127,127,.25));
+  padding-top: 10px;
+}
+.artist-profile-releases summary {
+  cursor: pointer;
+  font-weight: 700;
+  font-size: .9rem;
+}
+.artist-profile-song-list {
+  display: grid;
+  gap: 7px;
+  margin-top: 10px;
+}
+.artist-profile-song-list a {
+  display: grid;
+  gap: 2px;
+  padding: 9px 10px;
+  border: 1px solid var(--line, rgba(127,127,127,.2));
+  border-radius: 10px;
+  text-decoration: none;
+}
+.artist-profile-song-list a small,
+.artist-profile-empty {
+  color: var(--muted, #777);
+  font-size: .78rem;
+}
+.featured-artists-picker {
+  display: grid;
+  gap: 7px;
+}
+.featured-artists-picker .featured-artist-option {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  padding: 8px 10px;
+  border: 1px solid var(--line, rgba(127,127,127,.22));
+  border-radius: 9px;
+}
+.featured-artists-picker .featured-artist-option input { width: auto; }
+.featured-artists-picker .featured-artist-option span { font-size: .92rem; }
