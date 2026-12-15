@@ -74,6 +74,24 @@
       <button id="logout-btn" class="button button-outline" type="button">Sign out</button>
     </div>
 
+    <section class="admin-panel content-manager" id="admin-password-panel">
+      <p class="eyebrow">ACCOUNT SECURITY</p>
+      <h2>Change admin password</h2>
+      <p class="muted">Update the password used to sign in to this Lousic admin account. Your current password is required.</p>
+      <form id="admin-password-form" class="form-stack">
+        <label>Current password
+          <input id="admin-current-password" type="password" autocomplete="current-password" required>
+        </label>
+        <label>New password
+          <input id="admin-new-password" type="password" autocomplete="new-password" minlength="8" required>
+        </label>
+        <label>Confirm new password
+          <input id="admin-confirm-password" type="password" autocomplete="new-password" minlength="8" required>
+        </label>
+        <button id="admin-password-submit" class="button button-primary" type="submit">Update password</button>
+      </form>
+      <p id="admin-password-message" class="message" role="status" aria-live="polite"></p>
+    </section>
 
     <section class="admin-panel content-manager" id="release-subscribers-panel">
       <div class="dashboard-top"><div><p class="eyebrow">COMMUNITY</p><h2>Release notification subscribers</h2><p class="muted">People who asked to hear about new music. Export the list when preparing an announcement.</p></div><button id="refresh-release-subscribers" class="button button-outline" type="button">Refresh</button></div>
