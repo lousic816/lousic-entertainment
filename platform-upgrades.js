@@ -24,16 +24,6 @@
   let favourites = readStore(KEY_FAV, []);
   if (!Array.isArray(favourites)) favourites = [];
 
-  const toolbar = document.createElement("div");
-  toolbar.className = "music-discovery";
-  toolbar.innerHTML =
-    '<div class="discovery-search"><label for="song-search">Search music</label><input id="song-search" type="search" placeholder="Search song or artist…" autocomplete="off"></div>' +
-    '<div><label for="genre-filter">Genre</label><select id="genre-filter"><option value="">All genres</option></select></div>' +
-    '<label class="favourites-only"><input id="favourites-only" type="checkbox"> Favourites only</label>' +
-    '<p id="discovery-status" class="discovery-status" role="status" aria-live="polite"></p>';
-
-  MUSIC.parentNode.insertBefore(toolbar, MUSIC);
-
   const extra = document.createElement("section");
   extra.className = "section music-rankings";
   extra.id = "music-rankings";
@@ -45,11 +35,6 @@
     '';
   const musicSection = MUSIC.closest(".section") || MUSIC.parentNode;
   musicSection.insertAdjacentElement("afterend", extra);
-
-  function showStatus(message) {
-    const status = $("discovery-status");
-    if (status) status.textContent = message || "";
-  }
 
   function getSongs() {
     return Array.from(MUSIC.querySelectorAll(".music-card")).map(card => {
@@ -110,27 +95,8 @@
     ).join("") : '<p class="muted">Artists will appear here when music is published.</p>';
   }
 
-  function applyFilters() {
-    const query = ($("song-search").value || "").trim().toLowerCase();
-    const genre = $("genre-filter").value;
-    const onlyFavourites = $("favourites-only").checked;
-    let visible = 0;
-
-    getSongs().forEach(song => {
-      const matchesText = !query || (song.title + " " + song.artist).toLowerCase().includes(query);
-      const matchesGenre = !genre || song.genre.toLowerCase() === genre.toLowerCase();
-      const matchesFavourites = !onlyFavourites || favourites.includes(song.id);
-      const show = matchesText && matchesGenre && matchesFavourites;
-      song.card.hidden = !show;
-      if (show) visible += 1;
-    });
-    showStatus(visible + " of " + getSongs().length + " songs shown.");
-  }
-
   function decorateCards() {
     const songs = getSongs();
-    const genreSelect = $("genre-filter");
-    const knownGenres = new Set(Array.from(genreSelect.options).map(option => option.value));
     songs.forEach(song => {
       if (!song.card.querySelector(".platform-song-actions")) {
         const actions = document.createElement("div");
@@ -138,13 +104,6 @@
         actions.innerHTML = '<button type="button" class="favourite-song" aria-pressed="false">♡ Favourite</button><button type="button" class="share-song">↗ Share song</button>';
         const content = song.card.querySelector(".card-content");
         if (content) content.appendChild(actions);
-      }
-      if (song.genre && !knownGenres.has(song.genre)) {
-        const option = document.createElement("option");
-        option.value = song.genre;
-        option.textContent = song.genre;
-        genreSelect.appendChild(option);
-        knownGenres.add(song.genre);
       }
       const lyrics = song.card.querySelector(".lyrics-panel");
       if (lyrics && !lyrics.querySelector(".copy-lyrics")) {
@@ -169,7 +128,6 @@
 
     syncFavouriteButtons();
     renderRankings();
-    applyFilters();
     const requestedSong = new URLSearchParams(window.location.search).get("song");
     if (requestedSong && !window.__lousicSharedSongFocused) {
       const target = document.getElementById("song-" + requestedSong);
@@ -183,9 +141,6 @@
     }
   }
 
-  $("song-search").addEventListener("input", applyFilters);
-  $("genre-filter").addEventListener("change", applyFilters);
-  $("favourites-only").addEventListener("change", applyFilters);
 
   MUSIC.addEventListener("click", event => {
     const card = event.target.closest(".music-card");
@@ -203,7 +158,7 @@
         navigator.share(shareData).catch(() => {});
       } else if (navigator.clipboard?.writeText) {
         navigator.clipboard.writeText(shareMessage)
-          .then(() => showStatus("Song message and link copied."))
+          .then(() => {})
           .catch(() => window.prompt("Copy this song message:", shareMessage));
       } else {
         window.prompt("Copy this song message:", shareMessage);
@@ -214,7 +169,6 @@
       favourites = favourites.includes(id) ? favourites.filter(item => item !== id) : [...favourites, id];
       writeStore(KEY_FAV, favourites);
       syncFavouriteButtons();
-      applyFilters();
       return;
     }
   });
