@@ -285,18 +285,8 @@
 
     let streamCounted = false;
 
-    // Fetch lightweight audio metadata before the visitor presses Play.
-    // On an intentional press, start buffering the selected track immediately.
-    audio.preload = "metadata";
-    playButton.addEventListener("pointerdown", () => {
-      if (audio.paused && audio.readyState < HTMLMediaElement.HAVE_FUTURE_DATA) {
-        audio.preload = "auto";
-        if (audio.networkState === HTMLMediaElement.NETWORK_EMPTY) {
-          audio.load();
-        }
-      }
-    }, { passive: true });
-
+    // Start loading only after the visitor explicitly presses Play.
+    audio.preload = "none";
     playButton.addEventListener("click", async () => {
       if (audio.paused) {
         if (activeAudio && activeAudio !== audio) {
@@ -306,9 +296,20 @@
         activeAudio = audio;
 
         try {
+          if (audio.networkState === HTMLMediaElement.NETWORK_EMPTY) audio.load();
           await audio.play();
         } catch (error) {
           console.error("Playback error:", error);
+          let message = card.querySelector(".playback-error");
+          if (!message) {
+            message = document.createElement("p");
+            message.className = "playback-error";
+            message.setAttribute("role", "status");
+            card.querySelector(".custom-player")?.appendChild(message);
+          }
+          message.textContent = error.name === "NotSupportedError"
+            ? "This audio file format or link cannot be played."
+            : "Could not play this song. Please try again.";
         }
       } else {
         audio.pause();
@@ -324,6 +325,7 @@
     });
 
     audio.addEventListener("playing", async () => {
+      card.querySelector(".playback-error")?.remove();
       window.dispatchEvent(new CustomEvent("lousic:song-played", { detail: { id: String(song.id), title: song.title, artist: song.artist } }));
       playButton.textContent = "Ⅱ";
       playButton.setAttribute("aria-label", "Pause song");
@@ -346,6 +348,15 @@
     audio.addEventListener("pause", () => {
       playButton.textContent = "▶";
       playButton.setAttribute("aria-label", "Play song");
+    });
+
+    audio.addEventListener("error", () => {
+      const message = card.querySelector(".playback-error") || document.createElement("p");
+      message.className = "playback-error";
+      message.setAttribute("role", "status");
+      message.textContent = "This song could not be loaded. The audio file may be unavailable.";
+      if (!message.parentNode) card.querySelector(".custom-player")?.appendChild(message);
+      console.error("Audio element error:", audio.error?.code, audio.currentSrc);
     });
 
     audio.addEventListener("ended", () => {
