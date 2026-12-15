@@ -107,42 +107,51 @@
   });
 
   // FILE UPLOAD
-  async function upload(file, folder) {
+  async function upload(file, folder, onProgress) {
     if (!file) return null;
-
-    const allowed = folder === "audio"
-      ? /^(audio\/|application\/octet-stream)/.test(file.type)
-      : file.type.startsWith("image/");
-
-    if (!allowed) {
-      throw new Error(
-        folder === "audio"
-          ? "Please choose an audio file."
-          : "Please choose an image."
-      );
-    }
-
-    const max = folder === "audio"
-      ? 30 * 1024 * 1024
-      : 8 * 1024 * 1024;
-
-    if (file.size > max) {
-      throw new Error(
-        folder === "audio"
-          ? "Audio file must be 30 MB or smaller."
-          : "Image must be 8 MB or smaller."
-      );
-    }
-
-    const path = `${folder}/${Date.now()}-${safeName(file.name)}`;
-
-    const { error } = await db.storage
-      .from("media")
-      .upload(path, file, {
-        upsert: false,
-        contentType: file.type || undefined
+    const isAudio = folder === "audio";
+    const allowedExtensions = isAudio ? ["mp3", "wav", "m4a", "aac", "ogg", "flac"] : ["jpg", "jpeg", "png", "webp"];
+    const extension = String(file.name.split(".").pop() || "").toLowerCase();
+    const allowedMime = isAudio ? /^(audio\/|application\/octet-stream)/i.test(file.type || "") : /^image\//i.test(file.type || "");
+    if (!allowedExtensions.includes(extension) || (!allowedMime && file.type)) throw new Error(isAudio ? "Choose MP3, WAV, M4A, AAC, OGG or FLAC audio." : "Choose a JPG, PNG or WebP cover image.");
+    const max = isAudio ? 30 * 1024 * 1024 : 8 * 1024 * 1024;
+    if (file.size > max) throw new Error(isAudio ? "Audio file must be 30 MB or smaller." : "Image must be 8 MB or smaller.");
+    const path = folder + "/" + crypto.randomUUID() + "-" + safeName(file.name);
+    const contentType = file.type || (isAudio ? "application/octet-stream" : "image/jpeg");
+    if (file.size > 6 * 1024 * 1024 && window.tus && window.tus.Upload) {
+      const { data: { session } } = await db.auth.getSession();
+      if (!session?.access_token) throw new Error("Your admin session expired. Please sign in again.");
+      const projectRef = new URL(cfg.supabaseUrl).hostname.split(".")[0];
+      const endpoint = "https://" + projectRef + ".storage.supabase.co/storage/v1/upload/resumable";
+      await new Promise((resolve, reject) => {
+        const tusUpload = new window.tus.Upload(file, {
+          endpoint,
+          retryDelays: [0, 3000, 5000, 10000, 20000],
+          headers: { authorization: "Bearer " + session.access_token },
+          uploadDataDuringCreation: true,
+          removeFingerprintOnSuccess: true,
+          metadata: {
+            bucketName: "media",
+            objectName: path,
+            contentType,
+            cacheControl: "31536000"
+          },
+          chunkSize: 6 * 1024 * 1024,
+          onError: reject,
+          onProgress: (uploaded, total) => {
+            if (typeof onProgress === "function") onProgress(Math.round((uploaded / total) * 100));
+          },
+          onSuccess: resolve
+        });
+        tusUpload.start();
       });
-
+      return path;
+    }
+    const { error } = await db.storage.from("media").upload(path, file, {
+      upsert: false,
+      cacheControl: "31536000",
+      contentType
+    });
     if (error) throw error;
     return path;
   }
@@ -266,70 +275,45 @@
   // UPLOAD NEW SONG
   $("song-form").addEventListener("submit", async e => {
     e.preventDefault();
-
     if (busy) return;
     busy = true;
-
     const button = $("song-form").querySelector('button[type="submit"]');
     button.disabled = true;
-
-    let audioPath = null;
-    let coverPath = null;
-    let inserted = false;
-
+    let audioPath = null, coverPath = null, inserted = false;
     try {
-      say("song-message", "Uploading files…");
-
-      const audio = $("song-audio").files[0];
-      audioPath = await upload(audio, "audio");
-      coverPath = await upload($("song-cover").files[0], "covers");
-
-      const links = [
-        $("song-spotify").value.trim(),
-        $("song-youtube").value.trim(),
-        $("song-audiomack").value.trim()
-      ];
-
-      if (links.some(v => v && !validUrl(v))) {
-        throw new Error("One of your streaming links is not a valid http/https URL.");
-      }
-
-      const payload = {
-        title: $("song-title").value.trim(),
-        artist: $("song-artist").value.trim(),
-        genre: $("song-genre").value.trim() || null,
-        lyrics: $("song-lyrics").value.trim() || null,
-        audio_url: mediaUrl(audioPath),
-        cover_url: mediaUrl(coverPath),
-        spotify: validUrl(links[0]),
-        youtube: validUrl(links[1]),
-        audiomack: validUrl(links[2]),
-        published: !$("song-publish-at").value,
-        scheduled_publish_at: $("song-publish-at").value ? new Date($("song-publish-at").value).toISOString() : null
-      };
-
+      const audioFile = $("song-audio").files[0];
+      const coverFile = $("song-cover").files[0];
+      if (!audioFile) throw new Error("Please choose an audio file before publishing.");
+      if (!$("song-title").value.trim() || !$("song-artist").value.trim()) throw new Error("Enter both the song title and artist name.");
+      say("song-message", "Uploading audio and artwork…");
+      const uploadResults = await Promise.allSettled([
+        upload(audioFile, "audio", percent => say("song-message", "Uploading audio… " + percent + "%"))
+          .then(path => { audioPath = path; return path; }),
+        coverFile
+          ? upload(coverFile, "covers").then(path => { coverPath = path; return path; })
+          : Promise.resolve(null)
+      ]);
+      const failedUpload = uploadResults.find(result => result.status === "rejected");
+      if (failedUpload) throw failedUpload.reason;
+      const links = [$("song-spotify").value.trim(), $("song-youtube").value.trim(), $("song-audiomack").value.trim()];
+      if (links.some(v => v && !validUrl(v))) throw new Error("One of your streaming links is not a valid http/https URL.");
+      const publishAt = $("song-publish-at").value;
+      const payload = { title: $("song-title").value.trim(), artist: $("song-artist").value.trim(), genre: $("song-genre").value.trim() || null, lyrics: $("song-lyrics").value.trim() || null, audio_url: mediaUrl(audioPath), cover_url: mediaUrl(coverPath), spotify: validUrl(links[0]), youtube: validUrl(links[1]), audiomack: validUrl(links[2]), published: !publishAt, scheduled_publish_at: publishAt ? new Date(publishAt).toISOString() : null };
+      say("song-message", "Saving song details…");
       const { error } = await db.from("songs").insert(payload);
       if (error) throw error;
-
       inserted = true;
       $("song-form").reset();
-      say("song-message", payload.scheduled_publish_at ? "Song uploaded and scheduled successfully." : "Song published successfully.");
-
+      say("song-message", payload.scheduled_publish_at ? "Song uploaded and scheduled successfully." : "Song uploaded and published successfully.");
       await Promise.all([loadManage(), loadAnalytics()]);
-
     } catch (err) {
       if (!inserted && (audioPath || coverPath)) {
-        await db.storage.from("media").remove(
-          [audioPath, coverPath].filter(Boolean)
-        );
+        const paths = [audioPath, coverPath].filter(Boolean);
+        const { error: cleanupError } = await db.storage.from("media").remove(paths);
+        if (cleanupError) console.warn("Upload cleanup failed:", cleanupError.message);
       }
-
-      say("song-message", err.message || "Upload failed.", true);
-
-    } finally {
-      busy = false;
-      button.disabled = false;
-    }
+      say("song-message", err.message || "Upload failed. Please try again.", true);
+    } finally { busy = false; button.disabled = false; }
   });
 
   // LOAD SONGS
