@@ -106,6 +106,47 @@
     $("login-panel").hidden = false;
   });
 
+  $("admin-password-form").addEventListener("submit", async e => {
+    e.preventDefault();
+
+    const currentPassword = $("admin-current-password").value;
+    const newPassword = $("admin-new-password").value;
+    const confirmPassword = $("admin-confirm-password").value;
+    const submit = $("admin-password-submit");
+
+    if (newPassword.length < 8) {
+      say("admin-password-message", "Use a password with at least 8 characters.", true);
+      return;
+    }
+    if (newPassword !== confirmPassword) {
+      say("admin-password-message", "The new passwords do not match.", true);
+      return;
+    }
+    if (currentPassword === newPassword) {
+      say("admin-password-message", "Choose a password different from your current one.", true);
+      return;
+    }
+
+    submit.disabled = true;
+    say("admin-password-message", "Updating password…");
+
+    try {
+      const { error } = await db.auth.updateUser({
+        password: newPassword,
+        current_password: currentPassword
+      });
+
+      if (error) throw error;
+
+      $("admin-password-form").reset();
+      say("admin-password-message", "Password updated successfully. Use your new password next time you sign in.");
+    } catch (error) {
+      say("admin-password-message", error.message || "Password could not be updated. Check your current password and try again.", true);
+    } finally {
+      submit.disabled = false;
+    }
+  });
+
   // FILE UPLOAD
   async function upload(file, folder, onProgress) {
     if (!file) return null;
