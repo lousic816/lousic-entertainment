@@ -82,17 +82,22 @@
   }
 
   function featuredProfileIdsFromCredits(text, profiles) {
-    const match = String(text || "").match(/\\b(?:ft|feat|featuring)\\.?\\s*(.+)$/i);
+    const match = String(text || "").match(/\b(?:ft|feat|featuring)\.?\s*(.+)$/i);
     if (!match) return [];
-    const suffix = match[1];
+    const suffix = match[1].toLocaleLowerCase();
     return profiles.filter(profile => {
-      const name = String(profile.artist_name || "").trim();
+      const name = String(profile.artist_name || "").trim().toLocaleLowerCase();
       if (!name) return false;
-      const escaped = name.replace(/[.*+?^${}()|[\\]\\\\]/g, "\\\\  let busy = false;
-
-  async function checkSession() {");
-      const pattern = new RegExp("(^|[^\\p{L}\\p{N}])" + escaped + "(?=$|[^\\p{L}\\p{N}])", "iu");
-      return pattern.test(suffix);
+      let position = suffix.indexOf(name);
+      while (position !== -1) {
+        const before = position > 0 ? suffix[position - 1] : "";
+        const after = suffix[position + name.length] || "";
+        const beforeIsWord = before && /[a-z0-9]/i.test(before);
+        const afterIsWord = after && /[a-z0-9]/i.test(after);
+        if (!beforeIsWord && !afterIsWord) return true;
+        position = suffix.indexOf(name, position + 1);
+      }
+      return false;
     }).map(profile => profile.id);
   }
 
