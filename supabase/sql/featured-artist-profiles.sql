@@ -11,7 +11,7 @@ declare
   old_artist text;
   profile_id bigint;
 begin
-  clean_artist := nullif(btrim(regexp_replace(new.artist, '(?i)\\m(featuring|feat|ft)\\M\\.?\\s*.*
+  clean_artist := nullif(btrim(regexp_replace(new.artist, '(?i)\m(featuring|feat|ft)\M\.?\s*.*$', '')), '');
 
   if clean_artist is null then
     return new;
@@ -22,7 +22,7 @@ begin
   end if;
 
   if tg_op = 'UPDATE' then
-    old_artist := nullif(btrim(regexp_replace(old.artist, '(?i)\\m(featuring|feat|ft)\\M\\.?\\s*.*
+    old_artist := nullif(btrim(regexp_replace(old.artist, '(?i)\m(featuring|feat|ft)\M\.?\s*.*$', '')), '');
     if old_artist is distinct from clean_artist then
       delete from public.artist_profile_songs aps
       using public.artist_profiles ap
