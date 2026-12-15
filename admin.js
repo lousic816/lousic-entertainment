@@ -109,40 +109,15 @@
   // FILE UPLOAD
   async function upload(file, folder) {
     if (!file) return null;
-
-    const allowed = folder === "audio"
-      ? /^(audio\/|application\/octet-stream)/.test(file.type)
-      : file.type.startsWith("image/");
-
-    if (!allowed) {
-      throw new Error(
-        folder === "audio"
-          ? "Please choose an audio file."
-          : "Please choose an image."
-      );
-    }
-
-    const max = folder === "audio"
-      ? 30 * 1024 * 1024
-      : 8 * 1024 * 1024;
-
-    if (file.size > max) {
-      throw new Error(
-        folder === "audio"
-          ? "Audio file must be 30 MB or smaller."
-          : "Image must be 8 MB or smaller."
-      );
-    }
-
-    const path = `${folder}/${Date.now()}-${safeName(file.name)}`;
-
-    const { error } = await db.storage
-      .from("media")
-      .upload(path, file, {
-        upsert: false,
-        contentType: file.type || undefined
-      });
-
+    const isAudio = folder === "audio";
+    const allowedExtensions = isAudio ? ["mp3", "wav", "m4a", "aac", "ogg", "flac"] : ["jpg", "jpeg", "png", "webp"];
+    const extension = String(file.name.split(".").pop() || "").toLowerCase();
+    const allowedMime = isAudio ? /^(audio\/|application\/octet-stream)/i.test(file.type || "") : /^image\//i.test(file.type || "");
+    if (!allowedExtensions.includes(extension) || (!allowedMime && file.type)) throw new Error(isAudio ? "Choose MP3, WAV, M4A, AAC, OGG or FLAC audio." : "Choose a JPG, PNG or WebP cover image.");
+    const max = isAudio ? 30 * 1024 * 1024 : 8 * 1024 * 1024;
+    if (file.size > max) throw new Error(isAudio ? "Audio file must be 30 MB or smaller." : "Image must be 8 MB or smaller.");
+    const path = folder + "/" + crypto.randomUUID() + "-" + safeName(file.name);
+    const { error } = await db.storage.from("media").upload(path, file, { upsert: false, cacheControl: "31536000", contentType: file.type || (isAudio ? "application/octet-stream" : "image/jpeg") });
     if (error) throw error;
     return path;
   }
@@ -266,70 +241,38 @@
   // UPLOAD NEW SONG
   $("song-form").addEventListener("submit", async e => {
     e.preventDefault();
-
     if (busy) return;
     busy = true;
-
     const button = $("song-form").querySelector('button[type="submit"]');
     button.disabled = true;
-
-    let audioPath = null;
-    let coverPath = null;
-    let inserted = false;
-
+    let audioPath = null, coverPath = null, inserted = false;
     try {
-      say("song-message", "Uploading files…");
-
-      const audio = $("song-audio").files[0];
-      audioPath = await upload(audio, "audio");
-      coverPath = await upload($("song-cover").files[0], "covers");
-
-      const links = [
-        $("song-spotify").value.trim(),
-        $("song-youtube").value.trim(),
-        $("song-audiomack").value.trim()
-      ];
-
-      if (links.some(v => v && !validUrl(v))) {
-        throw new Error("One of your streaming links is not a valid http/https URL.");
-      }
-
-      const payload = {
-        title: $("song-title").value.trim(),
-        artist: $("song-artist").value.trim(),
-        genre: $("song-genre").value.trim() || null,
-        lyrics: $("song-lyrics").value.trim() || null,
-        audio_url: mediaUrl(audioPath),
-        cover_url: mediaUrl(coverPath),
-        spotify: validUrl(links[0]),
-        youtube: validUrl(links[1]),
-        audiomack: validUrl(links[2]),
-        published: !$("song-publish-at").value,
-        scheduled_publish_at: $("song-publish-at").value ? new Date($("song-publish-at").value).toISOString() : null
-      };
-
+      const audioFile = $("song-audio").files[0];
+      const coverFile = $("song-cover").files[0];
+      if (!audioFile) throw new Error("Please choose an audio file before publishing.");
+      if (!$("song-title").value.trim() || !$("song-artist").value.trim()) throw new Error("Enter both the song title and artist name.");
+      say("song-message", "Uploading audio and artwork…");
+      const uploaded = await Promise.all([upload(audioFile, "audio"), coverFile ? upload(coverFile, "covers") : Promise.resolve(null)]);
+      audioPath = uploaded[0]; coverPath = uploaded[1];
+      const links = [$("song-spotify").value.trim(), $("song-youtube").value.trim(), $("song-audiomack").value.trim()];
+      if (links.some(v => v && !validUrl(v))) throw new Error("One of your streaming links is not a valid http/https URL.");
+      const publishAt = $("song-publish-at").value;
+      const payload = { title: $("song-title").value.trim(), artist: $("song-artist").value.trim(), genre: $("song-genre").value.trim() || null, lyrics: $("song-lyrics").value.trim() || null, audio_url: mediaUrl(audioPath), cover_url: mediaUrl(coverPath), spotify: validUrl(links[0]), youtube: validUrl(links[1]), audiomack: validUrl(links[2]), published: !publishAt, scheduled_publish_at: publishAt ? new Date(publishAt).toISOString() : null };
+      say("song-message", "Saving song details…");
       const { error } = await db.from("songs").insert(payload);
       if (error) throw error;
-
       inserted = true;
       $("song-form").reset();
-      say("song-message", payload.scheduled_publish_at ? "Song uploaded and scheduled successfully." : "Song published successfully.");
-
+      say("song-message", payload.scheduled_publish_at ? "Song uploaded and scheduled successfully." : "Song uploaded and published successfully.");
       await Promise.all([loadManage(), loadAnalytics()]);
-
     } catch (err) {
       if (!inserted && (audioPath || coverPath)) {
-        await db.storage.from("media").remove(
-          [audioPath, coverPath].filter(Boolean)
-        );
+        const paths = [audioPath, coverPath].filter(Boolean);
+        const { error: cleanupError } = await db.storage.from("media").remove(paths);
+        if (cleanupError) console.warn("Upload cleanup failed:", cleanupError.message);
       }
-
-      say("song-message", err.message || "Upload failed.", true);
-
-    } finally {
-      busy = false;
-      button.disabled = false;
-    }
+      say("song-message", err.message || "Upload failed. Please try again.", true);
+    } finally { busy = false; button.disabled = false; }
   });
 
   // LOAD SONGS
