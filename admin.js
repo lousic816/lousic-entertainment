@@ -81,34 +81,40 @@
     }
   }
 
-  function featuredProfileIdsFromCredits(text, profiles) {
-    const match = String(text || "").match(/\b(?:featuring|feat|ft)\b\.?\s*(.+)$/i);
-    if (!match) return [];
-    const suffix = match[1].toLocaleLowerCase();
-    return profiles.filter(profile => {
-      const name = String(profile.artist_name || "").trim().toLocaleLowerCase();
-      if (!name) return false;
-      let position = suffix.indexOf(name);
-      while (position !== -1) {
-        const before = position > 0 ? suffix[position - 1] : "";
-        const after = suffix[position + name.length] || "";
-        const beforeIsWord = before && /[a-z0-9]/i.test(before);
-        const afterIsWord = after && /[a-z0-9]/i.test(after);
-        if (!beforeIsWord && !afterIsWord) return true;
-        position = suffix.indexOf(name, position + 1);
-      }
-      return false;
-    }).map(profile => profile.id);
+  function splitArtistCredits(value) {
+    return String(value || "")
+      .split(/\s+(?:x|ft\.?|feat\.?|featuring)\s+/i)
+      .map(name => name.trim().replace(/^[,.;]+|[,.;]+$/g, "").trim())
+      .filter(Boolean);
   }
 
   async function saveFeaturedArtistLinks(songId, title, artist) {
-    const profiles = await getFeaturedArtistProfiles();
+    let profiles = await getFeaturedArtistProfiles();
     const selected = [...document.querySelectorAll('input[name="featured-artist"]:checked')]
       .map(input => Number(input.value)).filter(Number.isFinite);
-    const detected = [
-      ...featuredProfileIdsFromCredits(artist, profiles),
-      ...featuredProfileIdsFromCredits(title, profiles)
-    ];
+
+    // X, FT, FEAT and FEATURING all separate credited artists.
+    const creditNames = splitArtistCredits(artist);
+    const knownNames = new Set(profiles.map(profile =>
+      String(profile.artist_name || "").trim().toLocaleLowerCase()
+    ));
+    const missingNames = creditNames.filter(name => !knownNames.has(name.toLocaleLowerCase()));
+
+    if (missingNames.length) {
+      const { error: profileError } = await db.from("artist_profiles").upsert(
+        missingNames.map(artist_name => ({ artist_name, active: true })),
+        { onConflict: "artist_name" }
+      );
+      if (profileError) throw profileError;
+      featuredArtistProfiles = null;
+      profiles = await getFeaturedArtistProfiles();
+    }
+
+    const creditKeys = new Set(creditNames.map(name => name.toLocaleLowerCase()));
+    const detected = profiles
+      .filter(profile => creditKeys.has(String(profile.artist_name || "").trim().toLocaleLowerCase()))
+      .map(profile => Number(profile.id))
+      .filter(Number.isFinite);
     const ids = [...new Set([...selected, ...detected])];
     if (!ids.length) return 0;
     const rows = ids.map(artist_profile_id => ({ artist_profile_id, song_id: songId }));
