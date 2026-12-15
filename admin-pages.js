@@ -2,6 +2,7 @@
   "use strict";
   const pages = {
     home: { title: "Admin home", description: "Choose an area to manage.", groups: ["home"] },
+    community: { title: "Comment moderation", description: "Review visitor comments before they appear publicly.", groups: ["community"] },
     music: { title: "Music management", description: "Upload releases, manage songs and albums.", groups: ["music"] },
     submissions: { title: "Music submissions", description: "Review demos sent by visitors.", groups: ["submissions"] },
     releases: { title: "Upcoming releases", description: "Schedule and manage premieres.", groups: ["releases"] },
@@ -12,7 +13,7 @@
   const links = [
     ["music", "Music management"], ["submissions", "Music submissions"],
     ["releases", "Upcoming releases"], ["analytics", "Analytics"],
-    ["website", "Website settings"], ["reports", "Problem reports"]
+    ["website", "Website settings"], ["community", "Comment moderation"], ["reports", "Problem reports"]
   ];
   function start() {
     const dashboard = document.getElementById("dashboard");
@@ -41,7 +42,8 @@
       releases: [nodes.releases],
       analytics: [nodes.analytics],
       website: [nodes.verified, nodes.homepage],
-      reports: [nodes.reports]
+      reports: [nodes.reports],
+      community: []
     };
     const menu = document.createElement("section");
     menu.className = "admin-page-menu";
