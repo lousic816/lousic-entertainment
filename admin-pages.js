@@ -36,7 +36,7 @@
     };
     const groups = {
       home: [nodes.subscribers],
-      music: [nodes.upload, nodes.albums, nodes.edit, nodes.manage],
+      music: [nodes.upload, nodes.albums, nodes.manage],
       submissions: [nodes.submissions],
       releases: [nodes.releases],
       analytics: [nodes.analytics],
