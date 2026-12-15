@@ -1,5 +1,7 @@
 (() => {
   "use strict";
+  // Homepage visibility settings are irrelevant on a focused section page.
+  if (new URLSearchParams(location.search).has("view")) return;
   const cfg = window.LOUSIC_CONFIG || {};
   if (!window.supabase || !cfg.supabaseUrl || !cfg.supabaseAnonKey) return;
   const db = window.supabase.createClient(cfg.supabaseUrl,cfg.supabaseAnonKey);
