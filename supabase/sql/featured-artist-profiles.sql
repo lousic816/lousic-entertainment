@@ -55,7 +55,7 @@ $function$;
 with primary_credits as (
   select
     s.id as song_id,
-    btrim(regexp_replace(s.artist, '(?i)\\m(ft|feat|featuring)\\.?\\s*.*$', '')) as primary_name
+    btrim(regexp_replace(s.artist, '(?i)\m(ft|feat|featuring)\.?\s*.*$', '')) as primary_name
   from public.songs s
 )
 insert into public.artist_profile_songs (artist_profile_id, song_id)
@@ -75,7 +75,7 @@ with credit_sources as (
 featured_suffixes as (
   select
     cs.song_id,
-    (regexp_match(cs.credit_text, '(?i)\\m(ft|feat|featuring)\\.?\\s*(.*)$'))[2] as suffix
+    (regexp_match(cs.credit_text, '(?i)\m(ft|feat|featuring)\.?\s*(.*)$'))[2] as suffix
   from credit_sources cs
 ),
 matches as (
