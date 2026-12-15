@@ -1,5 +1,7 @@
 (() => {
   "use strict";
+  const pageView = new URLSearchParams(location.search).get("view");
+  if (pageView && pageView !== "report") return;
   const cfg=window.LOUSIC_CONFIG||{};
   if(!window.supabase||!cfg.supabaseUrl||!cfg.supabaseAnonKey)return;
   const db=window.supabase.createClient(cfg.supabaseUrl,cfg.supabaseAnonKey);

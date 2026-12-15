@@ -1,6 +1,8 @@
 
 (() => {
   "use strict";
+  const pageView = new URLSearchParams(location.search).get("view");
+  if (pageView && !["upcoming", "submit"].includes(pageView)) return;
 
   const config = window.LOUSIC_CONFIG || {};
 

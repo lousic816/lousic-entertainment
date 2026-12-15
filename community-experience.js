@@ -1,5 +1,7 @@
 (() => {
   "use strict";
+  const pageView = new URLSearchParams(location.search).get("view");
+  if (pageView && !["music", "charts"].includes(pageView)) return;
 
   const cfg = window.LOUSIC_CONFIG || {};
   const db = window.supabase && cfg.supabaseUrl && cfg.supabaseAnonKey

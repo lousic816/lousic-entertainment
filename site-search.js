@@ -1,5 +1,7 @@
 (() => {
   "use strict";
+  const pageView = new URLSearchParams(location.search).get("view");
+  if (pageView && !["music", "charts"].includes(pageView)) return;
   const music = document.getElementById("music-list");
   if (!music) return;
   const toolbar = document.createElement("form");
