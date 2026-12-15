@@ -4,6 +4,9 @@
   const ready = window.supabase && cfg.supabaseUrl && cfg.supabaseAnonKey &&
     !cfg.supabaseAnonKey.includes("PASTE_");
 
+  const pageView = new URLSearchParams(location.search).get("view");
+  if (pageView && !["music", "charts"].includes(pageView)) return;
+
   const musicEl = document.getElementById("music-list");
   const yearEl = document.getElementById("year");
   const themeToggle = document.getElementById("theme-toggle");
