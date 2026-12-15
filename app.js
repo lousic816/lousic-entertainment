@@ -541,12 +541,10 @@
         '<p class="empty-state">No releases published yet. Check back soon.</p>';
 
     } else {
-      const songIds = songs.data.map(song => song.id);
-
-      const [ratings, albumArtwork] = await Promise.all([
-        getRatings(songIds),
-        getAlbumArtwork(songIds)
-      ]);
+      // Render the music list immediately. Ratings and album artwork are
+      // secondary data and must not delay playback cards from appearing.
+      const ratings = [];
+      const albumArtwork = new Map();
 
       musicEl.innerHTML = songs.data.map(s => `
         <article class="music-card" id="song-${escapeHtml(s.id)}">
@@ -665,8 +663,6 @@
         const downloadCounter = card.querySelector(".download-count");
         const shareButton = card.querySelector(".share-button");
 
-        const albumInfo = albumArtwork.get(String(song.id)) || null;
-
         setupPlayer(card, song);
 
         downloadButton.addEventListener("click", () =>
@@ -674,7 +670,7 @@
             song,
             downloadButton,
             downloadCounter,
-            albumInfo
+            albumArtwork.get(String(song.id)) || null
           )
         );
 
@@ -700,8 +696,43 @@
 
       scrollToSharedSong();
       window.addEventListener("hashchange", scrollToSharedSong);
+
+      // Enrich cards after they are already usable. A slow ratings or album
+      // query should never leave visitors staring at "Loading music…".
+      const songIds = songs.data.map(song => song.id);
+      Promise.all([
+        getRatings(songIds),
+        getAlbumArtwork(songIds)
+      ]).then(([loadedRatings, loadedArtwork]) => {
+        for (const [id, artwork] of loadedArtwork) {
+          albumArtwork.set(id, artwork);
+        }
+
+        const cardsById = new Map(
+          [...musicEl.querySelectorAll(".music-card")].map(card => [
+            String(card.id.replace(/^song-/, "")),
+            card
+          ])
+        );
+
+        for (const song of songs.data) {
+          const card = cardsById.get(String(song.id));
+          const ratingContainer = card?.querySelector(".song-rating");
+          if (!ratingContainer) continue;
+          ratingContainer.outerHTML = ratingMarkup(song, loadedRatings);
+          attachRatingEvents(card, song);
+        }
+      }).catch(error => {
+        console.warn("Optional music details could not be loaded:", error);
+      });
     }
   }
 
-  load();
+  load().catch(error => {
+    console.error("Music loading failed:", error);
+    if (musicEl) {
+      musicEl.innerHTML =
+        '<p class="empty-state">Music could not load right now. Please refresh and try again.</p>';
+    }
+  });
 })();
