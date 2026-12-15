@@ -108,10 +108,6 @@
     if(play){const id=String(play.dataset.songId);queue=queue.filter(x=>String(x)!==id);write(KQ,queue);document.getElementById("song-"+id)?.querySelector(".player-play")?.click();renderHub();return;}
     const remove=event.target.closest(".remove-queued");if(remove){queue=queue.filter(x=>String(x)!==String(remove.dataset.songId));write(KQ,queue);renderHub();}
   });
-  chips.addEventListener("click",event=>{
-    const chip=event.target.closest("[data-genre-chip]");if(!chip)return;const select=$("genre-filter");if(select){select.value=chip.dataset.genreChip;select.dispatchEvent(new Event("change"));}
-    chips.querySelectorAll(".genre-chip").forEach(item=>item.classList.toggle("active",item===chip));
-  });
   window.addEventListener("lousic:song-played",event=>{const id=String(event.detail?.id||"");if(!id)return;current=id;recent=[id,...recent.filter(x=>String(x)!==id)].slice(0,20);write(KR,recent);renderHub();});
   window.addEventListener("lousic:song-ended",event=>{const ended=String(event.detail?.id||"");if(current===ended)current=null;while(queue.length){const next=String(queue.shift());if(next!==ended&&find(next)){write(KQ,queue);renderHub();setTimeout(()=>document.getElementById("song-"+next)?.querySelector(".player-play")?.click(),180);return;}}write(KQ,queue);renderHub();});
   const observer=new MutationObserver(()=>{decorate();refreshCharts();});observer.observe(music,{childList:true,subtree:true});
