@@ -13,6 +13,7 @@
     "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
   }[char]));
   const safeImage = value => {
+    if (!value) return "";
     try {
       const url = new URL(value, location.href);
       return ["https:", "http:"].includes(url.protocol) ? url.href : "";
@@ -104,7 +105,9 @@
   function showSharedPlaylist() {
     const shared = readSharedPlaylist();
     if (!shared || $("lousic-shared-playlist")) return;
-    const available = shared.ids.map(id => songs().find(song => song.id === id)).filter(Boolean);
+    const currentSongs = songs();
+    if (!currentSongs.length) return;
+    const available = shared.ids.map(id => currentSongs.find(song => song.id === id)).filter(Boolean);
     const panel = document.createElement("section");
     panel.id = "lousic-shared-playlist";
     panel.className = "lousic-community-panel shared-playlist-panel";
