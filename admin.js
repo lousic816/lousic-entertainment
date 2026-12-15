@@ -54,6 +54,69 @@
     : null;
 
   let busy = false;
+  let featuredArtistProfiles = null;
+
+  async function getFeaturedArtistProfiles() {
+    if (featuredArtistProfiles) return featuredArtistProfiles;
+    const { data, error } = await db.from("artist_profiles")
+      .select("id,artist_name").eq("active", true).order("artist_name");
+    if (error) throw error;
+    featuredArtistProfiles = data || [];
+    return featuredArtistProfiles;
+  }
+
+  async function loadFeaturedArtistOptions() {
+    const picker = $("featured-artists-picker");
+    if (!picker) return;
+    try {
+      const profiles = await getFeaturedArtistProfiles();
+      picker.innerHTML = profiles.length ? profiles.map(profile => `
+        <label class="featured-artist-option">
+          <input type="checkbox" name="featured-artist" value="${escapeHtml(profile.id)}">
+          <span>${escapeHtml(profile.artist_name)}</span>
+        </label>
+      `).join("") : '<p class="muted">No active artist profiles yet.</p>';
+    } catch (error) {
+      picker.textContent = "Artist profiles could not be loaded: " + (error.message || "Unknown error");
+    }
+  }
+
+  function featuredProfileIdsFromCredits(text, profiles) {
+    const match = String(text || "").match(/\b(?:featuring|feat|ft)\b\.?\s*(.+)$/i);
+    if (!match) return [];
+    const suffix = match[1].toLocaleLowerCase();
+    return profiles.filter(profile => {
+      const name = String(profile.artist_name || "").trim().toLocaleLowerCase();
+      if (!name) return false;
+      let position = suffix.indexOf(name);
+      while (position !== -1) {
+        const before = position > 0 ? suffix[position - 1] : "";
+        const after = suffix[position + name.length] || "";
+        const beforeIsWord = before && /[a-z0-9]/i.test(before);
+        const afterIsWord = after && /[a-z0-9]/i.test(after);
+        if (!beforeIsWord && !afterIsWord) return true;
+        position = suffix.indexOf(name, position + 1);
+      }
+      return false;
+    }).map(profile => profile.id);
+  }
+
+  async function saveFeaturedArtistLinks(songId, title, artist) {
+    const profiles = await getFeaturedArtistProfiles();
+    const selected = [...document.querySelectorAll('input[name="featured-artist"]:checked')]
+      .map(input => Number(input.value)).filter(Number.isFinite);
+    const detected = [
+      ...featuredProfileIdsFromCredits(artist, profiles),
+      ...featuredProfileIdsFromCredits(title, profiles)
+    ];
+    const ids = [...new Set([...selected, ...detected])];
+    if (!ids.length) return 0;
+    const rows = ids.map(artist_profile_id => ({ artist_profile_id, song_id: songId }));
+    const { error } = await db.from("artist_profile_songs")
+      .upsert(rows, { onConflict: "artist_profile_id,song_id", ignoreDuplicates: true });
+    if (error) throw error;
+    return ids.length;
+  }
 
   async function checkSession() {
     const { data: { session } } = await db.auth.getSession();
@@ -75,7 +138,8 @@
       await Promise.all([
         loadManage(),
         loadAnalytics(),
-        loadVerifiedArtists()
+        loadVerifiedArtists(),
+        loadFeaturedArtistOptions()
       ]);
     } else {
       $("login-panel").hidden = false;
@@ -341,11 +405,20 @@
       const publishAt = $("song-publish-at").value;
       const payload = { title: $("song-title").value.trim(), artist: $("song-artist").value.trim(), genre: $("song-genre").value.trim() || null, lyrics: $("song-lyrics").value.trim() || null, audio_url: mediaUrl(audioPath), cover_url: mediaUrl(coverPath), spotify: validUrl(links[0]), youtube: validUrl(links[1]), audiomack: validUrl(links[2]), published: !publishAt, scheduled_publish_at: publishAt ? new Date(publishAt).toISOString() : null };
       say("song-message", "Saving song details…");
-      const { error } = await db.from("songs").insert(payload);
+      const { data: savedSong, error } = await db.from("songs")
+        .insert(payload).select("id").single();
       if (error) throw error;
       inserted = true;
+      try {
+        const linkedCount = await saveFeaturedArtistLinks(savedSong.id, payload.title, payload.artist);
+        say("song-message", payload.scheduled_publish_at
+          ? "Song uploaded and scheduled successfully." + (linkedCount ? " Linked to " + linkedCount + " featured artist profile(s)." : "")
+          : "Song uploaded and published successfully." + (linkedCount ? " Linked to " + linkedCount + " featured artist profile(s)." : ""));
+      } catch (linkError) {
+        console.error("Featured artist linking failed:", linkError);
+        say("song-message", "Song uploaded, but featured artist links could not be saved: " + (linkError.message || "Please edit the artist links and retry."), true);
+      }
       $("song-form").reset();
-      say("song-message", payload.scheduled_publish_at ? "Song uploaded and scheduled successfully." : "Song uploaded and published successfully.");
       await Promise.all([loadManage(), loadAnalytics()]);
     } catch (err) {
       if (!inserted && (audioPath || coverPath)) {

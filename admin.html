@@ -151,6 +151,11 @@
         <form id="song-form" class="form-stack">
           <label>Song title<input id="song-title" required maxlength="100"></label>
           <label>Artist<input id="song-artist" required maxlength="100"></label>
+          <div class="featured-artist-field">
+            <span class="form-label">Featured artists</span>
+            <p class="muted">Choose any featured artists with existing Lousic profiles. Credited artists after ft/feat/featuring are also matched automatically.</p>
+            <div id="featured-artists-picker" class="featured-artists-picker"><p class="muted">Loading artist profiles…</p></div>
+          </div>
           <label>Music genre
             <select id="song-genre">
 <option value="">Choose a genre</option>

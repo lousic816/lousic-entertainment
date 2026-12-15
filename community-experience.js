@@ -315,7 +315,7 @@
   async function loadArtistsAndReleases() {
     if (!db) return;
     const [profileResult, songResult] = await Promise.all([
-      db.from("artist_profiles").select("artist_name,biography,image_url,website_url,instagram_url,youtube_url").eq("active", true).order("artist_name").limit(100),
+      db.from("artist_profiles").select("id,artist_name,biography,image_url,website_url,instagram_url,youtube_url").eq("active", true).order("artist_name").limit(100),
       db.from("songs").select("id,title,artist,stream_count,download_count,created_at,release_date").eq("published", true).order("created_at", { ascending: false }).limit(500)
     ]);
     const songRows = songResult.data || [];
@@ -324,30 +324,52 @@
 
     const target = $("lousic-artists");
     if (!target || profileResult.error || !profileResult.data?.length) return;
+
+    const profileIds = profileResult.data.map(artist => artist.id);
+    const relationResult = await db.from("artist_profile_songs")
+      .select("artist_profile_id,song_id")
+      .in("artist_profile_id", profileIds);
+    const songById = new Map(songRows.map(song => [String(song.id), song]));
+    const songsByProfile = new Map(profileIds.map(id => [String(id), []]));
+    if (!relationResult.error) {
+      relationResult.data.forEach(link => {
+        const song = songById.get(String(link.song_id));
+        const list = songsByProfile.get(String(link.artist_profile_id));
+        if (song && list && !list.some(item => String(item.id) === String(song.id))) list.push(song);
+      });
+    } else {
+      console.warn("Artist profile song links could not be loaded:", relationResult.error.message);
+    }
+
     const stats = new Map();
-    songRows.forEach(song => {
-      const key = String(song.artist || "").trim().toLowerCase();
-      const item = stats.get(key) || { streams: 0, downloads: 0, count: 0, top: null };
-      item.streams += Number(song.stream_count || 0);
-      item.downloads += Number(song.download_count || 0);
-      item.count++;
-      if (!item.top || Number(song.stream_count || 0) > Number(item.top.stream_count || 0)) item.top = song;
-      stats.set(key, item);
+    profileResult.data.forEach(artist => {
+      const tracks = songsByProfile.get(String(artist.id)) || [];
+      const streams = tracks.reduce((sum, song) => sum + Number(song.stream_count || 0), 0);
+      const downloads = tracks.reduce((sum, song) => sum + Number(song.download_count || 0), 0);
+      const top = [...tracks].sort((a, b) => Number(b.stream_count || 0) - Number(a.stream_count || 0))[0] || null;
+      stats.set(String(artist.id), { streams, downloads, count: tracks.length, top, tracks });
     });
+
     target.innerHTML = '<p class="eyebrow">DISCOVER</p><h3>Artist profiles &amp; insights</h3><div class="community-artist-grid">' +
       profileResult.data.map(artist => {
         const key = String(artist.artist_name).trim().toLowerCase();
-        const data = stats.get(key) || { streams: 0, downloads: 0, count: 0, top: null };
+        const data = stats.get(String(artist.id)) || { streams: 0, downloads: 0, count: 0, top: null, tracks: [] };
         const image = safeImage(artist.image_url);
         const links = [
           artist.website_url ? '<a href="' + esc(safeImage(artist.website_url)) + '" target="_blank" rel="noopener noreferrer">Website</a>' : '',
           artist.instagram_url ? '<a href="' + esc(safeImage(artist.instagram_url)) + '" target="_blank" rel="noopener noreferrer">Instagram</a>' : '',
           artist.youtube_url ? '<a href="' + esc(safeImage(artist.youtube_url)) + '" target="_blank" rel="noopener noreferrer">YouTube</a>' : ''
         ].filter(Boolean).join(" · ");
+        const trackList = data.tracks.length
+          ? '<details class="artist-profile-releases"><summary>View songs (' + data.tracks.length.toLocaleString() + ')</summary><div class="artist-profile-song-list">' +
+            data.tracks.map(song => '<a href="#song-' + encodeURIComponent(song.id) + '"><b>' + esc(song.title) + '</b><small>' + esc(song.artist) + '</small></a>').join("") +
+            '</div></details>'
+          : '<p class="artist-profile-empty">No published songs linked to this profile yet.</p>';
         return '<article><div class="artist-avatar">' + (image ? '<img src="' + esc(image) + '" alt="">' : 'L') +
           '</div><h4>' + esc(artist.artist_name) + '</h4><p>' + esc(artist.biography || "Artist on Lousic Entertainment.") +
           '</p><div class="artist-stat-row"><span><b>' + data.count.toLocaleString() + '</b><small>songs</small></span><span><b>' + data.streams.toLocaleString() + '</b><small>streams</small></span><span><b>' + data.downloads.toLocaleString() + '</b><small>downloads</small></span></div>' +
           (data.top ? '<small class="muted">Most streamed: ' + esc(data.top.title) + '</small>' : '') +
+          trackList +
           (links ? '<p class="artist-social-links">' + links + '</p>' : '') +
           '<button type="button" data-follow="' + esc(artist.artist_name) + '">' +
           (follows.includes(key) ? '✓ Following' : '＋ Follow') + '</button></article>';
