@@ -1,0 +1,60 @@
+/* LOUSIC — smooth transitions between public and admin sections.
+   Uses the browser's native cross-document View Transitions where supported.
+   Browsers without support simply navigate normally. */
+@view-transition {
+  navigation: auto;
+}
+
+::view-transition-old(root) {
+  animation: lousic-page-out 180ms ease both;
+}
+
+::view-transition-new(root) {
+  animation: lousic-page-in 260ms cubic-bezier(.2,.75,.25,1) both;
+}
+
+@keyframes lousic-page-out {
+  to { opacity: 0; transform: translateY(-5px); }
+}
+
+@keyframes lousic-page-in {
+  from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+/* Focused public sections and admin panels also enter gently. */
+.section-page main > section.current-page-section {
+  animation: lousic-section-in 320ms cubic-bezier(.2,.75,.25,1) both;
+}
+
+.admin-body #login-panel:not([hidden]),
+.admin-body #dashboard:not([hidden]) .dashboard-top,
+.admin-body #dashboard:not([hidden]) .admin-page-menu,
+.admin-body #dashboard:not([hidden]) .admin-page-back,
+.admin-body #dashboard:not([hidden]) .admin-panel,
+.admin-body #dashboard:not([hidden]) .admin-columns {
+  animation: lousic-section-in 300ms cubic-bezier(.2,.75,.25,1) both;
+}
+
+@keyframes lousic-section-in {
+  from { opacity: 0; transform: translateY(9px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+/* Keep motion comfortable and respect accessibility preferences. */
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-old(root),
+  ::view-transition-new(root) {
+    animation: none !important;
+  }
+
+  .section-page main > section.current-page-section,
+  .admin-body #login-panel:not([hidden]),
+  .admin-body #dashboard:not([hidden]) .dashboard-top,
+  .admin-body #dashboard:not([hidden]) .admin-page-menu,
+  .admin-body #dashboard:not([hidden]) .admin-page-back,
+  .admin-body #dashboard:not([hidden]) .admin-panel,
+  .admin-body #dashboard:not([hidden]) .admin-columns {
+    animation: none !important;
+  }
+}
