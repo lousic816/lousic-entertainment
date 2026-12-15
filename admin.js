@@ -107,7 +107,7 @@
   });
 
   // FILE UPLOAD
-  async function upload(file, folder) {
+  async function upload(file, folder, onProgress) {
     if (!file) return null;
     const isAudio = folder === "audio";
     const allowedExtensions = isAudio ? ["mp3", "wav", "m4a", "aac", "ogg", "flac"] : ["jpg", "jpeg", "png", "webp"];
@@ -286,8 +286,15 @@
       if (!audioFile) throw new Error("Please choose an audio file before publishing.");
       if (!$("song-title").value.trim() || !$("song-artist").value.trim()) throw new Error("Enter both the song title and artist name.");
       say("song-message", "Uploading audio and artwork…");
-      const uploaded = await Promise.all([upload(audioFile, "audio", percent => say("song-message", "Uploading audio… " + percent + "%")), coverFile ? upload(coverFile, "covers") : Promise.resolve(null)]);
-      audioPath = uploaded[0]; coverPath = uploaded[1];
+      const uploadResults = await Promise.allSettled([
+        upload(audioFile, "audio", percent => say("song-message", "Uploading audio… " + percent + "%"))
+          .then(path => { audioPath = path; return path; }),
+        coverFile
+          ? upload(coverFile, "covers").then(path => { coverPath = path; return path; })
+          : Promise.resolve(null)
+      ]);
+      const failedUpload = uploadResults.find(result => result.status === "rejected");
+      if (failedUpload) throw failedUpload.reason;
       const links = [$("song-spotify").value.trim(), $("song-youtube").value.trim(), $("song-audiomack").value.trim()];
       if (links.some(v => v && !validUrl(v))) throw new Error("One of your streaming links is not a valid http/https URL.");
       const publishAt = $("song-publish-at").value;
