@@ -117,7 +117,41 @@
     const max = isAudio ? 30 * 1024 * 1024 : 8 * 1024 * 1024;
     if (file.size > max) throw new Error(isAudio ? "Audio file must be 30 MB or smaller." : "Image must be 8 MB or smaller.");
     const path = folder + "/" + crypto.randomUUID() + "-" + safeName(file.name);
-    const { error } = await db.storage.from("media").upload(path, file, { upsert: false, cacheControl: "31536000", contentType: file.type || (isAudio ? "application/octet-stream" : "image/jpeg") });
+    const contentType = file.type || (isAudio ? "application/octet-stream" : "image/jpeg");
+    if (file.size > 6 * 1024 * 1024 && window.tus && window.tus.Upload) {
+      const { data: { session } } = await db.auth.getSession();
+      if (!session?.access_token) throw new Error("Your admin session expired. Please sign in again.");
+      const projectRef = new URL(cfg.supabaseUrl).hostname.split(".")[0];
+      const endpoint = "https://" + projectRef + ".storage.supabase.co/storage/v1/upload/resumable";
+      await new Promise((resolve, reject) => {
+        const tusUpload = new window.tus.Upload(file, {
+          endpoint,
+          retryDelays: [0, 3000, 5000, 10000, 20000],
+          headers: { authorization: "Bearer " + session.access_token },
+          uploadDataDuringCreation: true,
+          removeFingerprintOnSuccess: true,
+          metadata: {
+            bucketName: "media",
+            objectName: path,
+            contentType,
+            cacheControl: "31536000"
+          },
+          chunkSize: 6 * 1024 * 1024,
+          onError: reject,
+          onProgress: (uploaded, total) => {
+            if (typeof onProgress === "function") onProgress(Math.round((uploaded / total) * 100));
+          },
+          onSuccess: resolve
+        });
+        tusUpload.start();
+      });
+      return path;
+    }
+    const { error } = await db.storage.from("media").upload(path, file, {
+      upsert: false,
+      cacheControl: "31536000",
+      contentType
+    });
     if (error) throw error;
     return path;
   }
@@ -252,7 +286,7 @@
       if (!audioFile) throw new Error("Please choose an audio file before publishing.");
       if (!$("song-title").value.trim() || !$("song-artist").value.trim()) throw new Error("Enter both the song title and artist name.");
       say("song-message", "Uploading audio and artwork…");
-      const uploaded = await Promise.all([upload(audioFile, "audio"), coverFile ? upload(coverFile, "covers") : Promise.resolve(null)]);
+      const uploaded = await Promise.all([upload(audioFile, "audio", percent => say("song-message", "Uploading audio… " + percent + "%")), coverFile ? upload(coverFile, "covers") : Promise.resolve(null)]);
       audioPath = uploaded[0]; coverPath = uploaded[1];
       const links = [$("song-spotify").value.trim(), $("song-youtube").value.trim(), $("song-audiomack").value.trim()];
       if (links.some(v => v && !validUrl(v))) throw new Error("One of your streaming links is not a valid http/https URL.");
