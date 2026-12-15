@@ -153,8 +153,14 @@
           <label>Artist<input id="song-artist" required maxlength="100"></label>
           <div class="featured-artist-field">
             <span class="form-label">Featured artists</span>
-            <p class="muted">Choose any featured artists with existing Lousic profiles. Credited artists after ft/feat/featuring are also matched automatically.</p>
-            <div id="featured-artists-picker" class="featured-artists-picker"><p class="muted">Loading artist profiles…</p></div>
+            <p class="muted">Type featured artist names below, separated by commas. You can also use X, FT or FEAT in the artist credit.</p>
+            <label>Featured artist names
+              <textarea id="featured-artists-text" rows="2" maxlength="300" placeholder="e.g. Em El, Crispy Malawi, Krazie G"></textarea>
+            </label>
+            <details class="featured-artist-picker-details">
+              <summary>Or choose from existing artist profiles</summary>
+              <div id="featured-artists-picker" class="featured-artists-picker"><p class="muted">Loading artist profiles…</p></div>
+            </details>
           </div>
           <label>Music genre
             <select id="song-genre">
