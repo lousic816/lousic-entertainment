@@ -82,7 +82,7 @@
   }
 
   function featuredProfileIdsFromCredits(text, profiles) {
-    const match = String(text || "").match(/\b(?:ft|feat|featuring)\.?\s*(.+)$/i);
+    const match = String(text || "").match(/\b(?:featuring|feat|ft)\b\.?\s*(.+)$/i);
     if (!match) return [];
     const suffix = match[1].toLocaleLowerCase();
     return profiles.filter(profile => {
