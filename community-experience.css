@@ -1,1 +1,44 @@
-.lousic-community-panel{padding:26px;margin:26px 0;border:1px solid var(--line);border-radius:14px;background:var(--paper)}.community-heading{display:flex;align-items:center;justify-content:space-between;gap:14px}.community-heading h3,.lousic-community-panel h3{font:700 25px "Space Grotesk",sans-serif;margin:0 0 14px}.community-heading form{display:flex;gap:8px}.community-heading input,.community-comment-form input,.community-comment-form textarea{padding:10px;border:1px solid var(--line);border-radius:8px;min-width:0}.community-heading button,.community-song-actions button,.community-comment-form button,.community-artist-grid button{padding:9px 12px;border:1px solid var(--line);border-radius:8px;background:white;cursor:pointer}.community-playlist{display:flex;justify-content:space-between;padding:12px;margin:8px 0;background:white;border-radius:8px}.community-playlist small{display:block;color:var(--muted)}.community-song-actions{display:flex;gap:7px;flex-wrap:wrap;margin-top:10px}.community-comments{margin-top:12px;padding-top:9px;border-top:1px solid var(--line)}.community-comments summary{cursor:pointer;font-weight:700}.community-comment-form{display:grid;gap:7px;margin-top:10px}.community-comment-form textarea{resize:vertical}.community-comment-list p{padding:8px;background:white;border-radius:7px;overflow-wrap:anywhere}.community-artist-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:14px}.community-artist-grid article{padding:14px;border:1px solid var(--line);border-radius:10px;background:white}.community-artist-grid p{font-size:12px;color:var(--muted);line-height:1.5}.artist-avatar{height:130px;display:grid;place-items:center;background:#eceff2;border-radius:8px;font-size:48px;font-weight:800}.artist-avatar img{width:100%;height:100%;object-fit:cover;border-radius:8px}.community-waveform{display:flex;align-items:center;justify-content:center;gap:3px;height:25px;margin-top:9px}.community-waveform i{height:var(--h);width:3px;border-radius:3px;background:#a1a1aa;transform:scaleY(.35)}.community-waveform.playing i{background:var(--blue);animation:lousic-wave .65s ease-in-out infinite alternate}.community-waveform.playing i:nth-child(3n){animation-delay:.2s}.community-waveform.playing i:nth-child(3n+1){animation-delay:.4s}@keyframes lousic-wave{to{transform:scaleY(1)}}@media(max-width:600px){.community-heading{align-items:flex-start;flex-direction:column}.community-heading form{width:100%}.community-heading input{flex:1;width:50%}}
+
+.lousic-community-panel{padding:26px;margin:26px 0;border:1px solid var(--line);border-radius:14px;background:var(--paper)}
+.community-heading{display:flex;align-items:center;justify-content:space-between;gap:14px}
+.community-heading h3,.lousic-community-panel h3{font:700 25px "Space Grotesk",sans-serif;margin:0 0 10px}
+.community-heading form{display:flex;gap:8px}
+.community-heading input,.community-comment-form input,.community-comment-form textarea,.community-reply-form input{padding:10px;border:1px solid var(--line);border-radius:8px;min-width:0}
+.community-heading button,.community-song-actions button,.community-comment-form button,.community-reply-form button,.community-artist-grid button,.community-playlist-actions button,.shared-playlist-panel button{padding:9px 12px;border:1px solid var(--line);border-radius:8px;background:white;color:var(--ink);cursor:pointer}
+.community-playlist{display:flex;justify-content:space-between;align-items:flex-start;gap:14px;padding:14px;margin:8px 0;background:white;border:1px solid var(--line);border-radius:8px}
+.community-playlist-info{min-width:0;overflow-wrap:anywhere}
+.community-playlist-info small{display:block;color:var(--muted);margin:4px 0}
+.community-playlist-info ol{padding-left:20px;margin:8px 0}
+.community-playlist-actions{display:flex;gap:7px;flex-wrap:wrap}
+.community-song-actions{display:flex;gap:7px;flex-wrap:wrap;margin-top:10px}
+.community-comments{margin-top:12px;padding-top:9px;border-top:1px solid var(--line)}
+.community-comments summary{cursor:pointer;font-weight:700}
+.community-comment-form,.community-reply-form{display:grid;grid-template-columns:1fr 1fr auto;gap:7px;margin-top:10px}
+.community-comment-form textarea{grid-column:1/-1;resize:vertical}
+.community-comment-form button{justify-self:start}
+.community-comment-form small,.community-reply-form small{grid-column:1/-1;color:var(--muted)}
+.community-comment{padding:10px 0;border-bottom:1px solid var(--line)}
+.community-comment p,.community-replies p{display:grid;gap:4px;margin:6px 0;overflow-wrap:anywhere}
+.community-replies{margin:8px 0 8px 18px;padding-left:12px;border-left:2px solid var(--line)}
+.community-reply-form{grid-template-columns:minmax(0,1fr) minmax(0,2fr) auto}
+.community-artist-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:14px}
+.community-artist-grid article{padding:14px;border:1px solid var(--line);border-radius:10px;background:white;min-width:0}
+.community-artist-grid p{font-size:12px;color:var(--muted);line-height:1.5}
+.artist-avatar{height:130px;display:grid;place-items:center;background:#eceff2;border-radius:8px;font-size:48px;font-weight:800;overflow:hidden}
+.artist-avatar img{width:100%;height:100%;object-fit:cover;border-radius:8px}
+.artist-stat-row{display:flex;gap:12px;flex-wrap:wrap;margin:12px 0}
+.artist-stat-row span{display:grid;gap:2px}
+.artist-stat-row b{font-size:15px}
+.artist-stat-row small{font-size:10px;color:var(--muted)}
+.artist-social-links{display:flex;gap:8px;flex-wrap:wrap}
+.artist-social-links a{color:var(--blue);font-weight:700}
+.community-feed-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:10px}
+.community-feed-item{display:grid;gap:5px;padding:14px;background:white;border:1px solid var(--line);border-radius:9px}
+.community-feed-item small,.community-feed-item span{color:var(--muted);font-size:12px}
+.community-waveform{display:flex;align-items:center;justify-content:center;gap:3px;height:25px;margin-top:9px}
+.community-waveform i{height:var(--h);width:3px;border-radius:3px;background:#a1a1aa;transform:scaleY(.35)}
+.community-waveform.playing i{background:var(--blue);animation:lousic-wave .65s ease-in-out infinite alternate}
+.community-waveform.playing i:nth-child(3n){animation-delay:.2s}
+.community-waveform.playing i:nth-child(3n+1){animation-delay:.4s}
+@keyframes lousic-wave{to{transform:scaleY(1)}}
+@media(max-width:600px){.community-heading{align-items:flex-start;flex-direction:column}.community-heading form{width:100%}.community-heading input{flex:1;width:50%}.community-playlist{flex-direction:column}.community-comment-form,.community-reply-form{grid-template-columns:1fr}.community-comment-form textarea,.community-comment-form small,.community-reply-form small{grid-column:1}}
