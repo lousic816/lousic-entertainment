@@ -11,7 +11,6 @@
   const write=(key,v)=>{try{localStorage.setItem(key,JSON.stringify(v));}catch(_){}};
   let queue=read(KQ),recent=read(KR),current=null,verified=new Set(),chartTimer=null;
 
-  const toolbar=document.querySelector("#music .music-discovery");
   const charts=document.getElementById("music-rankings");
   if(charts){
     charts.innerHTML=`
@@ -26,8 +25,7 @@
   }
   const hub=document.createElement("section");hub.className="listening-hub";
   hub.innerHTML='<div class="listening-hub-column"><h3>Recently played</h3><div id="recently-played-list"><p class="muted">Your listening history will appear here.</p></div></div><div class="listening-hub-column"><h3>Listening queue</h3><div id="listening-queue-list"><p class="muted">Your queue is empty.</p></div></div>';
-  if(toolbar)toolbar.insertAdjacentElement("afterend",hub);
-  const chips=document.createElement("div");chips.className="genre-chip-list";chips.id="genre-chip-list";if(toolbar)toolbar.appendChild(chips);
+  const musicSection=document.getElementById("music");if(musicSection)musicSection.insertAdjacentElement("afterend",hub);
 
   function songs(){return Array.from(music.querySelectorAll(".music-card")).map(card=>{const t=card.querySelector(".card-content h3"),a=card.querySelector(".card-content > .muted"),im=card.querySelector(".cover img");if(a&&!a.dataset.artistName)a.dataset.artistName=a.firstChild?.textContent.trim()||a.textContent.trim();return{id:card.id.replace(/^song-/,""),title:t?.textContent.trim()||"Untitled",artist:a?.dataset.artistName||a?.textContent.trim()||"Unknown artist",cover:im?.src||"",card};});}
   function find(id){return songs().find(s=>String(s.id)===String(id));}
@@ -52,8 +50,6 @@
       if(artistLine){const ok=verified.has(s.artist.toLowerCase()),old=artistLine.querySelector(".verified-badge");if(ok&&!old){const badge=document.createElement("span");badge.className="verified-badge";badge.textContent="✓ Verified";artistLine.append(" ",badge);}else if(!ok&&old)old.remove();}
       const g=s.card.querySelector(".song-genre");if(g)genres.add(g.textContent.trim());
     });
-    const select=$("genre-filter");
-    chips.innerHTML='<button type="button" class="genre-chip '+(!select?.value?"active":"")+'" data-genre-chip="">All genres</button>'+[...genres].sort().map(g=>'<button type="button" class="genre-chip '+(select?.value===g?"active":"")+'" data-genre-chip="'+esc(g)+'">'+esc(g)+'</button>').join("");
     renderHub();
   }
   async function loadVerified(){
