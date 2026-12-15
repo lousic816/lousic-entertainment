@@ -18,7 +18,7 @@
   }
   function writeStore(key, value) {
     try { localStorage.setItem(key, JSON.stringify(value)); }
-    catch (_) { showStatus("Your browser could not save this change. Check available storage."); }
+    catch (_) { console.warn("Could not save favourites in this browser."); }
   }
 
   let favourites = readStore(KEY_FAV, []);
