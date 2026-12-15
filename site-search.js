@@ -1,6 +1,24 @@
 (() => {
- "use strict";const $=id=>document.getElementById(id);const music=$("music-list");if(!music)return;
- const toolbar=document.createElement("div");toolbar.className="music-discovery site-global-search";toolbar.innerHTML='<label for="lousic-site-search">Search Lousic</label><input id="lousic-site-search" type="search" placeholder="Songs, artists, albums and EPs…" autocomplete="off"><p id="site-search-status" class="muted" aria-live="polite"></p>';music.parentNode.insertBefore(toolbar,music);
- const input=$("lousic-site-search");function filter(){const q=input.value.trim().toLowerCase();let total=0;document.querySelectorAll("#music-list .music-card,#albums-list .album-card,#artist-profiles-public article,#artist-week-content article").forEach(card=>{const match=!q||card.textContent.toLowerCase().includes(q);card.style.display=match?"":"none";if(match)total++;});$("site-search-status").textContent=q?total+" matching items.":"Search across songs, artists, albums and EPs.";}
- input.addEventListener("input",filter);const observer=new MutationObserver(filter);["music-list","albums-list","artist-profiles-public","artist-week-content"].forEach(id=>{const el=$(id);if(el)observer.observe(el,{childList:true,subtree:true});});
+  "use strict";
+  const music = document.getElementById("music-list");
+  if (!music) return;
+  const toolbar = document.createElement("form");
+  toolbar.className = "music-discovery site-global-search simple-search";
+  toolbar.setAttribute("role", "search");
+  toolbar.innerHTML = '<label for="lousic-site-search">Search music</label><div class="simple-search-row"><input id="lousic-site-search" type="search" placeholder="Search songs or artists…" autocomplete="off"><button class="button button-primary" type="submit">Search</button></div><p id="site-search-status" class="muted" aria-live="polite"></p>';
+  music.parentNode.insertBefore(toolbar, music);
+  const input = toolbar.querySelector("#lousic-site-search");
+  const status = toolbar.querySelector("#site-search-status");
+  toolbar.addEventListener("submit", event => {
+    event.preventDefault();
+    const query = input.value.trim().toLocaleLowerCase();
+    const cards = [...music.querySelectorAll(".music-card")];
+    let matches = 0;
+    cards.forEach(card => {
+      const found = !query || card.textContent.toLocaleLowerCase().includes(query);
+      card.hidden = !found;
+      if (found) matches++;
+    });
+    status.textContent = query ? matches + " matching song" + (matches === 1 ? "." : "s.") : "Showing all songs.";
+  });
 })();
