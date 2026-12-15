@@ -88,13 +88,20 @@
       .filter(Boolean);
   }
 
-  async function saveFeaturedArtistLinks(songId, title, artist) {
+  async function saveFeaturedArtistLinks(songId, title, artist, manualFeaturedText = "") {
     let profiles = await getFeaturedArtistProfiles();
     const selected = [...document.querySelectorAll('input[name="featured-artist"]:checked')]
       .map(input => Number(input.value)).filter(Number.isFinite);
 
-    // X, FT, FEAT and FEATURING all separate credited artists.
-    const creditNames = splitArtistCredits(artist);
+    // Artist credits can use X, FT, FEAT or FEATURING.
+    // The optional textbox accepts comma-, semicolon- or line-separated names.
+    const manualNames = String(manualFeaturedText || "")
+      .split(/[,;\n]+/)
+      .flatMap(name => splitArtistCredits(name));
+    const creditNames = [...new Set([
+      ...splitArtistCredits(artist),
+      ...manualNames
+    ].map(name => name.trim()).filter(Boolean))];
     const knownNames = new Set(profiles.map(profile =>
       String(profile.artist_name || "").trim().toLocaleLowerCase()
     ));
@@ -416,7 +423,7 @@
       if (error) throw error;
       inserted = true;
       try {
-        const linkedCount = await saveFeaturedArtistLinks(savedSong.id, payload.title, payload.artist);
+        const linkedCount = await saveFeaturedArtistLinks(savedSong.id, payload.title, payload.artist, document.getElementById("featured-artists-text")?.value || "");
         say("song-message", payload.scheduled_publish_at
           ? "Song uploaded and scheduled successfully." + (linkedCount ? " Linked to " + linkedCount + " featured artist profile(s)." : "")
           : "Song uploaded and published successfully." + (linkedCount ? " Linked to " + linkedCount + " featured artist profile(s)." : ""));
