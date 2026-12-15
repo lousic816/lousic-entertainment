@@ -2,6 +2,11 @@
 (() => {
   "use strict";
 
+  // This file handles upcoming releases and public music submissions.
+  // Do not initialize those features on unrelated section-only pages.
+  const pageView = new URLSearchParams(location.search).get("view");
+  if (pageView && !["upcoming", "submit"].includes(pageView)) return;
+
   const config = window.LOUSIC_CONFIG || {};
 
   if (!window.supabase || !config.supabaseUrl || !config.supabaseAnonKey) {
