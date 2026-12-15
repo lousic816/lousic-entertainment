@@ -247,13 +247,23 @@
     const follow = song.card.querySelector(".community-follow");
     if (like) {
       const saved = likes.includes(song.id);
-      like.textContent = saved ? "♥ Liked" : "♡ Like";
-      like.setAttribute("aria-pressed", String(saved));
+      const label = saved ? "♥ Liked" : "♡ Like";
+      // Avoid replacing an unchanged text node: the Music-list observer
+      // watches child-list changes and would otherwise trigger itself forever.
+      if (like.textContent !== label) like.textContent = label;
+      const pressed = String(saved);
+      if (like.getAttribute("aria-pressed") !== pressed) {
+        like.setAttribute("aria-pressed", pressed);
+      }
     }
     if (follow) {
       const saved = follows.includes(song.artist.toLowerCase());
-      follow.textContent = saved ? "✓ Following" : "＋ Follow artist";
-      follow.setAttribute("aria-pressed", String(saved));
+      const label = saved ? "✓ Following" : "＋ Follow artist";
+      if (follow.textContent !== label) follow.textContent = label;
+      const pressed = String(saved);
+      if (follow.getAttribute("aria-pressed") !== pressed) {
+        follow.setAttribute("aria-pressed", pressed);
+      }
     }
   }
 
