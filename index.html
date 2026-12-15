@@ -57,6 +57,7 @@
   <link rel="stylesheet" href="brand-theme.css?v=20261214b">
   <link rel="stylesheet" href="music-experience.css">
   <link rel="stylesheet" href="design-system.css?v=1">
+  <link rel="stylesheet" href="section-pages.css?v=1">
 
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="config.js"></script>
@@ -71,10 +72,11 @@
   <script defer src="public-content-manager.js"></script>
   <script defer src="problem-reports.js"></script>
   <script defer src="site-search.js"></script>
+  <script defer src="section-pages.js"></script>
   <script defer src="pwa-install.js"></script>
 </head>
 
-<body>
+<body class="home-page">
 <header class="site-header">
   <a class="brand" href="index.html">
     <img class="brand-logo" src="icons/lousic.svg" alt="" width="42" height="42">
@@ -82,11 +84,11 @@
   </a>
 
   <nav>
-    <a href="#music">Music</a>
-    <a href="#music-rankings">Charts</a>
-    <a href="#albums">Albums &amp; EPs</a>
-    <a href="#upcoming">Upcoming</a><a href="#submit-music">Submit Music</a>
-    <a href="#report-problem">Report a Problem</a>
+    <a href="section.html?view=music">Music</a>
+    <a href="section.html?view=charts">Charts</a>
+    <a href="section.html?view=albums">Albums &amp; EPs</a>
+    <a href="section.html?view=upcoming">Upcoming</a><a href="section.html?view=submit">Submit Music</a>
+    <a href="section.html?view=report">Report a Problem</a>
 
     <a class="social-link" href="https://youtube.com/@lousic816?si=S-GPf7uNLvqoHZlx" target="_blank" rel="noopener noreferrer">YouTube</a>
 
@@ -113,7 +115,7 @@
       <p class="eyebrow">WELCOME TO LOUSIC ENTERTAINMENT</p>
       <h1>Discover your<br><span>next sound.</span></h1>
       <p class="hero-intro">Discover new music, stream the latest releases and find your next favourite sound.</p>
-      <a class="button button-light" href="#music">Explore music <span>↘</span></a>
+      <a class="button button-light" href="section.html?view=music">Explore music <span>↘</span></a>
     </div>
 
     <div class="hero-art" aria-label="Lousic Entertainment music identity">
@@ -122,6 +124,17 @@
     </div>
   </section>
 
+  <section class="page-shortcuts" aria-label="Explore Lousic sections">
+    <p class="eyebrow">EXPLORE LOUSIC</p>
+    <div class="page-shortcut-grid">
+      <a href="section.html?view=music"><strong>Music</strong><span>Latest releases and songs ↗</span></a>
+      <a href="section.html?view=charts"><strong>Charts</strong><span>Trending and Top 50 ↗</span></a>
+      <a href="section.html?view=albums"><strong>Albums &amp; EPs</strong><span>Full projects and tracklists ↗</span></a>
+      <a href="section.html?view=upcoming"><strong>Upcoming</strong><span>Coming releases ↗</span></a>
+      <a href="section.html?view=submit"><strong>Submit Music</strong><span>Send your music for review ↗</span></a>
+      <a href="section.html?view=report"><strong>Report a Problem</strong><span>Help us improve ↗</span></a>
+    </div>
+  </section>
   <section class="featured-track-section" id="featured-track" aria-label="Featured music"><div id="featured-track-content"><p class="empty-state">Finding a featured release…</p></div></section>
 
   <section class="section" id="music">
@@ -275,8 +288,8 @@
   <p>© <span id="year"></span> Lousic Entertainment. All rights reserved.</p>
 
   <div class="footer-links">
-    <a href="#submit-music">Submit your music</a>
-    <a href="#report-problem">Report a problem</a>
+    <a href="section.html?view=submit">Submit your music</a>
+    <a href="section.html?view=report">Report a problem</a>
     <a href="https://youtube.com/@lousic816?si=S-GPf7uNLvqoHZlx" target="_blank" rel="noopener noreferrer">YouTube</a>
     <a href="https://www.facebook.com/share/1F8PQPMZUb/" target="_blank" rel="noopener noreferrer">Facebook</a>
   </div>
