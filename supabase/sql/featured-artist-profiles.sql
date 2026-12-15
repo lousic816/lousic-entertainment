@@ -1,5 +1,5 @@
--- Lousic Entertainment: preserve featured artist links and backfill credited artists.
--- Safe to run more than once. Existing song/audio records are not duplicated.
+-- Lousic Entertainment: treat X, FT, FEAT and FEATURING as artist separators.
+-- Safe to rerun. Existing songs and audio files are never duplicated or deleted.
 
 create or replace function public.sync_song_artist_profile()
 returns trigger
@@ -11,7 +11,11 @@ declare
   old_artist text;
   profile_id bigint;
 begin
-  clean_artist := nullif(btrim(regexp_replace(new.artist, '(?i)\m(featuring|feat|ft)\M\.?\s*.*$', '')), '');
+  clean_artist := nullif(btrim(regexp_replace(
+    new.artist,
+    '(?i)\s+(x|ft\.?|feat\.?|featuring)\s+.*$',
+    ''
+  )), '');
 
   if clean_artist is null then
     return new;
@@ -22,23 +26,28 @@ begin
   end if;
 
   if tg_op = 'UPDATE' then
-    old_artist := nullif(btrim(regexp_replace(old.artist, '(?i)\m(featuring|feat|ft)\M\.?\s*.*$', '')), '');
+    old_artist := nullif(btrim(regexp_replace(
+      old.artist,
+      '(?i)\s+(x|ft\.?|feat\.?|featuring)\s+.*$',
+      ''
+    )), '');
     if old_artist is distinct from clean_artist then
       delete from public.artist_profile_songs aps
       using public.artist_profiles ap
       where aps.artist_profile_id = ap.id
         and aps.song_id = new.id
-        and ap.artist_name = old_artist;
+        and lower(btrim(ap.artist_name)) = lower(old_artist);
     end if;
   end if;
 
   insert into public.artist_profiles (artist_name, biography, active)
   values (clean_artist, '', true)
-  on conflict (artist_name) do nothing;
+  on conflict (artist_name) do update set active = true;
 
   select id into profile_id
   from public.artist_profiles
-  where artist_name = clean_artist
+  where lower(btrim(artist_name)) = lower(clean_artist)
+  order by active desc, id
   limit 1;
 
   if profile_id is not null then
@@ -51,52 +60,44 @@ begin
 end;
 $function$;
 
--- Add the primary artist association where an exact existing profile is available.
-with primary_credits as (
-  select
-    s.id as song_id,
-    btrim(regexp_replace(s.artist, '(?i)\m(featuring|feat|ft)\M\.?\s*.*$', '')) as primary_name
+-- Create individual profiles for every name in existing artist credits.
+with split_names as (
+  select distinct on (lower(btrim(credit_name)))
+    btrim(credit_name) as artist_name
   from public.songs s
+  cross join lateral regexp_split_to_table(
+    coalesce(s.artist, ''),
+    '(?i)\s+(x|ft\.?|feat\.?|featuring)\s+'
+  ) as credit_name
+  where btrim(credit_name) <> ''
+  order by lower(btrim(credit_name)), btrim(credit_name)
+)
+insert into public.artist_profiles (artist_name, biography, active)
+select artist_name, '', true
+from split_names
+on conflict (artist_name) do update set active = true;
+
+-- Link every individual credited artist to the existing song.
+with split_names as (
+  select distinct
+    s.id as song_id,
+    btrim(credit_name) as artist_name
+  from public.songs s
+  cross join lateral regexp_split_to_table(
+    coalesce(s.artist, ''),
+    '(?i)\s+(x|ft\.?|feat\.?|featuring)\s+'
+  ) as credit_name
+  where btrim(credit_name) <> ''
 )
 insert into public.artist_profile_songs (artist_profile_id, song_id)
-select ap.id, pc.song_id
-from primary_credits pc
+select ap.id, sn.song_id
+from split_names sn
 join public.artist_profiles ap
-  on lower(btrim(ap.artist_name)) = lower(pc.primary_name)
+  on lower(btrim(ap.artist_name)) = lower(sn.artist_name)
 on conflict (artist_profile_id, song_id) do nothing;
 
--- Match names after ft/feat/featuring in either the artist credit or song title.
--- Profile names are matched as whole words/phrases, not partial substrings.
-with credit_sources as (
-  select s.id as song_id, s.artist as credit_text from public.songs s
-  union all
-  select s.id as song_id, s.title as credit_text from public.songs s
-),
-featured_suffixes as (
-  select
-    cs.song_id,
-    (regexp_match(cs.credit_text, '(?i)\m(featuring|feat|ft)\M\.?\s*(.*)$'))[2] as suffix
-  from credit_sources cs
-),
-matches as (
-  select distinct fs.song_id, ap.id as artist_profile_id
-  from featured_suffixes fs
-  join public.artist_profiles ap on fs.suffix is not null
-  cross join lateral (
-    select strpos(lower(fs.suffix), lower(btrim(ap.artist_name))) as name_pos
-  ) pos
-  where btrim(ap.artist_name) <> ''
-    and pos.name_pos > 0
-    and (
-      pos.name_pos = 1
-      or substring(lower(fs.suffix) from pos.name_pos - 1 for 1) !~ '[[:alnum:]]'
-    )
-    and (
-      pos.name_pos + char_length(btrim(ap.artist_name)) > char_length(fs.suffix)
-      or substring(lower(fs.suffix) from pos.name_pos + char_length(btrim(ap.artist_name)) for 1) !~ '[[:alnum:]]'
-    )
-)
-insert into public.artist_profile_songs (artist_profile_id, song_id)
-select artist_profile_id, song_id
-from matches
-on conflict (artist_profile_id, song_id) do nothing;
+-- Hide legacy combined-name profiles from the artist directory and admin picker.
+-- Their old links are retained for audit/history; no artist/song records are deleted.
+update public.artist_profiles
+set active = false
+where artist_name ~* '\s+(x|ft\.?|feat\.?|featuring)\s+';
