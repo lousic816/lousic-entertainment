@@ -1,0 +1,10 @@
+/* Separate, phone-friendly admin section navigation */
+.admin-page-menu { margin: 8px 0 22px; }
+.admin-page-menu h2 { margin: 0 0 16px; font-size: 25px; }
+.admin-page-grid { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 12px; }
+.admin-page-card { display:flex; align-items:center; justify-content:space-between; gap:12px; min-height:66px; padding:17px; border:1px solid var(--line); border-radius:12px; background:var(--white); color:var(--ink); text-decoration:none; font-size:14px; font-weight:700; }
+.admin-page-card:hover { border-color:var(--blue); color:var(--blue); }
+.admin-page-card span:last-child { font-size:20px; }
+.admin-page-back { display:inline-flex; margin:0 0 18px; color:var(--blue); font-size:13px; font-weight:700; text-decoration:none; }
+@media(max-width:600px) { .admin-page-grid { grid-template-columns:1fr; } .admin-page-card { min-height:58px; } }
+body[data-theme="dark"] .admin-page-card { background:#15233a; border-color:var(--line); color:var(--ink); }
