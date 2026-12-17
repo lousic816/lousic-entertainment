@@ -1,0 +1,102 @@
+/* LOUSIC PLAY — mobile-first streaming platform */
+:root{--lp-bg:#090d12;--lp-panel:#121922;--lp-panel2:#1b2632;--lp-text:#f5f7fa;--lp-muted:#9ba8b7;--lp-blue:#2588ff;--lp-line:#263342}
+html,body{background:var(--lp-bg)!important;color:var(--lp-text)!important}
+body:not(.admin-body){padding:0!important;font-family:Inter,system-ui,sans-serif}
+body:not(.admin-body) .site-header{position:sticky!important;inset:auto!important;width:100%!important;min-height:62px!important;height:auto!important;padding:10px 18px!important;display:flex!important;flex-direction:row!important;align-items:center!important;justify-content:space-between!important;gap:12px!important;background:rgba(9,13,18,.96)!important;border:0!important;border-bottom:1px solid var(--lp-line)!important;z-index:1000;backdrop-filter:blur(18px)}
+body:not(.admin-body) .brand{border:0!important;padding:0!important;gap:9px!important;flex-shrink:0}
+body:not(.admin-body) .brand-logo{width:38px!important;height:38px!important;border-radius:10px}
+body:not(.admin-body) .brand span{font-size:14px!important;letter-spacing:1px}
+body:not(.admin-body) .brand small{font-size:8px!important;letter-spacing:2px!important}
+body:not(.admin-body) .site-header nav{display:flex!important;flex-direction:row!important;align-items:center!important;gap:5px!important;overflow-x:auto!important;white-space:nowrap!important;scrollbar-width:none}
+body:not(.admin-body) .site-header nav a:not(.social-link){padding:9px 12px!important;border-radius:22px!important;color:#d6deea!important;font-size:12px!important;background:transparent}
+body:not(.admin-body) .site-header nav a:not(.social-link):before{display:none!important}
+body:not(.admin-body) .site-header nav a[href*="view=music"]{background:#1b2938!important;color:white!important}
+body:not(.admin-body) .site-header nav .social-link{display:none!important}
+body:not(.admin-body) #theme-toggle{padding:8px 10px!important;margin:0!important;width:auto!important;font-size:11px!important}
+body:not(.admin-body) main{max-width:1240px!important;margin:0 auto!important;padding-bottom:35px}
+body:not(.admin-body) .hero{min-height:0!important;margin:18px 18px 0!important;padding:34px 28px!important;display:grid!important;grid-template-columns:1.1fr .9fr!important;gap:18px!important;border:1px solid #24364b!important;border-radius:22px!important;overflow:hidden;background:radial-gradient(ellipse at 78% 25%,#17477b 0,transparent 38%),linear-gradient(130deg,#14263a,#0e1722 72%)!important}
+body:not(.admin-body) .hero h1{font-size:clamp(42px,6vw,76px)!important;line-height:.98!important;letter-spacing:-.065em!important}
+body:not(.admin-body) .hero h1 span{color:#59aaff!important}
+body:not(.admin-body) .hero .eyebrow{color:#72baff!important;font-size:9px!important;letter-spacing:2px!important}
+body:not(.admin-body) .hero-intro{font-size:14px!important;line-height:1.65!important;color:#c1cedc!important}
+body:not(.admin-body) .hero-art{height:260px!important;border-radius:18px!important;background:linear-gradient(145deg,#1b3a5c,#101d2c)!important}
+body:not(.admin-body) .hero-logo{width:130px!important;height:130px!important}
+body:not(.admin-body) .hero-tag{font-size:8px!important}
+body:not(.admin-body) .button{border-radius:30px!important}
+body:not(.admin-body) .featured-track-section{margin:20px 18px 0!important;padding:0!important;background:transparent!important}
+body:not(.admin-body) .section,body:not(.admin-body) .news-band{padding:34px 20px!important}
+body:not(.admin-body) .section-heading{display:flex!important;align-items:end!important;justify-content:space-between!important;gap:12px!important;margin-bottom:18px!important}
+body:not(.admin-body) .section-heading h2{font-size:clamp(23px,3vw,32px)!important;letter-spacing:-.045em!important}
+body:not(.admin-body) .section-heading .eyebrow{color:#68aef5!important;font-size:9px!important;letter-spacing:2px!important}
+body:not(.admin-body) .section-note{font-size:11px!important;color:var(--lp-muted)!important}
+body:not(.admin-body) .music-grid{display:grid!important;grid-template-columns:repeat(4,minmax(0,1fr))!important;gap:15px!important}
+body:not(.admin-body) .music-card{display:flex!important;flex-direction:column!important;gap:0!important;padding:11px!important;background:var(--lp-panel)!important;border:1px solid #202d3b!important;border-radius:15px!important;min-width:0;overflow:hidden}
+body:not(.admin-body) .music-card .cover{width:100%!important;aspect-ratio:1!important;margin:0 0 11px!important;border-radius:10px!important}
+body:not(.admin-body) .music-card .card-content{width:100%!important;padding:0 2px!important;min-width:0}
+body:not(.admin-body) .music-card .card-content h3{font-size:14px!important;line-height:1.25!important}
+body:not(.admin-body) .music-card .custom-player{margin-top:10px!important}
+body:not(.admin-body) .album-grid{display:grid!important;grid-template-columns:repeat(4,minmax(0,1fr))!important;gap:14px!important}
+body:not(.admin-body) .album-card,body:not(.admin-body) .release-card,body:not(.admin-body) .artist-feature-card{background:var(--lp-panel)!important;border:1px solid #202d3b!important;border-radius:15px!important;overflow:hidden}
+body:not(.admin-body) .custom-player{background:#0c131c!important;border:1px solid #26384b!important;border-radius:12px!important}
+body:not(.admin-body) .player-play,body:not(.admin-body) .button-primary{background:var(--lp-blue)!important;border-radius:30px!important}
+body:not(.admin-body) .submission-box{background:var(--lp-panel)!important;border:1px solid #263342!important;border-radius:18px!important}
+body:not(.admin-body) input,body:not(.admin-body) textarea,body:not(.admin-body) select{border-radius:10px!important}
+body:not(.admin-body) footer{background:#070a0e!important;border-top:1px solid var(--lp-line)!important}
+body:not(.admin-body) :focus-visible{outline:2px solid #65b3ff!important;outline-offset:3px}
+/* Phone layout: thumb-friendly bottom navigation and compact content */
+@media(max-width:700px){
+ body:not(.admin-body){padding-bottom:78px!important}
+ body:not(.admin-body) .site-header{height:58px!important;min-height:58px!important;padding:8px 14px!important}
+ body:not(.admin-body) .brand-logo{width:34px!important;height:34px!important}
+ body:not(.admin-body) .site-header nav{position:fixed!important;left:0!important;right:0!important;bottom:0!important;top:auto!important;height:66px!important;padding:7px 5px max(7px,env(safe-area-inset-bottom))!important;box-sizing:content-box!important;display:flex!important;justify-content:space-around!important;align-items:center!important;gap:0!important;background:rgba(12,17,24,.97)!important;border-top:1px solid #293747!important;backdrop-filter:blur(20px)!important;z-index:2000!important;overflow:visible!important}
+ body:not(.admin-body) .site-header nav a:not(.social-link){display:flex!important;flex:1!important;min-width:0!important;flex-direction:column!important;justify-content:center!important;align-items:center!important;gap:4px!important;padding:7px 2px!important;border-radius:10px!important;font-size:9px!important;line-height:1.1!important;color:#93a2b4!important;white-space:normal!important;text-align:center!important}
+ body:not(.admin-body) .site-header nav a:not(.social-link):after{font-size:17px;line-height:1}
+ body:not(.admin-body) .site-header nav a[href="index.html"]:after{content:"⌂"}
+ body:not(.admin-body) .site-header nav a[href*="view=music"]:after{content:"⌕"}
+ body:not(.admin-body) .site-header nav a[href*="view=charts"]:after{content:"▥"}
+ body:not(.admin-body) .site-header nav a[href*="view=albums"]:after{content:"▣"}
+ body:not(.admin-body) .site-header nav a[href*="view=upcoming"]:after{content:"◷"}
+ body:not(.admin-body) .site-header nav a[href*="view=submit"]:after{content:"＋"}
+ body:not(.admin-body) .site-header nav a[href*="view=report"],body:not(.admin-body) .site-header nav #theme-toggle{display:none!important}
+ body:not(.admin-body) .site-header nav a[href*="view=music"]{background:transparent!important;color:#fff!important}
+ body:not(.admin-body) .hero{margin:12px 12px 0!important;padding:26px 20px!important;grid-template-columns:1fr!important;gap:18px!important;border-radius:18px!important}
+ body:not(.admin-body) .hero h1{font-size:clamp(42px,12vw,60px)!important}
+ body:not(.admin-body) .hero-intro{font-size:13px!important;margin:14px 0 20px!important}
+ body:not(.admin-body) .hero-art{height:170px!important;grid-row:1!important}
+ body:not(.admin-body) .hero-logo{width:90px!important;height:90px!important}
+ body:not(.admin-body) .hero-tag{bottom:12px!important;right:14px!important}
+ body:not(.admin-body) .featured-track-section{margin:12px 12px 0!important}
+ body:not(.admin-body) .section,body:not(.admin-body) .news-band{padding:28px 14px!important}
+ body:not(.admin-body) .section-heading{align-items:start!important;flex-direction:column!important;margin-bottom:14px!important}
+ body:not(.admin-body) .section-heading h2{font-size:25px!important}
+ body:not(.admin-body) .section-note{text-align:left!important}
+ body:not(.admin-body) .music-grid{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:10px!important}
+ body:not(.admin-body) .music-card{padding:8px!important;border-radius:12px!important}
+ body:not(.admin-body) .music-card .cover{border-radius:8px!important;margin-bottom:8px!important}
+ body:not(.admin-body) .music-card .card-content h3{font-size:12px!important}
+ body:not(.admin-body) .music-card .card-content p{font-size:10px!important}
+ body:not(.admin-body) .album-grid{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:10px!important}
+ body:not(.admin-body) footer{padding:25px 18px 35px!important}
+}
+@media(max-width:360px){body:not(.admin-body) .brand span{font-size:12px!important}body:not(.admin-body) .music-grid{gap:7px!important}body:not(.admin-body) .music-card{padding:6px!important}}
+/* Studio admin: phone-first workspace */
+.admin-body{padding:0!important;background:var(--lp-bg)!important;color:var(--lp-text)!important}
+.admin-body .site-header{position:sticky!important;inset:auto!important;width:100%!important;min-height:58px!important;height:auto!important;padding:9px 14px!important;display:flex!important;flex-direction:row!important;align-items:center!important;justify-content:space-between!important;background:#0c121a!important;border:0!important;border-bottom:1px solid var(--lp-line)!important;z-index:100}
+.admin-body .site-header nav{display:flex!important;flex-direction:row!important;gap:8px!important;overflow-x:auto!important}
+.admin-body .admin-wrap{width:auto!important;max-width:1200px!important;margin:0 auto!important;padding:22px 16px 60px!important}
+.admin-body #dashboard{display:flex!important;flex-direction:column!important;gap:14px!important}
+.admin-body #dashboard>.dashboard-top{width:100%;box-sizing:border-box;background:linear-gradient(120deg,#142a43,#111923)!important;border:1px solid #2a4059!important;border-radius:17px!important;padding:20px!important}
+.admin-body #dashboard>.dashboard-top h1{font-size:30px!important}
+.admin-body .admin-side-nav{position:sticky!important;top:0!important;z-index:50;display:flex!important;flex-direction:row!important;overflow-x:auto!important;gap:5px!important;padding:8px!important;background:#0c121a!important;border:1px solid #263342!important;border-radius:12px!important}
+.admin-body .admin-side-nav .nav-caption{display:none!important}
+.admin-body .admin-side-nav a{white-space:nowrap!important;padding:9px 11px!important;background:#172230!important;border-radius:20px!important;font-size:11px!important}
+.admin-body #dashboard>section:not(.dashboard-top),.admin-body #dashboard>.admin-columns{width:100%;box-sizing:border-box}
+.admin-body #dashboard>.admin-columns{display:grid!important;grid-template-columns:1fr!important;gap:12px!important}
+.admin-body .admin-panel{background:var(--lp-panel)!important;border:1px solid #263342!important;border-radius:15px!important;padding:17px!important;min-width:0}
+.admin-body .admin-panel h2{font-size:20px!important}
+.admin-body .form-stack{gap:12px!important}
+.admin-body .form-stack input:not([type=checkbox]),.admin-body .form-stack textarea,.admin-body .form-stack select{width:100%!important;max-width:100%!important;box-sizing:border-box!important;min-height:46px!important;background:#0b121a!important;border:1px solid #334354!important;color:white!important;border-radius:10px!important}
+.admin-body .button-primary{border-radius:24px!important;min-height:45px}
+.admin-body footer{margin:0!important}
+@media(max-width:700px){.admin-body .site-header{flex-wrap:wrap!important}.admin-body .site-header nav{width:100%!important}.admin-body .admin-wrap{padding:14px 12px 45px!important}.admin-body #dashboard>.dashboard-top{padding:17px!important}.admin-body #dashboard>.dashboard-top h1{font-size:27px!important}.admin-body .admin-side-nav{top:0!important}.admin-body .admin-panel{padding:14px!important}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;transition:none!important;animation:none!important}}
