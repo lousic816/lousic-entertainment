@@ -558,8 +558,6 @@
           </div>
 
           <div class="card-content">
-            <p class="eyebrow">LATEST RELEASE</p>
-
             <h3>${escapeHtml(s.title)}</h3>
             <p class="muted">${escapeHtml(s.artist)}</p>
 
