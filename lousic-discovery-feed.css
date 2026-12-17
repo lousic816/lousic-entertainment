@@ -1,0 +1,69 @@
+/* LOUSIC DISCOVERY FEED — artwork-first, mobile-first presentation */
+:root{--ld-bg:#090d14;--ld-panel:#141c28;--ld-line:#263448;--ld-blue:#168bff;--ld-muted:#a7b4c5}
+html,body{background:var(--ld-bg)!important}
+body:not(.admin-body){color:#f5f7fb!important;padding-bottom:0!important}
+body:not(.admin-body) main{max-width:1180px!important;padding-bottom:100px!important}
+body:not(.admin-body) .hero{margin:0!important;padding:24px 22px 18px!important;min-height:0!important;display:block!important;border:0!important;border-radius:0!important;background:linear-gradient(120deg,#101d30,#090d14 78%)!important}
+body:not(.admin-body) .hero-copy{max-width:none!important}
+body:not(.admin-body) .hero .eyebrow{margin-bottom:8px!important}
+body:not(.admin-body) .hero h1{font-size:clamp(29px,6vw,48px)!important;line-height:1.08!important;letter-spacing:-.045em!important}
+body:not(.admin-body) .hero-intro{margin:9px 0 15px!important;font-size:13px!important}
+body:not(.admin-body) .hero-art{display:none!important}
+body:not(.admin-body) .hero .button{padding:10px 15px!important;font-size:12px!important}
+body:not(.admin-body) .featured-track-section{margin:12px 16px 0!important;padding:0!important;background:transparent!important}
+body:not(.admin-body) .featured-track-inner{min-height:190px!important;display:grid!important;grid-template-columns:130px 1fr!important;gap:17px!important;align-items:center!important;padding:15px!important;border:1px solid #29496f!important;border-radius:18px!important;background:radial-gradient(circle at 90% 10%,#15549a 0,transparent 48%),linear-gradient(120deg,#14263d,#0d1521)!important;overflow:hidden}
+body:not(.admin-body) .featured-track-art{width:130px!important;height:130px!important;border-radius:12px!important;overflow:hidden!important}
+body:not(.admin-body) .featured-track-art img{width:100%!important;height:100%!important;object-fit:cover!important}
+body:not(.admin-body) .featured-track-copy h2{font-size:25px!important;line-height:1.1!important;margin:7px 0!important}
+body:not(.admin-body) .featured-track-copy>p:not(.eyebrow){color:#c2cede!important;margin:4px 0 10px!important}
+body:not(.admin-body) .featured-track-mark{display:none!important}
+body:not(.admin-body) .section,body:not(.admin-body) .news-band{padding:27px 16px!important}
+body:not(.admin-body) .section-heading{display:flex!important;flex-direction:row!important;align-items:end!important;justify-content:space-between!important;margin:0 0 14px!important}
+body:not(.admin-body) .section-heading h2{font-size:21px!important;letter-spacing:-.035em!important}
+body:not(.admin-body) .section-heading .eyebrow{display:none!important}
+body:not(.admin-body) .section-note{font-size:11px!important;text-align:right!important}
+body:not(.admin-body) .music-grid,body:not(.admin-body) .album-grid,body:not(.admin-body) .recommendation-grid{display:flex!important;flex-wrap:nowrap!important;gap:13px!important;overflow-x:auto!important;overflow-y:hidden!important;padding:2px 2px 14px!important;scroll-snap-type:x mandatory!important;scrollbar-width:none!important}
+body:not(.admin-body) .music-grid::-webkit-scrollbar,body:not(.admin-body) .album-grid::-webkit-scrollbar,body:not(.admin-body) .recommendation-grid::-webkit-scrollbar{display:none!important}
+body:not(.admin-body) .music-card,body:not(.admin-body) .album-card,body:not(.admin-body) .recommendation-card{flex:0 0 148px!important;width:148px!important;scroll-snap-align:start!important;background:transparent!important;border:0!important;border-radius:0!important;padding:0!important;box-shadow:none!important}
+body:not(.admin-body) .music-card .cover,body:not(.admin-body) .album-card .cover{width:100%!important;aspect-ratio:1!important;margin:0 0 9px!important;border-radius:10px!important;overflow:hidden!important}
+body:not(.admin-body) .music-card .cover img,body:not(.admin-body) .album-card img{width:100%!important;height:100%!important;object-fit:cover!important}
+body:not(.admin-body) .music-card .card-content{padding:0 2px!important}
+body:not(.admin-body) .music-card .card-content h3{font-size:13px!important;line-height:1.25!important;margin:0 0 3px!important}
+body:not(.admin-body) .music-card .card-content>.muted{font-size:11px!important;color:var(--ld-muted)!important}
+body:not(.admin-body) .music-card .song-genre,body:not(.admin-body) .music-card .song-stats,body:not(.admin-body) .music-card .song-rating,body:not(.admin-body) .music-card .lyrics-panel,body:not(.admin-body) .music-card .download-button,body:not(.admin-body) .music-card .share-button,body:not(.admin-body) .music-card .link-row{display:none!important}
+body:not(.admin-body) .music-card .custom-player{display:flex!important;align-items:center!important;gap:8px!important;margin-top:9px!important;padding:0!important;border:0!important;background:transparent!important}
+body:not(.admin-body) .music-card .player-progress,body:not(.admin-body) .music-card .player-time{display:none!important}
+body:not(.admin-body) .music-card .player-play{width:34px!important;height:34px!important;min-width:34px!important;border-radius:50%!important}
+body:not(.admin-body) .music-card .player-controls{margin:0!important}
+body:not(.admin-body) .music-card .open-now-playing{font-size:10px!important;padding:7px 9px!important;border-radius:20px!important}
+body:not(.admin-body) .lousic-recommendations{padding-top:12px!important}
+body:not(.admin-body) .recommendation-grid>*{flex:0 0 148px!important;scroll-snap-align:start!important}
+body:not(.admin-body) .album-card{padding:0!important}
+body:not(.admin-body) .submission-box{background:var(--ld-panel)!important;border:1px solid var(--ld-line)!important;border-radius:16px!important}
+body:not(.admin-body) footer{padding-bottom:30px!important}
+@media(max-width:700px){
+ body:not(.admin-body){padding-bottom:90px!important}
+ body:not(.admin-body) .site-header{height:56px!important;min-height:56px!important;padding:7px 14px!important}
+ body:not(.admin-body) .site-header nav{position:fixed!important;left:0!important;right:0!important;bottom:0!important;top:auto!important;height:62px!important;padding:6px 4px max(6px,env(safe-area-inset-bottom))!important;box-sizing:content-box!important;display:flex!important;justify-content:space-around!important;align-items:center!important;gap:0!important;background:rgba(9,14,22,.97)!important;border-top:1px solid #293747!important;backdrop-filter:blur(18px)!important;z-index:2000!important}
+ body:not(.admin-body) .site-header nav a:not(.social-link){display:flex!important;flex:1!important;min-width:0!important;flex-direction:column!important;align-items:center!important;justify-content:center!important;gap:3px!important;padding:5px 1px!important;font-size:9px!important;line-height:1.1!important}
+ body:not(.admin-body) .site-header nav a[href*="view=report"],body:not(.admin-body) .site-header nav a[href*="view=submit"],body:not(.admin-body) .site-header nav #theme-toggle{display:none!important}
+ body:not(.admin-body) .site-header nav a[href="index.html"]:after{content:"⌂";font-size:18px}
+ body:not(.admin-body) .site-header nav a[href*="view=music"]:after{content:"⌕";font-size:18px}
+ body:not(.admin-body) .site-header nav a[href*="view=charts"]:after{content:"▥";font-size:18px}
+ body:not(.admin-body) .site-header nav a[href*="view=albums"]:after{content:"▣";font-size:18px}
+ body:not(.admin-body) .site-header nav a[href*="view=upcoming"]:after{content:"◷";font-size:18px}
+ body:not(.admin-body) .hero{padding:20px 17px 12px!important}
+ body:not(.admin-body) .hero h1{font-size:31px!important}
+ body:not(.admin-body) .hero-intro{font-size:12px!important}
+ body:not(.admin-body) .featured-track-section{margin:8px 12px 0!important}
+ body:not(.admin-body) .featured-track-inner{grid-template-columns:104px 1fr!important;min-height:132px!important;padding:11px!important;gap:12px!important;border-radius:14px!important}
+ body:not(.admin-body) .featured-track-art{width:104px!important;height:104px!important}
+ body:not(.admin-body) .featured-track-copy h2{font-size:20px!important}
+ body:not(.admin-body) .featured-track-copy .button{padding:8px 12px!important;font-size:11px!important}
+ body:not(.admin-body) .section,body:not(.admin-body) .news-band{padding:23px 13px!important}
+ body:not(.admin-body) .section-heading h2{font-size:19px!important}
+ body:not(.admin-body) .section-note{display:none!important}
+ body:not(.admin-body) .music-card,body:not(.admin-body) .album-card,body:not(.admin-body) .recommendation-card{flex-basis:126px!important;width:126px!important}
+ body:not(.admin-body) .recommendation-grid>*{flex-basis:126px!important}
+}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;scroll-snap-type:none!important;transition:none!important}}
