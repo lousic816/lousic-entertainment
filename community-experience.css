@@ -87,3 +87,6 @@
 }
 .featured-artists-picker .featured-artist-option input { width: auto; }
 .featured-artists-picker .featured-artist-option span { font-size: .92rem; }
+
+/* Decorative player waveform removed. */
+.community-waveform{display:none!important}
