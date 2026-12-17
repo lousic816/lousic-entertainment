@@ -57,6 +57,68 @@
   rec.innerHTML='<div class="section-heading"><div><p class="eyebrow">YOUR NEXT LISTEN</p><h2>Recommended for you</h2></div><p class="section-note">Suggestions based on genres you play and popular releases.</p></div><div class="recommendation-grid" id="recommendation-list"><p class="muted">Finding music for you…</p></div>';
   const musicSection=music.closest(".section");
   if(musicSection)musicSection.insertAdjacentElement("afterend",rec);
+
+  // Recently played artwork row and persistent compact player.
+  const recent=document.createElement("section");
+  recent.className="section lousic-recently-played";
+  recent.id="recently-played";
+  recent.innerHTML='<div class="section-heading"><div><p class="eyebrow">PICK UP WHERE YOU LEFT OFF</p><h2>Recently played</h2></div></div><div class="recently-played-grid" id="recently-played-list"><p class="muted">Your listening history will appear here.</p></div>';
+  if(musicSection)musicSection.insertAdjacentElement("afterend",recent);
+
+  const mini=document.createElement("aside");
+  mini.className="lousic-mini-player";
+  mini.id="lousic-mini-player";
+  mini.hidden=true;
+  mini.innerHTML='<img class="mini-player-cover" alt=""><button type="button" class="mini-player-track" aria-label="Open full player"><strong class="mini-player-title"></strong><span class="mini-player-artist"></span></button><input class="mini-player-seek" type="range" min="0" max="100" value="0" step="0.1" aria-label="Song progress"><button type="button" class="mini-player-toggle" aria-label="Pause">Ⅱ</button>';
+  document.body.appendChild(mini);
+  const miniCover=mini.querySelector(".mini-player-cover"),miniTitle=mini.querySelector(".mini-player-title"),miniArtist=mini.querySelector(".mini-player-artist"),miniSeek=mini.querySelector(".mini-player-seek"),miniToggle=mini.querySelector(".mini-player-toggle");
+  let miniSong=null;
+  const activeAudio=()=>miniSong?.card.querySelector("audio.song-audio");
+  function updateMini(){
+    const audio=activeAudio();
+    if(!audio)return;
+    mini.hidden=false;
+    miniSeek.value=audio.duration?String(audio.currentTime/audio.duration*100):"0";
+    miniToggle.textContent=audio.paused?"▶":"Ⅱ";
+    miniToggle.setAttribute("aria-label",audio.paused?"Play":"Pause");
+  }
+  function setMini(song){
+    if(!song)return;
+    miniSong=song;
+    miniCover.src=song.cover||"";
+    miniCover.hidden=!song.cover;
+    miniCover.alt="Cover for "+song.title;
+    miniTitle.textContent=song.title;
+    miniArtist.textContent=song.artist;
+    mini.hidden=false;
+    const history=[song.id,...readRecent().filter(id=>id!==song.id)].slice(0,12);
+    try{localStorage.setItem(recentKey,JSON.stringify(history));}catch(_){}
+    renderRecentlyPlayed();
+    updateMini();
+    const audio=activeAudio();
+    if(audio){
+      audio.addEventListener("timeupdate",updateMini);
+      audio.addEventListener("durationchange",updateMini);
+      audio.addEventListener("play",updateMini);
+      audio.addEventListener("pause",updateMini);
+      audio.addEventListener("ended",updateMini);
+    }
+  }
+  miniToggle.addEventListener("click",()=>{if(miniSong)miniSong.card.querySelector(".player-play")?.click();});
+  mini.querySelector(".mini-player-track").addEventListener("click",()=>{if(miniSong)open(miniSong);});
+  miniCover.addEventListener("click",()=>{if(miniSong)open(miniSong);});
+  miniSeek.addEventListener("input",()=>{const audio=activeAudio();if(audio&&audio.duration)audio.currentTime=audio.duration*Number(miniSeek.value)/100;});
+  function renderRecentlyPlayed(){
+    const target=$("recently-played-list");if(!target)return;
+    const all=getSongs(),items=readRecent().map(id=>all.find(song=>song.id===id)).filter(Boolean).slice(0,8);
+    target.innerHTML=items.length?items.map(song=>'<button type="button" class="recently-played-card" data-song-id="'+esc(song.id)+'"><span class="recently-played-art">'+(song.cover?'<img src="'+esc(song.cover)+'" alt="">':'<span>L</span>')+'</span><strong>'+esc(song.title)+'</strong><small>'+esc(song.artist)+'</small></button>').join(""):'<p class="muted">Play a song and it will appear here.</p>';
+  }
+  recent.addEventListener("click",e=>{const card=e.target.closest("[data-song-id]");if(!card)return;document.getElementById("song-"+card.dataset.songId)?.querySelector(".player-play")?.click();});
+  window.addEventListener("lousic:song-played",e=>{
+    const song=getSongs().find(s=>s.id===String(e.detail?.id||""));
+    if(song)setMini(song);
+  });
+  renderRecentlyPlayed();
   function renderRecommendations(){
     const all=getSongs(),history=readRecent(),historySongs=history.map(id=>all.find(s=>s.id===id)).filter(Boolean);
     const genreCounts=new Map();historySongs.forEach(s=>{if(s.genre)genreCounts.set(s.genre,(genreCounts.get(s.genre)||0)+1);});
