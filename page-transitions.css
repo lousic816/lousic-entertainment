@@ -58,3 +58,8 @@
     animation: none !important;
   }
 }
+
+body.lousic-page-enter main{animation:lousic-fallback-enter 300ms cubic-bezier(.2,.75,.25,1) both}
+body.lousic-page-leaving main{opacity:0;transform:translateY(-5px);transition:opacity 150ms ease,transform 150ms ease}
+@keyframes lousic-fallback-enter{from{opacity:0;transform:translateY(9px)}to{opacity:1;transform:translateY(0)}}
+@media(prefers-reduced-motion:reduce){body.lousic-page-enter main{animation:none}body.lousic-page-leaving main{opacity:1;transform:none;transition:none}}
