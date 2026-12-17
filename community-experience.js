@@ -347,6 +347,15 @@
     } else {
       console.warn("Artist profile song links could not be loaded:", relationResult.error.message);
     }
+    // Keep profiles useful even when an artist-song relation has not been added yet.
+    profileResult.data.forEach(artist => {
+      const list = songsByProfile.get(String(artist.id)) || [];
+      if (!list.length) {
+        const name = String(artist.artist_name || "").trim().toLowerCase();
+        const matches = songRows.filter(song => String(song.artist || "").trim().toLowerCase() === name);
+        songsByProfile.set(String(artist.id), matches);
+      }
+    });
 
     const stats = new Map();
     profileResult.data.forEach(artist => {
