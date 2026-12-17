@@ -34,6 +34,7 @@ body:not(.admin-body) .hero-art:before,body:not(.admin-body) .hero-art:after{dis
 body:not(.admin-body) .hero-logo{width:190px!important;height:190px!important;object-fit:contain!important;filter:drop-shadow(0 15px 35px rgba(0,119,255,.38))!important}
 body:not(.admin-body) .hero-tag{display:none!important}
 body:not(.admin-body) .button,body:not(.admin-body) .button-primary{border-radius:30px!important}
+body:not(.admin-body) .site-global-search{margin:0!important;padding:15px clamp(18px,3.2vw,48px) 0!important;background:transparent!important;max-width:none!important}body:not(.admin-body) .site-global-search .simple-search-row{display:flex!important;gap:10px!important;max-width:900px!important;padding:5px!important;border:1px solid #2b4263!important;border-radius:40px!important;background:#101b2d!important;box-shadow:0 10px 30px rgba(0,0,0,.18)!important}body:not(.admin-body) .site-global-search input{flex:1!important;min-width:0!important;height:48px!important;padding:0 17px!important;border:0!important;outline:0!important;background:transparent!important;color:#fff!important;font-size:14px!important}body:not(.admin-body) .site-global-search button{min-width:94px!important;border-radius:30px!important}
 body:not(.admin-body) .lousic-made-for-you{padding:24px clamp(18px,3.2vw,48px) 12px!important}
 body:not(.admin-body) .lousic-made-for-you .section-heading{margin-bottom:15px!important}
 body:not(.admin-body) .lousic-made-for-you h2,body:not(.admin-body) .lousic-home-trending h2{font-size:25px!important;letter-spacing:-.04em!important}
@@ -126,6 +127,7 @@ body:not(.admin-body) :focus-visible{outline:2px solid #39c5ff!important;outline
  body:not(.admin-body) .hero .button{display:none!important}
  body:not(.admin-body) .hero-art{right:-30px!important;top:50%!important;width:155px!important;height:150px!important;opacity:.85}
  body:not(.admin-body) .hero-logo{width:135px!important;height:135px!important}
+ body:not(.admin-body) .site-global-search{padding:10px 13px 0!important}body:not(.admin-body) .site-global-search .simple-search-row{gap:4px!important}body:not(.admin-body) .site-global-search input{height:42px!important;font-size:12px!important;padding:0 12px!important}body:not(.admin-body) .site-global-search button{min-width:68px!important;font-size:10px!important;padding:8px 11px!important}
  body:not(.admin-body) .lousic-made-for-you{padding:17px 14px 8px!important}
  body:not(.admin-body) .lousic-made-for-you h2,body:not(.admin-body) .lousic-home-trending h2{font-size:20px!important}
  body:not(.admin-body) .lousic-playlist-row{display:flex!important;gap:12px!important;overflow-x:auto!important;padding:0 1px 8px!important;scroll-snap-type:x mandatory;scrollbar-width:none}
