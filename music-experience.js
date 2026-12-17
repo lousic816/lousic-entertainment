@@ -64,7 +64,6 @@
   recent.id="recently-played";
   recent.innerHTML='<div class="section-heading"><div><p class="eyebrow">PICK UP WHERE YOU LEFT OFF</p><h2>Recently played</h2></div></div><div class="recently-played-grid" id="recently-played-list"><p class="muted">Your listening history will appear here.</p></div>';
   if(musicSection)musicSection.insertAdjacentElement("afterend",recent);
-  if(musicSection)musicSection.insertAdjacentElement("afterend",rec);
 
   const mini=document.createElement("aside");
   mini.className="lousic-mini-player";
