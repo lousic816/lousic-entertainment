@@ -20,6 +20,9 @@
     {name:"Trap World",sub:"Hip-hop, trap & drill",terms:["trap","hip-hop","rap","drill"],tag:"TRAP WORLD"}
   ];
   function ensureHome(){
+    const search=document.querySelector(".site-global-search");
+    const hero=document.getElementById("hero-section");
+    if(search && hero && !search.dataset.homePositioned){hero.insertAdjacentElement("afterend",search);search.dataset.homePositioned="true";}
     if(!document.querySelector(".lousic-made-for-you")){
       const section=document.createElement("section");
       section.className="section lousic-made-for-you";
