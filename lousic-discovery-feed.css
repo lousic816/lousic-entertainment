@@ -90,3 +90,18 @@ body:not(.admin-body) .recently-played-card small{font-size:10px;color:#a7b4c5;w
  body:not(.admin-body) .recently-played-card{flex-basis:104px}
  body:not(.admin-body) .recently-played-art{width:104px;height:104px}
 }
+
+/* Keep existing song actions and information available on the redesigned cards */
+body:not(.admin-body) .music-card .song-genre,
+body:not(.admin-body) .music-card .song-rating,
+body:not(.admin-body) .music-card .lyrics-panel,
+body:not(.admin-body) .music-card .download-button,
+body:not(.admin-body) .music-card .share-button,
+body:not(.admin-body) .music-card .link-row{display:flex!important}
+body:not(.admin-body) .music-card .song-genre{font-size:10px!important;margin:3px 0!important}
+body:not(.admin-body) .music-card .song-rating{font-size:10px!important;margin-top:6px!important}
+body:not(.admin-body) .music-card .lyrics-panel{font-size:10px!important;margin-top:5px!important}
+body:not(.admin-body) .music-card .download-button,
+body:not(.admin-body) .music-card .share-button{display:inline-flex!important;align-items:center!important;justify-content:center!important;width:auto!important;min-height:30px!important;padding:6px 9px!important;margin:7px 5px 0 0!important;font-size:10px!important;border-radius:18px!important}
+body:not(.admin-body) .music-card .link-row{flex-wrap:wrap!important;gap:7px!important;margin-top:6px!important;font-size:10px!important}
+body:not(.admin-body) .music-card .song-stats{display:none!important}
