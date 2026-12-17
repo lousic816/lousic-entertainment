@@ -1,0 +1,43 @@
+/* Focused mobile layout for the Music tab */
+@media(max-width:700px){
+  body.section-page{overflow-x:hidden;padding-bottom:calc(82px + env(safe-area-inset-bottom));}
+  body.section-page .site-header{height:auto;min-height:58px;padding:8px 14px;gap:8px;flex-direction:row;align-items:center;}
+  body.section-page .site-header .brand{flex:1;min-width:0;}
+  body.section-page .site-header .brand-logo{width:34px;height:34px;flex:0 0 34px;}
+  body.section-page .site-header .brand span{font-size:13px;}
+  body.section-page .site-header .brand small{font-size:7px;}
+  body.section-page .site-header nav{position:fixed;left:0;right:0;bottom:0;top:auto;width:100%;height:calc(62px + env(safe-area-inset-bottom));box-sizing:border-box;padding:5px 8px env(safe-area-inset-bottom);margin:0;display:flex;flex-wrap:nowrap;justify-content:space-around;align-items:center;gap:2px;background:rgba(5,10,18,.97);border-top:1px solid #263a55;backdrop-filter:blur(18px);z-index:2000;overflow:visible;}
+  body.section-page .site-header nav a:not(.social-link){display:flex;flex:1 1 0;min-width:0;flex-direction:column;align-items:center;justify-content:center;gap:4px;padding:5px 1px;font-size:10px;line-height:1.1;text-align:center;color:#aab8ca;white-space:nowrap;}
+  body.section-page .site-header nav a[href="index.html"]:after{content:"⌂";font-size:20px;line-height:1;}
+  body.section-page .site-header nav a[href*="view=music"]:after{content:"♫";font-size:20px;line-height:1;}
+  body.section-page .site-header nav a[href*="view=artists"]:after{content:"♟";font-size:17px;line-height:1;}
+  body.section-page .site-header nav a[href*="view=charts"]:after{content:"▥";font-size:18px;line-height:1;}
+  body.section-page .site-header nav a[href*="view=albums"]:after{content:"▣";font-size:18px;line-height:1;}
+  body.section-page .site-header nav a[href*="view=music"]{color:#1596ff;}
+  body.section-page .site-header nav a[href*="view=upcoming"],
+  body.section-page .site-header nav a[href*="view=submit"],
+  body.section-page .site-header nav a[href*="view=report"],
+  body.section-page .site-header nav .social-link,
+  body.section-page .site-header nav #theme-toggle{display:none!important;}
+  body.section-page main{width:100%;max-width:none;margin:0;padding:0 0 18px;}
+  body.section-page main>section.current-page-section#music{padding:22px 14px 30px;margin:0;}
+  body.section-page #music .section-heading{display:flex;align-items:flex-start;flex-direction:column;gap:5px;margin:0 0 16px;}
+  body.section-page #music .section-heading h2{font-size:25px;line-height:1.15;margin:0;}
+  body.section-page #music .section-note{display:block;font-size:12px;margin:0;color:var(--muted);}
+  body.section-page #music .music-grid{display:grid;grid-template-columns:minmax(0,1fr);gap:10px;width:100%;overflow:visible;}
+  body.section-page #music .music-card{display:grid;grid-template-columns:68px minmax(0,1fr);align-items:center;gap:12px;width:100%;min-width:0;min-height:88px;padding:10px;border-radius:13px;box-sizing:border-box;}
+  body.section-page #music .music-card .cover{width:68px;min-width:68px;height:68px;max-height:68px;aspect-ratio:1;object-fit:cover;border-radius:9px;}
+  body.section-page #music .music-card .card-content{min-width:0;width:100%;overflow:hidden;}
+  body.section-page #music .music-card .card-content h3{font-size:14px;line-height:1.25;margin:0 0 4px;overflow-wrap:anywhere;}
+  body.section-page #music .music-card .card-content>.muted{font-size:11px;line-height:1.35;margin:0;}
+  body.section-page #music .music-card .card-content button,
+  body.section-page #music .music-card .card-content a{max-width:100%;font-size:11px;}
+  body.section-page #music .music-card .custom-player{width:100%;max-width:100%;min-width:0;}
+  body.section-page #music .music-card audio{max-width:100%;}
+}
+@media(max-width:380px){
+  body.section-page #music .music-card{grid-template-columns:58px minmax(0,1fr);gap:9px;padding:9px;}
+  body.section-page #music .music-card .cover{width:58px;min-width:58px;height:58px;max-height:58px;}
+  body.section-page #music .section-heading h2{font-size:22px;}
+}
+@media(prefers-reduced-motion:reduce){body.section-page .site-header nav,body.section-page #music .music-card{scroll-behavior:auto;transition:none;}}
