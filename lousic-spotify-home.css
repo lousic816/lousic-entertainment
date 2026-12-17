@@ -11,6 +11,7 @@ body:not(.admin-body) .site-header nav{display:flex!important;flex-direction:col
 body:not(.admin-body) .site-header nav a:not(.social-link){display:flex!important;align-items:center!important;gap:12px!important;padding:13px 14px!important;border-radius:11px!important;color:#aab8cc!important;font-size:13px!important;font-weight:650!important;text-decoration:none!important}
 body:not(.admin-body) .site-header nav a:not(.social-link):before{content:"";width:19px;height:19px;display:inline-grid;place-items:center;color:#8fa8c9;font-size:18px;flex:0 0 19px}
 body:not(.admin-body) .site-header nav a[href="index.html"]:before{content:"⌂"}
+body:not(.admin-body) .site-header nav a.lousic-search-nav:before{content:"⌕"}
 body:not(.admin-body) .site-header nav a[href*="view=music"]:before{content:"⌕"}
 body:not(.admin-body) .site-header nav a[href*="view=charts"]:before{content:"▥"}
 body:not(.admin-body) .site-header nav a[href*="view=albums"]:before{content:"▣"}
@@ -114,6 +115,7 @@ body:not(.admin-body) :focus-visible{outline:2px solid #39c5ff!important;outline
  body:not(.admin-body) .site-header nav a:not(.social-link){display:flex!important;flex:1!important;min-width:0!important;flex-direction:column!important;align-items:center!important;justify-content:center!important;gap:3px!important;padding:5px 1px!important;font-size:9px!important;line-height:1.1!important;color:#9eacc1!important}
  body:not(.admin-body) .site-header nav a[href*="view=upcoming"],body:not(.admin-body) .site-header nav a[href*="view=submit"],body:not(.admin-body) .site-header nav a[href*="view=report"],body:not(.admin-body) .site-header nav .social-link,body:not(.admin-body) #theme-toggle{display:none!important}
  body:not(.admin-body) .site-header nav a[href="index.html"]:after{content:"⌂";font-size:20px}
+ body:not(.admin-body) .site-header nav a.lousic-search-nav:after{content:"⌕";font-size:20px}
  body:not(.admin-body) .site-header nav a[href*="view=music"]:after{content:"⌕";font-size:20px}
  body:not(.admin-body) .site-header nav a[href*="view=charts"]:after{content:"▥";font-size:18px}
  body:not(.admin-body) .site-header nav a[href*="view=albums"]:after{content:"▣";font-size:18px}
