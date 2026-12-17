@@ -1,7 +1,7 @@
 (() => {
   "use strict";
   const pageView = new URLSearchParams(location.search).get("view");
-  if (pageView && !["music", "charts"].includes(pageView)) return;
+  if (pageView && !["music", "charts", "artists"].includes(pageView)) return;
 
   const cfg = window.LOUSIC_CONFIG || {};
   const db = window.supabase && cfg.supabaseUrl && cfg.supabaseAnonKey
@@ -202,22 +202,6 @@
         });
       }
       sync(song);
-
-      const audio = song.card.querySelector("audio.song-audio");
-      const player = song.card.querySelector(".custom-player");
-      if (audio && player && !player.querySelector(".community-waveform")) {
-        const waveform = document.createElement("div");
-        waveform.className = "community-waveform";
-        waveform.setAttribute("aria-hidden", "true");
-        waveform.innerHTML = Array.from({ length: 24 }, (_, i) =>
-          '<i style="--h:' + ((i * 13 % 20) + 5) + 'px"></i>'
-        ).join("");
-        player.appendChild(waveform);
-        audio.addEventListener("play", () => waveform.classList.add("playing"));
-        ["pause", "ended", "error"].forEach(name =>
-          audio.addEventListener(name, () => waveform.classList.remove("playing"))
-        );
-      }
 
       if (db && !song.card.querySelector(".community-comments")) {
         const box = document.createElement("div");
