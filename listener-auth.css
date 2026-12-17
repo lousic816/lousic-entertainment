@@ -1,1 +1,49 @@
-.lousic-account-button{border:0;border-radius:999px;background:#1458d4;color:#fff;padding:10px 17px;font-weight:700;cursor:pointer;white-space:nowrap}.lousic-auth-modal{position:fixed;inset:0;z-index:5000;background:#020814c9;display:grid;place-items:center;padding:18px;backdrop-filter:blur(8px)}.lousic-auth-modal[hidden]{display:none}.lousic-auth-panel{position:relative;width:min(100%,460px);max-height:92vh;overflow:auto;background:#fff;color:#101b2d;border-radius:22px;padding:28px;box-shadow:0 24px 90px #0006}.lousic-auth-panel h2{font:700 30px 'Space Grotesk',sans-serif;margin:0 0 8px}.lousic-auth-intro,.lousic-auth-footnote{font-size:13px;line-height:1.6;color:#718096}.lousic-auth-close{position:absolute;right:15px;top:10px;border:0;background:none;font-size:28px;cursor:pointer}.lousic-auth-tabs{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:20px 0}.lousic-auth-tabs button,.lousic-signout{border:1px solid #dce3ed;border-radius:10px;background:#f5f8fc;padding:11px;font-weight:700;cursor:pointer}.lousic-auth-tabs button.active{background:#e5efff;border-color:#1458d4;color:#1458d4}.lousic-social-login{display:grid;gap:9px}.lousic-social-button{width:100%;display:flex;align-items:center;justify-content:center;gap:10px;border:1px solid #dce3ed;border-radius:11px;background:#fff;color:#172033;padding:12px;font-weight:700;cursor:pointer}.lousic-social-button:disabled{opacity:.6;cursor:wait}.lousic-google-mark{font-weight:800;font-size:18px;color:#4285f4}.lousic-apple-mark{font-size:17px;color:#111}.lousic-auth-divider{display:flex;align-items:center;gap:12px;margin:15px 0;color:#8490a0;font-size:11px}.lousic-auth-divider:before,.lousic-auth-divider:after{content:"";height:1px;background:#e3e8ef;flex:1}.lousic-auth-form{display:grid;gap:13px}.lousic-auth-form label{display:grid;gap:7px;font-size:12px;font-weight:700}.lousic-auth-form input{box-sizing:border-box;width:100%;padding:13px;border:1px solid #dce3ed;border-radius:10px;font:14px Arial,sans-serif;color:#101b2d;background:#fff}.lousic-auth-form .button{width:100%}.lousic-auth-status{min-height:20px;font-size:12px;color:#167344;line-height:1.5}.lousic-auth-status.error{color:#bd3030}.lousic-forgot{border:0;background:none;color:#1458d4;font-weight:700;cursor:pointer}.lousic-forgot[hidden]{display:none}.lousic-account-details{padding:18px 14px;background:#f5f8fc;border-radius:12px;text-align:center}.lousic-avatar-area{width:116px;height:116px;margin:5px auto 14px;position:relative}.lousic-profile-avatar,.lousic-avatar-placeholder{width:116px;height:116px;border-radius:50%;object-fit:cover;border:3px solid #dce8ff;box-sizing:border-box}.lousic-avatar-placeholder{display:grid;place-items:center;background:#eaf1fc;color:#1458d4;font-size:44px;font-weight:300}.lousic-profile-avatar[hidden],.lousic-avatar-placeholder[hidden]{display:none}.lousic-profile-heading{font-size:17px;margin:0 0 5px}.lousic-profile-help{font-size:12px;color:#718096;margin:0 0 14px}.lousic-avatar-actions{display:grid;grid-template-columns:1fr 1fr;gap:9px}.lousic-avatar-actions button{border:1px solid #1458d4;border-radius:10px;background:#fff;color:#1458d4;padding:11px 8px;font-weight:700;cursor:pointer}.lousic-avatar-actions button:disabled{opacity:.6}.account-email{font-size:12px;color:#718096;overflow-wrap:anywhere;margin:14px 0}.lousic-signout{width:100%;margin-top:4px}.lousic-auth-footnote{font-size:11px;margin-top:18px}body.lousic-auth-open{overflow:hidden}@media(max-width:600px){.lousic-auth-panel{padding:24px 19px}.lousic-account-button{padding:9px 12px;font-size:11px}}
+.lousic-account-button{border:0;border-radius:999px;background:#1458d4;color:#fff;padding:10px 17px;font-weight:700;cursor:pointer;white-space:nowrap}
+.lousic-auth-modal{position:fixed;inset:0;z-index:5000;background:#02050bdc;display:grid;place-items:center;padding:18px;backdrop-filter:blur(10px)}
+.lousic-auth-modal[hidden]{display:none}
+.lousic-auth-panel{position:relative;width:min(100%,460px);max-height:92vh;overflow:auto;background:#101722;color:#f4f7fc;border:1px solid #293548;border-radius:22px;padding:28px;box-shadow:0 24px 90px #000b;color-scheme:dark}
+.lousic-auth-panel h2{font:700 30px 'Space Grotesk',sans-serif;margin:0 0 8px;color:#fff}
+.lousic-auth-intro,.lousic-auth-footnote{font-size:13px;line-height:1.6;color:#9aa9bd}
+.lousic-auth-close{position:absolute;right:15px;top:10px;border:0;background:transparent;color:#eaf0fa;font-size:28px;cursor:pointer}
+.lousic-auth-tabs{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:20px 0}
+.lousic-auth-tabs button{border:1px solid #344258;border-radius:10px;background:#1a2636;color:#dce6f5;padding:11px;font-weight:700;cursor:pointer}
+.lousic-auth-tabs button.active{background:#173b70;border-color:#3479e8;color:#fff}
+.lousic-social-login{display:grid;gap:9px}
+.lousic-social-button{width:100%;display:flex;align-items:center;justify-content:center;gap:10px;border:1px solid #344258;border-radius:11px;background:#1a2636;color:#f4f7fc;padding:12px;font-weight:700;cursor:pointer}
+.lousic-social-button:disabled{opacity:.6;cursor:wait}
+.lousic-google-mark{font-weight:800;font-size:18px;color:#79aaff}
+.lousic-apple-mark{font-size:17px;color:#fff}
+.lousic-auth-divider{display:flex;align-items:center;gap:12px;margin:15px 0;color:#8291a7;font-size:11px}
+.lousic-auth-divider:before,.lousic-auth-divider:after{content:"";height:1px;background:#2b3749;flex:1}
+.lousic-auth-form{display:grid;gap:13px}
+.lousic-auth-form label{display:grid;gap:7px;font-size:12px;font-weight:700;color:#dce5f2}
+.lousic-auth-form input{box-sizing:border-box;width:100%;padding:13px;border:1px solid #3a4960;border-radius:10px;font:14px Arial,sans-serif;color:#f7f9fd;background:#0b111b;outline:none}
+.lousic-auth-form input::placeholder{color:#718098}
+.lousic-auth-form input:focus{border-color:#4389ff;box-shadow:0 0 0 3px #2467d52b}
+.lousic-auth-form .button{width:100%}
+.lousic-auth-status{min-height:20px;font-size:12px;color:#54d69a;line-height:1.5}
+.lousic-auth-status.error{color:#ff8585}
+.lousic-username-status{margin:-6px 0 0;font-size:12px;line-height:1.45}
+.lousic-username-status.available{color:#54d69a}
+.lousic-username-status.unavailable{color:#ff8585}
+.lousic-username-status.checking{color:#9bb7e4}
+.lousic-forgot{border:0;background:transparent;color:#83b2ff;font-weight:700;cursor:pointer}
+.lousic-forgot[hidden]{display:none}
+.lousic-account-details{padding:18px 14px;background:#0b111b;border:1px solid #29384c;border-radius:12px;text-align:center}
+.lousic-avatar-area{width:116px;height:116px;margin:5px auto 14px;position:relative}
+.lousic-profile-avatar,.lousic-avatar-placeholder{width:116px;height:116px;border-radius:50%;object-fit:cover;border:3px solid #315a94;box-sizing:border-box}
+.lousic-avatar-placeholder{display:grid;place-items:center;background:#1b2b41;color:#8db8ff;font-size:44px;font-weight:300}
+.lousic-profile-avatar[hidden],.lousic-avatar-placeholder[hidden]{display:none}
+.lousic-profile-heading{font-size:17px;margin:0 0 5px;color:#fff}
+.lousic-profile-help{font-size:12px;color:#9aa9bd;margin:0 0 14px}
+.lousic-avatar-actions{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+.lousic-avatar-actions button{border:1px solid #397be0;border-radius:10px;background:#172b47;color:#cfe0ff;padding:11px 8px;font-weight:700;cursor:pointer}
+.lousic-avatar-actions button:disabled{opacity:.6}
+.account-username{font-size:14px;font-weight:700;color:#dce9ff;margin:14px 0 3px;overflow-wrap:anywhere}
+.account-email{font-size:12px;color:#92a1b5;overflow-wrap:anywhere;margin:6px 0 14px}
+.lousic-signout{display:block;width:100%;margin-top:8px;border:1px solid #e05b65;border-radius:10px;background:#a92e3a;color:#fff;padding:13px 16px;font-size:14px;font-weight:800;cursor:pointer}
+.lousic-signout:hover{background:#c33b48}
+.lousic-signout:focus-visible,.lousic-avatar-actions button:focus-visible,.lousic-social-button:focus-visible{outline:3px solid #83b2ff;outline-offset:2px}
+.lousic-auth-footnote{font-size:11px;margin-top:18px}
+body.lousic-auth-open{overflow:hidden}
+@media(max-width:600px){.lousic-auth-panel{padding:24px 19px}.lousic-account-button{padding:9px 12px;font-size:11px}}
