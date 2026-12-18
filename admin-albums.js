@@ -32,6 +32,7 @@
   let selectedFiles = [];
   let editingAlbumId = null;
   let editingTracks = [];
+  let availableSongs = [];
 
   const audioExtensions = ["mp3", "wav", "m4a", "aac"];
 
@@ -453,8 +454,15 @@
           <input id="album-edit-cover" type="file" accept="image/*">
         </label>
 
-        <h4>Tracklist</h4>
+        <h4>Current tracklist</h4>
+        <p class="muted">Remove tracks or change their order. Removing a track only unlinks it from this album; the song remains in your library.</p>
         <div id="album-edit-tracks" class="form-stack"></div>
+        <div class="album-add-songs">
+          <h4>Add songs from your library</h4>
+          <input id="album-song-search" type="search" placeholder="Search your published songs…" autocomplete="off">
+          <div id="album-available-songs" class="album-available-songs"><p class="muted">Loading songs…</p></div>
+          <button id="album-add-selected" class="button button-outline" type="button">Add selected songs</button>
+        </div>
 
         <p id="album-edit-status" class="message" role="status"></p>
 
@@ -473,6 +481,8 @@
 
     $("album-edit-form").addEventListener("submit", saveAlbumChanges);
     $("album-edit-cancel").addEventListener("click", closeEditor);
+    $("album-song-search").addEventListener("input", renderAvailableSongs);
+    $("album-add-selected").addEventListener("click", addSelectedSongs);
 
     return panel;
   }
@@ -520,6 +530,35 @@
     `).join("");
   }
 
+  function renderAvailableSongs() {
+    const root = $("album-available-songs");
+    if (!root) return;
+    const q = $("album-song-search").value.trim().toLowerCase();
+    const linked = new Set(editingTracks.map(track => String(track.song_id)));
+    const matches = availableSongs.filter(song => !linked.has(String(song.id)) &&
+      (!q || (String(song.title) + " " + String(song.artist)).toLowerCase().includes(q)));
+    root.innerHTML = matches.length ? matches.map(song =>
+      '<label class="album-library-song"><input type="checkbox" value="' + escapeHtml(song.id) + '">' +
+      '<span><strong>' + escapeHtml(song.title) + '</strong><small>' +
+      escapeHtml(song.artist || "Unknown artist") + '</small></span></label>'
+    ).join("") : '<p class="muted">No additional matching songs in your library.</p>';
+  }
+
+  function addSelectedSongs() {
+    const root = $("album-available-songs");
+    const ids = [...root.querySelectorAll('input[type="checkbox"]:checked')].map(input => String(input.value));
+    if (!ids.length) { editSay("Select at least one song to add.", true); return; }
+    ids.forEach(id => {
+      const song = availableSongs.find(item => String(item.id) === id);
+      if (song && !editingTracks.some(track => String(track.song_id) === id)) {
+        editingTracks.push({ song_id: song.id, title: song.title });
+      }
+    });
+    renderEditTracks();
+    renderAvailableSongs();
+    editSay(ids.length + " song(s) added to the draft tracklist. Save changes to apply.");
+  }
+
   async function openAlbumEditor(albumId) {
     if (!authorised || busy) return;
 
@@ -544,23 +583,15 @@
 
       if (rowsError) throw rowsError;
 
-      const songIds = (rows || []).map(row => row.song_id);
+      const { data: songs, error: songsError } = await db
+        .from("songs")
+        .select("id,title,artist,published")
+        .eq("published", true)
+        .order("title", { ascending: true });
 
-      let songs = [];
-
-      if (songIds.length) {
-        const { data, error } = await db
-          .from("songs")
-          .select("id,title")
-          .in("id", songIds);
-
-        if (error) throw error;
-        songs = data || [];
-      }
-
-      const songMap = new Map(
-        songs.map(song => [String(song.id), song])
-      );
+      if (songsError) throw songsError;
+      availableSongs = songs || [];
+      const songMap = new Map(availableSongs.map(song => [String(song.id), song]));
 
       editingAlbumId = albumId;
 
@@ -577,8 +608,10 @@
       $("album-edit-date").value = album.release_date || "";
       $("album-edit-cover").value = "";
 
+      $("album-song-search").value = "";
       editSay("");
       renderEditTracks();
+      renderAvailableSongs();
 
       const panel = $("album-edit-panel");
       panel.hidden = false;
@@ -877,13 +910,26 @@
         if (error) throw error;
       }
 
+      const existingIds = new Set((existingRows || []).map(row => String(row.song_id)));
+      const newRows = editingTracks
+        .filter(track => !existingIds.has(String(track.song_id)))
+        .map(track => ({
+          album_id: albumId,
+          song_id: track.song_id,
+          track_number: editingTracks.findIndex(item => String(item.song_id) === String(track.song_id)) + 1
+        }));
+
+      if (newRows.length) {
+        const { error } = await db.from("album_tracks").insert(newRows);
+        if (error) throw error;
+      }
+
       for (let i = 0; i < editingTracks.length; i++) {
         const { error } = await db
           .from("album_tracks")
           .update({ track_number: i + 1 })
           .eq("album_id", albumId)
           .eq("song_id", editingTracks[i].song_id);
-
         if (error) throw error;
       }
 
