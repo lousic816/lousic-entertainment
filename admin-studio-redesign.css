@@ -1,0 +1,58 @@
+/* Lousic Studio — clean admin workspace redesign */
+:root{--studio-blue:#176fe5;--studio-line:#dce5f1}
+.admin-body{background:#f3f6fb;color:#14243b;font-family:Inter,"DM Sans",system-ui,sans-serif}
+.admin-body .site-header{position:sticky;top:0;z-index:100;background:#0b1729;color:#fff;border-bottom:1px solid #243b5a;box-shadow:0 8px 28px #0b172915}
+.admin-body .site-header nav a{color:#dbeafe}
+.admin-wrap{width:min(1440px,100%);padding:28px clamp(14px,3vw,38px) 90px;margin:auto}
+.admin-wrap h1,.admin-wrap h2,.admin-wrap h3{letter-spacing:-.035em}
+.admin-wrap h1{font-size:clamp(28px,4vw,42px)}
+.admin-wrap h2{font-size:clamp(20px,2.5vw,27px)}
+.admin-wrap .eyebrow{color:#1976df;font-weight:800;letter-spacing:.16em}
+.admin-wrap .muted{color:#65758d}
+.admin-panel{border:1px solid var(--studio-line);border-radius:18px;background:#fff;box-shadow:0 8px 30px #142b4a0a;padding:clamp(16px,2.2vw,25px);margin-bottom:20px}
+.admin-wrap .button{border-radius:11px;min-height:42px;font-weight:750;transition:transform .18s,box-shadow .18s}
+.admin-wrap .button:hover{transform:translateY(-2px);box-shadow:0 8px 20px #176fe522}
+.admin-wrap .button-primary{background:linear-gradient(110deg,#176fe5,#25a4ee);border-color:transparent}
+.admin-wrap input:not([type=checkbox]):not([type=file]),.admin-wrap select,.admin-wrap textarea{border:1px solid #d4dfed;border-radius:11px;background:#f9fbfe;color:#172a44;padding:12px 13px;min-height:44px;width:100%;max-width:100%;outline:none}
+.admin-wrap input:focus,.admin-wrap select:focus,.admin-wrap textarea:focus{border-color:#2787ef;box-shadow:0 0 0 3px #2787ef1b}
+.admin-wrap label{font-weight:650;color:#344760;gap:7px}
+.admin-wrap .admin-side-nav{position:sticky;top:75px;z-index:40;display:flex;align-items:center;gap:7px;overflow-x:auto;white-space:nowrap;padding:10px;margin:0 0 22px;border:1px solid #dce5f1;border-radius:15px;background:#ffffffed;box-shadow:0 8px 24px #142b4a0b}
+.admin-wrap .admin-side-nav .nav-caption{display:none}
+.admin-wrap .admin-side-nav a{padding:9px 12px;border-radius:9px;color:#536780;font-size:12px;font-weight:750}
+.admin-wrap .admin-side-nav a:hover,.admin-wrap .admin-side-nav a.active{background:#e8f2ff;color:#1263c3}
+.admin-wrap .admin-sections-toggle{display:none}
+.admin-wrap .admin-columns{gap:18px;align-items:start}
+#analytics-panel .admin-columns:first-of-type{grid-template-columns:repeat(4,minmax(0,1fr))}
+#analytics-panel .admin-columns:first-of-type>.admin-panel{background:linear-gradient(145deg,#102544,#174b83);color:#fff;border:0;min-height:128px}
+#analytics-panel .admin-columns:first-of-type>.admin-panel .eyebrow{color:#9bcfff}
+#analytics-panel .admin-columns:first-of-type>.admin-panel h2{font-size:clamp(25px,3vw,34px);margin:12px 0 0}
+#analytics-panel .admin-columns:nth-of-type(2){grid-template-columns:repeat(2,minmax(0,1fr))}
+#albums-admin-panel{border-top:4px solid #2688ed}
+#admin-albums-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.album-admin-row{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:14px;border:1px solid #e0e8f2;border-radius:14px;background:#fbfdff}
+.album-admin-row>div:first-child{display:grid;grid-template-columns:64px minmax(0,1fr);align-items:center;column-gap:12px;min-width:0}
+.album-admin-row>div:first-child img{grid-row:span 2}
+.album-admin-row>div:first-child strong,.album-admin-row>div:first-child p{grid-column:2;overflow-wrap:anywhere}
+#album-edit-panel{border:2px solid #83bdf6;background:linear-gradient(180deg,#f7fbff,#fff)}
+#album-edit-panel[hidden]{display:none}
+#album-edit-form{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+#album-edit-form>label,#album-edit-form>h4,#album-edit-form>p,#album-edit-form>#album-edit-tracks,#album-edit-form>.album-add-songs,#album-edit-form>#album-edit-status,#album-edit-form>.link-row{grid-column:1/-1}
+#album-edit-tracks{gap:9px}
+#album-edit-tracks .manage-row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:12px;align-items:center;padding:12px;border:1px solid #dce6f2;border-radius:12px;background:#fff}
+#album-edit-tracks .link-row{display:flex;gap:6px}
+#album-edit-tracks .button{min-height:36px;padding:7px 11px}
+.album-add-songs{padding:16px;border:1px solid #d6e4f5;border-radius:14px;background:#f4f8fe}
+.album-add-songs h4{margin:0 0 10px}
+.album-add-songs>input{margin-bottom:10px}
+.album-available-songs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;max-height:260px;overflow:auto;margin:8px 0 12px}
+.album-library-song{display:flex!important;align-items:center;gap:10px;padding:10px;border:1px solid #dce6f2;border-radius:10px;background:#fff;cursor:pointer}
+.album-library-song input{width:17px;height:17px;accent-color:#176fe5}
+.album-library-song span{display:grid;min-width:0}
+.album-library-song strong{font-size:12px;overflow-wrap:anywhere}
+.album-library-song small{color:#72839a;font-size:11px}
+#login-panel{max-width:480px;margin:8vh auto}
+.admin-wrap .manage-row{border-color:#e2eaf3}
+.admin-wrap [hidden]{display:none!important}
+@media(max-width:850px){#analytics-panel .admin-columns:first-of-type{grid-template-columns:repeat(2,minmax(0,1fr))}#admin-albums-list{grid-template-columns:1fr}.admin-wrap .admin-side-nav{top:65px}}
+@media(max-width:620px){.admin-wrap{padding:16px 12px 70px}.admin-wrap .admin-side-nav{position:relative;top:auto;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));white-space:normal;max-height:190px;overflow:auto}.admin-wrap .admin-side-nav a{font-size:11px;padding:9px}.admin-wrap .admin-columns{grid-template-columns:1fr!important}#analytics-panel .admin-columns:first-of-type{grid-template-columns:repeat(2,minmax(0,1fr))!important}#analytics-panel .admin-columns:nth-of-type(2){grid-template-columns:1fr!important}#album-edit-form{grid-template-columns:1fr}#album-edit-tracks .manage-row{grid-template-columns:1fr}.album-available-songs{grid-template-columns:1fr}.album-admin-row{align-items:flex-start;flex-direction:column}.admin-wrap .dashboard-top{align-items:flex-start;flex-direction:column}}
+@media(prefers-reduced-motion:reduce){.admin-body *{scroll-behavior:auto!important;transition:none!important;animation:none!important}}
