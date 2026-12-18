@@ -813,12 +813,25 @@
         updateData.cover_path = newCoverPath;
       }
 
-      const { error: albumUpdateError } = await db
+      // Request the updated row back. Supabase can return no error when an
+      // UPDATE matches zero rows, so checking only "error" can show a false
+      // success message while leaving the old artist name in the database.
+      const { data: updatedAlbum, error: albumUpdateError } = await db
         .from("albums")
         .update(updateData)
-        .eq("id", albumId);
+        .eq("id", albumId)
+        .select("id,title,artist")
+        .single();
 
       if (albumUpdateError) throw albumUpdateError;
+
+      if (!updatedAlbum || String(updatedAlbum.id) !== String(albumId)) {
+        throw new Error("The album was not found or could not be updated. Please reload the album and try again.");
+      }
+
+      if (String(updatedAlbum.artist || "").trim() !== artist) {
+        throw new Error("The database did not confirm the new artist name. No success message was shown.");
+      }
 
       for (let i = 0; i < editingTracks.length; i++) {
         const track = editingTracks[i];
