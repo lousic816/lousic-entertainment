@@ -39,6 +39,8 @@
   <script defer src="admin-search.js"></script>
   <script defer src="admin-organization.js"></script>
   <script defer src="pwa-install.js"></script>
+  <link rel="stylesheet" href="mobile-navigation.css?v=1">
+  <script defer src="mobile-navigation.js?v=1"></script>
 </head>
 
 <body class="admin-body">
@@ -47,6 +49,7 @@
     <img class="brand-logo" src="icons/lousic.svg" alt="" width="46" height="46">
     <span>LOUSIC <small>STUDIO</small></span>
   </a>
+  <button class="mobile-menu-toggle" type="button" aria-label="Open navigation menu" aria-expanded="false"><span></span><span></span><span></span></button>
   <nav><button id="admin-theme-toggle" class="admin-theme-toggle" type="button">🌙 Dark mode</button><a href="index.html">View website ↗</a></nav>
 </header>
 
@@ -78,7 +81,8 @@
       <button id="logout-btn" class="button button-outline" type="button">Sign out</button>
     </div>
 
-    <nav class="admin-side-nav" aria-label="Admin sections"><span class="nav-caption">WORKSPACE</span><a href="#analytics-panel">Overview &amp; analytics</a><a href="#song-upload-panel">Upload music</a><a href="#albums-admin-panel">Albums &amp; EPs</a><a href="#submissions-panel">Artist submissions</a><a href="#releases-panel">Upcoming releases</a><span class="nav-caption">MANAGE</span><a href="#manage-list">Published songs</a><a href="#verified-artists-panel">Verified artists</a><a href="#homepage-manager">Homepage settings</a><a href="#problem-reports-panel">Visitor reports</a><a href="#release-subscribers-panel">Subscribers</a><a href="#admin-password-panel">Account security</a></nav>
+    <button class="admin-sections-toggle" type="button" aria-controls="admin-sections-menu" aria-expanded="false">☰ <span>Dashboard sections</span></button>
+    <nav class="admin-side-nav" id="admin-sections-menu" aria-label="Admin sections"><span class="nav-caption">WORKSPACE</span><a href="#analytics-panel">Overview &amp; analytics</a><a href="#song-upload-panel">Upload music</a><a href="#albums-admin-panel">Albums &amp; EPs</a><a href="#submissions-panel">Artist submissions</a><a href="#releases-panel">Upcoming releases</a><span class="nav-caption">MANAGE</span><a href="#manage-list">Published songs</a><a href="#verified-artists-panel">Verified artists</a><a href="#homepage-manager">Homepage settings</a><a href="#problem-reports-panel">Visitor reports</a><a href="#release-subscribers-panel">Subscribers</a><a href="#admin-password-panel">Account security</a></nav>
 
     <section class="admin-panel content-manager" id="admin-password-panel">
       <p class="eyebrow">ACCOUNT SECURITY</p>
