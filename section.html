@@ -70,8 +70,8 @@
 
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="config.js"></script>
-  <link rel="stylesheet" href="listener-auth.css?v=2">
-  <script defer src="listener-auth.js?v=2"></script>
+  <link rel="stylesheet" href="listener-auth.css?v=5">
+  <script defer src="listener-auth.js?v=7"></script>
   <script defer src="downloads.js"></script>
   <script defer src="app.js"></script>
   <script defer src="public-features.js"></script>
@@ -90,7 +90,9 @@
   <script defer src="period-charts.js?v=1"></script>
   <script defer src="pwa-install.js"></script>
   <link rel="stylesheet" href="mobile-navigation.css?v=1">
+  <link rel="stylesheet" href="mobile-bottom-navigation.css?v=1">
   <script defer src="mobile-navigation.js?v=1"></script>
+  <script defer src="mobile-bottom-navigation.js?v=1"></script>
 </head>
 
 <body class="section-page">
@@ -100,7 +102,6 @@
     <span>LOUSIC<small>ENTERTAINMENT</small></span>
   </a>
 
-  <button class="mobile-menu-toggle" type="button" aria-label="Open navigation menu" aria-expanded="false"><span></span><span></span><span></span></button>
 
   <nav>
     <a href="index.html">Home</a>
@@ -118,6 +119,12 @@
     <button type="button" id="theme-toggle" aria-label="Switch theme">🌙 Dark mode</button>
   </nav>
 </header>
+
+<nav class="lousic-bottom-nav" aria-label="Main navigation">
+  <a href="section.html?view=music" data-view="music"><span class="nav-icon" aria-hidden="true">♫</span><span>Music</span></a>
+  <a href="section.html?view=charts" data-view="charts"><span class="nav-icon" aria-hidden="true">▥</span><span>Charts</span></a>
+  <a href="section.html?view=submit" data-view="submit"><span class="nav-icon" aria-hidden="true">＋</span><span>Submit Song</span></a>
+</nav>
 
 <main>
   <section class="hero" id="hero-section">
