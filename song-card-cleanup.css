@@ -1,0 +1,25 @@
+/* Clean song cards: three primary actions and a compact overflow menu */
+.music-card .card-content{position:relative;padding-right:30px}
+.music-card .custom-player{margin-top:12px;padding:11px;background:var(--paper);border:1px solid var(--line);border-radius:10px}
+.music-card .song-action-row{display:flex;align-items:center;justify-content:flex-start;gap:8px;margin:0 0 11px}
+.music-card .song-action-row .player-play{width:42px;height:42px;min-width:42px;flex:0 0 42px;border-radius:50%;font-size:17px}
+.music-card .song-action-row .song-action-btn{display:inline-flex;align-items:center;justify-content:center;flex:1 1 0;min-width:0;min-height:42px;margin:0;padding:8px 10px;border-radius:9px;font-size:12px;white-space:nowrap}
+.music-card .player-progress{margin:0}
+.music-card .player-time{margin-top:5px}
+.music-card .song-more-menu{position:absolute;top:0;right:0;z-index:12}
+.music-card .song-more-menu>summary{display:grid;place-items:center;width:30px;height:32px;list-style:none;border:1px solid var(--line);border-radius:9px;background:var(--paper);color:var(--ink);font-size:23px;font-weight:700;line-height:1;cursor:pointer}
+.music-card .song-more-menu>summary::-webkit-details-marker{display:none}
+.music-card .song-more-menu[open]>summary{background:var(--blue);border-color:var(--blue);color:#fff}
+.music-card .song-more-content{position:absolute;top:38px;right:0;width:min(270px,calc(100vw - 54px));max-height:min(65vh,420px);overflow:auto;padding:13px;border:1px solid var(--line);border-radius:12px;background:var(--white);color:var(--ink);box-shadow:0 14px 38px rgba(0,0,0,.2)}
+.music-card .song-more-content .song-stats{margin:0 0 12px;font-size:11px;color:var(--muted)}
+.music-card .song-more-content .rating-panel,
+.music-card .song-more-content .song-rating,
+.music-card .song-more-content .rating-section{margin:10px 0}
+.music-card .song-more-content .link-row{display:flex;gap:12px;flex-wrap:wrap;margin-top:12px;padding-top:10px;border-top:1px solid var(--line)}
+.music-card .song-more-content .lyrics-panel{margin-top:12px;padding-top:10px;border-top:1px solid var(--line)}
+.music-card .song-more-content .open-now-playing{display:block;width:100%;margin-top:12px;padding:10px;border:1px solid var(--line);border-radius:8px;background:var(--paper);color:var(--ink);font-weight:700;text-align:left;cursor:pointer}
+@media(max-width:640px){
+  .music-card .card-content{padding-right:28px}
+  .music-card .song-action-row{gap:6px}
+  .music-card .song-action-row .song-action-btn{padding:8px 6px;font-size:11px}
+}
