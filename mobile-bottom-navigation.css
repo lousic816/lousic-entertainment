@@ -1,0 +1,21 @@
+/* LOUSIC — clean floating mobile navigation */
+.lousic-bottom-nav{display:none}
+@media(max-width:700px){
+  body:not(.admin-body){padding-bottom:94px!important}
+  .mobile-menu-toggle{display:none!important}
+  body:not(.admin-body) .site-header nav{display:none!important}
+  .lousic-bottom-nav{position:fixed!important;z-index:5000!important;left:50%!important;bottom:max(12px,env(safe-area-inset-bottom))!important;transform:translateX(-50%)!important;display:flex!important;align-items:center!important;justify-content:space-around!important;gap:4px!important;width:min(440px,calc(100% - 24px))!important;min-height:66px!important;padding:7px 9px!important;border:1px solid rgba(91,139,196,.28)!important;border-radius:20px!important;background:rgba(12,20,32,.96)!important;box-shadow:0 12px 38px rgba(0,0,0,.42)!important;backdrop-filter:blur(22px)!important;-webkit-backdrop-filter:blur(22px)!important}
+  .lousic-bottom-nav a,.lousic-bottom-nav .lousic-account-button{appearance:none!important;display:flex!important;flex:1 1 0!important;min-width:0!important;min-height:49px!important;flex-direction:column!important;align-items:center!important;justify-content:center!important;gap:4px!important;margin:0!important;padding:5px 2px!important;border:0!important;border-radius:13px!important;background:transparent!important;color:#aab8ca!important;font:600 10px/1.1 Inter,system-ui,sans-serif!important;text-align:center!important;text-decoration:none!important;white-space:nowrap!important;cursor:pointer!important}
+  .lousic-bottom-nav a:before,.lousic-bottom-nav a:after,.lousic-bottom-nav .lousic-account-button:before{display:none!important;content:none!important}
+  .lousic-bottom-nav .nav-icon{font-size:19px!important;line-height:1!important}
+  .lousic-bottom-nav a.is-active{background:#17365a!important;color:#fff!important}
+  .lousic-bottom-nav .lousic-account-button{background:#126de0!important;color:#fff!important}
+  body:not(.admin-body) main{padding-bottom:8px!important}
+  body:not(.admin-body) .album-grid{display:grid!important;grid-template-columns:minmax(0,1fr)!important;gap:13px!important}
+  body:not(.admin-body) .album-card{display:grid!important;grid-template-columns:104px minmax(0,1fr)!important;gap:12px!important;align-items:start!important;width:100%!important;min-width:0!important;padding:11px!important}
+  body:not(.admin-body) .album-cover{width:104px!important;max-width:104px!important;aspect-ratio:1!important;object-fit:cover!important}
+  body:not(.admin-body) .album-info,body:not(.admin-body) .album-tracklist,body:not(.admin-body) .album-tracks{min-width:0!important;max-width:100%!important}
+  body:not(.admin-body) .album-info h3{font-size:15px!important;line-height:1.3!important;overflow-wrap:anywhere!important}
+  body:not(.admin-body) .album-track{min-width:0!important;flex-wrap:wrap!important}
+}
+@media(max-width:360px){.lousic-bottom-nav{width:calc(100% - 16px)!important;bottom:max(8px,env(safe-area-inset-bottom))!important}.lousic-bottom-nav a,.lousic-bottom-nav .lousic-account-button{font-size:9px!important}body:not(.admin-body) .album-card{grid-template-columns:88px minmax(0,1fr)!important}body:not(.admin-body) .album-cover{width:88px!important;max-width:88px!important}}
