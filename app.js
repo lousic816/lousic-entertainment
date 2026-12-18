@@ -574,62 +574,41 @@
             </audio>
 
             <div class="custom-player">
-              <div class="player-controls">
-                <button
-                  type="button"
-                  class="player-play"
-                  aria-label="Play song">
-                  ▶
-                </button>
+              <div class="player-controls song-action-row">
+                <button type="button" class="player-play" aria-label="Play song">▶</button>
+                <button type="button" class="button button-light download-button song-action-btn">↓ Download</button>
+                <button type="button" class="share-btn share-button song-action-btn">↗ Share</button>
               </div>
-
-              <input
-                type="range"
-                class="player-progress"
-                min="0"
-                max="100"
-                value="0"
-                step="0.1"
-                aria-label="Song progress">
-
+              <input type="range" class="player-progress" min="0" max="100" value="0" step="0.1" aria-label="Song progress">
               <div class="player-time">
                 <span class="current-time">0:00</span>
                 <span class="total-time">0:00</span>
               </div>
             </div>
 
-            <p class="song-stats">
-              <span>▶ <span class="stream-count">${Number(s.stream_count || 0)}</span> streams</span>
-              ·
-              <span>↓ <span class="download-count">${Number(s.download_count || 0)}</span> downloads</span>
-            </p>
-
-            ${ratingMarkup(s, ratings)}
-
-            ${s.lyrics ? `
-              <details class="lyrics-panel">
-                <summary>View lyrics</summary>
-                <div class="lyrics-text">${escapeHtml(s.lyrics)}</div>
-              </details>
-            ` : ""}
-
-            <button
-              type="button"
-              class="button button-light download-button">
-              Download
-            </button>
-
-            <button
-              type="button"
-              class="share-btn share-button">
-              ↗ Share
-            </button>
-
-            <div class="link-row">
-              ${link(s.spotify || s.spotify_url, "Spotify")}
-              ${link(s.youtube || s.youtube_url, "YouTube")}
-              ${link(s.audiomack || s.audiomack_url, "Audiomack")}
-            </div>
+            <details class="song-more-menu">
+              <summary aria-label="More song options" title="More options">⋮</summary>
+              <div class="song-more-content">
+                <p class="song-stats">
+                  <span>▶ <span class="stream-count">${Number(s.stream_count || 0)}</span> streams</span>
+                  ·
+                  <span>↓ <span class="download-count">${Number(s.download_count || 0)}</span> downloads</span>
+                </p>
+                ${ratingMarkup(s, ratings)}
+                ${s.lyrics ? `
+                  <details class="lyrics-panel">
+                    <summary>View lyrics</summary>
+                    <div class="lyrics-text">${escapeHtml(s.lyrics)}</div>
+                  </details>
+                ` : ""}
+                <div class="link-row">
+                  ${link(s.spotify || s.spotify_url, "Spotify")}
+                  ${link(s.youtube || s.youtube_url, "YouTube")}
+                  ${link(s.audiomack || s.audiomack_url, "Audiomack")}
+                </div>
+                <div class="song-more-player-slot"></div>
+              </div>
+            </details>
           </div>
         </article>
       `).join("");
