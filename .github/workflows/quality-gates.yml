@@ -37,6 +37,9 @@ jobs:
       - name: Run JavaScript syntax checks
         run: npm run check:syntax
 
+      - name: Run sitemap unit tests
+        run: npm run test:seo
+
       - name: Run browser tests
         run: npm run test:e2e
 

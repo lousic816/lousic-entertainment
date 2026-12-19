@@ -1,0 +1,25 @@
+
+.seo-page{min-height:100vh;background:#080d17;color:#f5f7fb;padding:clamp(20px,5vw,64px);font-family:inherit}
+.seo-wrap{max-width:980px;margin:0 auto}
+.seo-brand{display:inline-flex;align-items:center;gap:12px;color:inherit;text-decoration:none;font-weight:800;letter-spacing:.12em}
+.seo-brand img{width:42px;height:42px}
+.seo-back{display:inline-block;margin:28px 0 18px;color:#9bbcff;text-decoration:none}
+.seo-hero{display:grid;grid-template-columns:minmax(180px,320px) 1fr;gap:clamp(24px,5vw,56px);align-items:center}
+.seo-art{width:100%;aspect-ratio:1;object-fit:cover;border-radius:22px;background:#172235;box-shadow:0 24px 70px #0008}
+.seo-overline{color:#8eafff;font-size:.75rem;letter-spacing:.18em;font-weight:700}
+.seo-hero h1{font-size:clamp(2rem,6vw,4.5rem);line-height:1.02;margin:.3em 0}
+.seo-artist{font-size:1.25rem;color:#b7c2d5}
+.seo-description,.seo-muted{color:#aab5c7;line-height:1.7}
+.seo-player{margin-top:24px}
+.seo-player audio{width:100%;max-width:560px}
+.seo-tag{display:inline-block;padding:6px 11px;border:1px solid #354763;border-radius:30px;color:#b9ceff}
+.seo-tracklist{padding-left:24px;line-height:2.1}
+.seo-tracklist li{padding:4px 0}
+.seo-tracklist a,.seo-content-link{color:inherit;text-decoration:none}
+.seo-tracklist a:hover,.seo-content-link:hover{color:#9bbcff}
+.seo-tracklist span{display:block;color:#9ca9bb;font-size:.9rem}
+.seo-lyrics{margin-top:24px;padding:16px;border:1px solid #2a3850;border-radius:12px;white-space:normal}
+.seo-status{color:#d4b7a0;padding:20px 0}
+.seo-footer{margin-top:70px;padding-top:20px;border-top:1px solid #253249;color:#8794a9;font-size:.85rem}
+.seo-detail-link{display:inline-block;margin-top:6px;color:#8eafff;font-size:.82rem;text-decoration:none}
+@media(max-width:640px){.seo-hero{grid-template-columns:1fr;gap:22px}.seo-art{max-width:280px}.seo-hero h1{font-size:2.5rem}}
