@@ -201,3 +201,9 @@ body.public-app-v4[data-theme="light"] .public-command-bar.next-toolbar .public-
  .public-command-bar.next-toolbar .public-search input{height:auto;min-height:0}
  body.search-active .public-command-bar.next-toolbar{top:0}
 }
+
+/* Search-engine-friendly public song and album links */
+.seo-content-link{color:inherit;text-decoration:none}
+.seo-content-link:hover{color:var(--accent,#8eafff)}
+.seo-detail-link{display:inline-block;margin-top:5px;color:var(--accent,#8eafff);font-size:.82rem;text-decoration:none}
+.seo-detail-link:hover{text-decoration:underline}
