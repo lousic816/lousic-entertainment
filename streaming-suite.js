@@ -67,9 +67,9 @@ function decorateSongs(){
  });
 }
 async function loadComments(songId,panel){
- const list=panel.querySelector(".streaming-comments-list");list.innerHTML='<p class="streaming-note">Loading approved comments…</p>';
+ const list=panel.querySelector(".streaming-comments-list");if(!db){list.innerHTML='<p class="streaming-note">Comments are unavailable right now.</p>';return}list.innerHTML='<p class="streaming-note">Loading approved comments…</p>';
  const {data,error}=await db.from("song_comments").select("id,display_name,body,created_at,parent_comment_id").eq("song_id",Number(songId)).eq("approved",true).order("created_at",{ascending:true}).limit(100);
- if(!db){list.innerHTML='<p class="streaming-note">Comments are unavailable right now.</p>';return}if(error){list.innerHTML='<p class="streaming-note">Comments are temporarily unavailable.</p>';return}
+ if(error){list.innerHTML='<p class="streaming-note">Comments are temporarily unavailable.</p>';return}
  list.innerHTML=data?.length?data.map(x=>'<article class="streaming-comment '+(x.parent_comment_id?"is-reply":"")+'"><div><strong>'+esc(x.display_name)+'</strong><time>'+new Date(x.created_at).toLocaleDateString()+'</time></div><p>'+esc(x.body)+'</p>'+(x.parent_comment_id?"":'<button type="button" data-comment-reply="'+x.id+'">Reply</button>')+'</article>').join(""):'<p class="streaming-note">No approved comments yet. Start the conversation.</p>';
 }
 async function openComments(songId,card){
@@ -92,7 +92,7 @@ function addPlayerOverlay(){
  overlay.querySelector("[data-player-speed]").addEventListener("change",e=>{const n=Number(e.target.value);localStorage.setItem("lousic-playback-speed",String(n));if(activeAudio)activeAudio.playbackRate=n});
  overlay.querySelector("[data-player-lyrics]").addEventListener("click",loadLyrics);
  overlay.querySelector("[data-player-share]").addEventListener("click",shareCurrent);
- overlay.querySelector("[data-player-queue]").addEventListener("click",()=>{const b=$(".player-extra button").find(x=>/up next/i.test(x.textContent));if(b)b.click()});
+ overlay.querySelector("[data-player-queue]").addEventListener("click",()=>{const b=$(".player-extra button").find(x=>/up next/i.test(x.textContent));if(b)b.click();else{const fallback=$("[data-add-queue]").length?null:null;const note=overlay.querySelector(".streaming-player-footnote");if(note)note.textContent="Use the Up Next control in the player bar to view your queue."}});
 }
 function getTrackCard(audio){return audio?.closest(".music-card,.album-track")}
 function syncPlayer(){
