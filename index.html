@@ -6,10 +6,10 @@
 <link rel="canonical" href="https://lousic816.github.io/lousic-entertainment/"><link rel="manifest" href="manifest.json"><link rel="icon" href="icons/lousic-favicon.svg">
 <title>Lousic Entertainment — Music without borders</title>
 <link rel="preconnect" href="https://oktaqblyphsgbmhxogfj.supabase.co">
-<link rel="stylesheet" href="artist-discovery-platform.css?v=2"><link rel="stylesheet" href="listener-auth.css?v=8"><link rel="stylesheet" href="lousic-next.css?v=1"><link rel="stylesheet" href="public-experience-v4.css?v=2">
+<link rel="stylesheet" href="artist-discovery-platform.css?v=2"><link rel="stylesheet" href="listener-auth.css?v=8"><link rel="stylesheet" href="lousic-next.css?v=1"><link rel="stylesheet" href="public-experience-v4.css?v=2"><link rel="stylesheet" href="streaming-suite.css?v=1">
 <script>try{if(!localStorage.getItem('lousic-theme'))localStorage.setItem('lousic-theme','dark')}catch(e){}</script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="config.js"></script>
-<script defer src="listener-auth.js?v=8"></script><script defer src="downloads.js"></script><script defer src="app.js?v=3"></script><script defer src="albums.js?v=3"></script><script defer src="public-features.js?v=3"></script><script defer src="artist-discovery-platform.js?v=1"></script><script defer src="platform-player.js?v=1"></script><script defer src="platform-extras.js?v=1"></script><script defer src="public-experience-v4.js?v=1"></script><script defer src="problem-reports.js"></script><script defer src="pwa-install.js"></script>
+<script defer src="listener-auth.js?v=8"></script><script defer src="downloads.js"></script><script defer src="app.js?v=3"></script><script defer src="albums.js?v=3"></script><script defer src="public-features.js?v=3"></script><script defer src="artist-discovery-platform.js?v=2"></script><script defer src="platform-player.js?v=1"></script><script defer src="platform-extras.js?v=2"></script><script defer src="public-experience-v4.js?v=1"></script><script defer src="streaming-suite.js?v=1"></script><script defer src="problem-reports.js"></script><script defer src="pwa-install.js"></script>
 </head>
 <body class="platform-v3 public-app-v4 next-experience">
 <div class="public-app-shell">
@@ -26,7 +26,7 @@
     </nav>
     <div class="rail-label rail-community-label">LOUSIC COMMUNITY</div>
     <nav class="public-rail-nav rail-secondary">
-      <a href="#upcoming"><b>◷</b><span>Coming soon</span></a>
+      <a href="#listener-stats"><b>◴</b><span>Listening stats</span></a><a href="#upcoming"><b>◷</b><span>Coming soon</span></a>
       <a href="#submit-music"><b>＋</b><span>Submit music</span></a>
       <a href="#report-problem"><b>?</b><span>Help &amp; support</span></a>
     </nav>
@@ -62,6 +62,6 @@
     </main>
   </div>
 </div>
-<nav class="public-mobile-nav" aria-label="Mobile navigation"><a class="active" href="#home"><b>⌂</b><span>Home</span></a><a href="#discover"><b>⌕</b><span>Explore</span></a><a href="#artists"><b>◉</b><span>Artists</span></a><a href="#library"><b>♡</b><span>My music</span></a><a href="#albums"><b>▣</b><span>Albums</span></a></nav>
+<nav class="public-mobile-nav" aria-label="Mobile navigation"><a class="active" href="#home"><b>⌂</b><span>Home</span></a><a href="#discover"><b>⌕</b><span>Explore</span></a><a href="#artists"><b>◉</b><span>Artists</span></a><a href="#library"><b>♡</b><span>My music</span></a><a href="#albums"><b>▣</b><span>Albums</span></a><a href="#listener-stats"><b>◴</b><span>Stats</span></a></nav>
 <aside id="platform-player" class="platform-player public-player" hidden aria-label="Music player"><div class="player-track"><img class="player-cover" src="icons/lousic.svg" alt=""><span><strong class="player-title">Choose a song</strong><small class="player-artist">Lousic Entertainment</small></span></div><div class="player-center"><div class="player-center-controls"><button type="button" aria-label="Previous track">‹</button><button class="player-master-toggle" type="button" aria-label="Play or pause">▶</button><button type="button" aria-label="Next track">›</button></div><div class="player-master-progress"><span class="player-current">0:00</span><input class="player-seek" type="range" min="0" max="100" value="0" step=".1" aria-label="Seek song"><span class="player-duration">0:00</span></div></div><div class="player-extra"><button type="button" onclick="document.getElementById('library').scrollIntoView({behavior:'smooth'})">♡ My music</button></div></aside>
 </body></html>
