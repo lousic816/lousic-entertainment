@@ -180,7 +180,6 @@
       "@type":"MusicAlbum",
       "name":title,
       "byArtist":{"@type":"MusicGroup","name":artist},
-      "albumProductionType":"StudioAlbum",
       "genre":album.genre || undefined,
       "datePublished":album.release_date || undefined,
       "image":image || undefined,
