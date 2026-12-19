@@ -7,7 +7,7 @@ const scripts = [...html.matchAll(/<script\b[^>]*\bsrc=["']([^"']+)["'][^>]*>/gi
   .map(match => match[1])
   .filter(src => !/^(https?:)?\/\//i.test(src));
 
-const files = [...new Set(scripts)].filter(src => !src.startsWith('data:'));
+const files = [...new Set([...scripts, 'seo-detail.js'])].filter(src => !src.startsWith('data:'));
 const missing = [];
 const invalid = [];
 
