@@ -5,7 +5,8 @@
   "description": "Lousic Entertainment website quality checks",
   "scripts": {
     "check:syntax": "node scripts/check-syntax.js",
-    "test:e2e": "playwright test"
+    "test:e2e": "playwright test",
+    "test:seo": "node --test tests/seo-sitemap.test.js"
   },
   "devDependencies": {
     "@playwright/test": "1.56.1"
