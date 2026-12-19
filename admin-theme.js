@@ -3,7 +3,7 @@
   const button = document.getElementById("admin-theme-toggle");
   if (!button) return;
   const key = "lousic-admin-theme";
-  let theme = "light";
+  let theme = "dark";
   try { theme = localStorage.getItem(key) || "light"; } catch (_) {}
   function apply(value) {
     theme = value === "dark" ? "dark" : "light";
