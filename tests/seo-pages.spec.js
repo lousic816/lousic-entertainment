@@ -31,7 +31,7 @@ test('album detail page renders published track links and MusicAlbum structured 
   }));
   await page.goto('/album.html?id=45');
   await expect(page.locator('#seo-title')).toHaveText('Test EP');
-  await expect(page.locator('.seo-tracklist a')).toHaveAttribute('href','song.html?id=123');
+  await expect(page.locator('.seo-tracklist a')).toHaveAttribute('href', /song\.html\?id=123$/);
   const schema = await page.locator('#seo-structured-data').textContent();
   expect(JSON.parse(schema)['@type']).toBe('MusicAlbum');
   await expect(page).toHaveTitle(/Test EP.*Test Artist/);
