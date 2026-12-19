@@ -153,3 +153,36 @@ body.public-app-v4 a{color:inherit;text-decoration:none}
 }
 @media(max-width:380px){.public-mobile-mark strong{display:none}.public-command-bar{gap:7px}.public-search input{font-size:9px!important}.public-command-actions .lousic-account-button{max-width:67px}.welcome-copy h1{font-size:47px}}
 @media(prefers-reduced-motion:reduce){.public-app-v4 *{scroll-behavior:auto!important;transition:none!important;animation:none!important}}
+
+
+body.public-app-v4[data-theme="light"]{--v4-bg:#f2f5f9;--v4-panel:#fff;--v4-panel2:#edf3f9;--v4-line:#dce5ef;--v4-text:#14243a;--v4-muted:#687d95;background:#f2f5f9;color:#14243a;background-image:radial-gradient(ellipse at 80% -20%,#d8e9fa 0,transparent 34%)}
+body.public-app-v4[data-theme="light"] .public-rail{background:#fff;border-color:#dce5ef}
+body.public-app-v4[data-theme="light"] .public-rail-brand,body.public-app-v4[data-theme="light"] .public-footer-brand{color:#14243a}
+body.public-app-v4[data-theme="light"] .public-rail-nav a{color:#526780}
+body.public-app-v4[data-theme="light"] .public-rail-nav a.active{background:#e8f2ff;border-color:#d0e2f6;color:#14528e}
+body.public-app-v4[data-theme="light"] .public-rail-nav a.active b{color:#176bb4}
+body.public-app-v4[data-theme="light"] .public-command-bar{background:#ffffffed;border-color:#dce5ef}
+body.public-app-v4[data-theme="light"] .public-breadcrumb b{color:#29415e}
+body.public-app-v4[data-theme="light"] .public-search{background:#f5f8fc;border-color:#d6e1ec}
+body.public-app-v4[data-theme="light"] .public-search input{color:#172b45!important}
+body.public-app-v4[data-theme="light"] .public-search input::placeholder{color:#788ba2}
+body.public-app-v4[data-theme="light"] .public-search kbd{border-color:#d5e0ec;color:#788ba2}
+body.public-app-v4[data-theme="light"] .public-command-actions #theme-toggle{background:#f1f6fb;border-color:#d3e0ed;color:#34516e}
+body.public-app-v4[data-theme="light"] .welcome-copy h1,body.public-app-v4[data-theme="light"] .public-section-heading h2,body.public-app-v4[data-theme="light"] .submit-copy h2,body.public-app-v4[data-theme="light"] .public-support-section h2{color:#14243a}
+body.public-app-v4[data-theme="light"] .welcome-description,body.public-app-v4[data-theme="light"] .public-section-heading>div>p:last-child,body.public-app-v4[data-theme="light"] .submit-copy>p:not(.public-overline),body.public-app-v4[data-theme="light"] .public-support-section>div:first-child>p:last-child{color:#637890}
+body.public-app-v4[data-theme="light"] .welcome-art{background:linear-gradient(140deg,#dcecff,#f5f9ff 62%,#dceafa);border-color:#c9dced}
+body.public-app-v4[data-theme="light"] .welcome-art-label{color:#526e8b}
+body.public-app-v4[data-theme="light"] .public-content-section,body.public-app-v4[data-theme="light"] .public-welcome,body.public-app-v4[data-theme="light"] .public-featured-block,body.public-app-v4[data-theme="light"] .public-submit-section{border-color:#dce5ef}
+body.public-app-v4[data-theme="light"] .public-app-v4 .music-card,body.public-app-v4[data-theme="light"] .music-card{background:#fff;border-color:#dce5ef;color:#14243a}
+body.public-app-v4[data-theme="light"] .music-card h3{color:#14243a}
+body.public-app-v4[data-theme="light"] .music-card .muted{color:#6d8097}
+body.public-app-v4[data-theme="light"] .ranking-panel,body.public-app-v4[data-theme="light"] .library-panel,body.public-app-v4[data-theme="light"] .submission-panel{background:#fff;border-color:#dce5ef;color:#14243a}
+body.public-app-v4[data-theme="light"] .platform-form label{color:#405772}
+body.public-app-v4[data-theme="light"] .platform-form input,body.public-app-v4[data-theme="light"] .platform-form select,body.public-app-v4[data-theme="light"] .platform-form textarea{background:#f7fafd;color:#172b45;border-color:#d2dfeb}
+body.public-app-v4[data-theme="light"] .public-mobile-nav{background:#ffffffed;border-color:#dce5ef}
+body.public-app-v4[data-theme="light"] .public-mobile-nav a{color:#71839a}
+body.public-app-v4[data-theme="light"] .public-mobile-nav a.active{color:#176bb4}
+body.public-app-v4[data-theme="light"] .public-player{background:#fffF!important;border-color:#d4e0ed!important}
+body.public-app-v4[data-theme="light"] .public-player .player-title{color:#172b45}
+body.public-app-v4[data-theme="light"] .public-player .player-artist{color:#6d8097}
+@media(max-width:760px){body.public-app-v4[data-theme="light"] .public-command-bar{background:#ffffffed}body.public-app-v4[data-theme="light"] .public-mobile-mark{color:#172b45}}
