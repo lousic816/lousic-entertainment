@@ -73,3 +73,5 @@ body.public-app-v4[data-theme="light"] .streaming-stat strong{color:#172b45}
 body.public-app-v4[data-theme="light"] .streaming-artist-metrics span{background:#f2f7fd;border-color:#d2e0ef}
 @media(max-width:700px){.streaming-stats-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.streaming-stats-lists{grid-template-columns:1fr}.streaming-chart-controls>span{width:100%;margin-left:0}.streaming-player-sheet{padding:14px}.streaming-player-art-wrap{width:min(62vw,245px);margin:10px auto}.streaming-player-meta h2{font-size:20px}.streaming-player-tools{gap:6px}.streaming-player-tools label{width:100%;grid-template-columns:auto 1fr;align-items:center}.streaming-player-tools select{width:100%}.streaming-player-overlay{padding:8px}}
 @media(prefers-reduced-motion:reduce){.streaming-player-orbit{animation:none}}
+
+.platform-player .player-track[role="button"]{cursor:pointer}.platform-player .player-track[role="button"]:focus-visible{outline:2px solid #55baff;outline-offset:4px;border-radius:10px}
