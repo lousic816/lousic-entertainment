@@ -186,3 +186,18 @@ body.public-app-v4[data-theme="light"] .public-player{background:#fffF!important
 body.public-app-v4[data-theme="light"] .public-player .player-title{color:#172b45}
 body.public-app-v4[data-theme="light"] .public-player .player-artist{color:#6d8097}
 @media(max-width:760px){body.public-app-v4[data-theme="light"] .public-command-bar{background:#ffffffed}body.public-app-v4[data-theme="light"] .public-mobile-mark{color:#172b45}}
+
+
+/* Compatibility with the existing expanding search experience */
+.public-command-bar.next-toolbar .public-search{max-width:540px;flex:1;border:1px solid #2b4059;border-radius:9px;background:#111f31}
+.public-command-bar.next-toolbar .public-search input{height:auto;min-height:0;padding:0;border:0;background:transparent;color:#f4f8ff;box-shadow:none}
+.public-command-bar.next-toolbar .public-search .search-symbol{position:static}
+.public-command-bar.next-toolbar .icon-button{font-size:0}
+.public-command-bar.next-toolbar .icon-button:after{content:"◐";font-size:17px}
+body.public-app-v4[data-theme="light"] .public-command-bar.next-toolbar .public-search{background:#f5f8fc;border-color:#d6e1ec}
+body.public-app-v4[data-theme="light"] .public-command-bar.next-toolbar .public-search input{color:#172b45}
+@media(max-width:760px){
+ .public-command-bar.next-toolbar .public-search{max-width:none;min-width:0}
+ .public-command-bar.next-toolbar .public-search input{height:auto;min-height:0}
+ body.search-active .public-command-bar.next-toolbar{top:0}
+}
