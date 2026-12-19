@@ -3,9 +3,9 @@ const path = require('node:path');
 
 const root = path.resolve(__dirname, '..');
 const html = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
-const scripts = [...html.matchAll(/<script\\b[^>]*\\bsrc=["']([^"']+)["'][^>]*>/gi)]
+const scripts = [...html.matchAll(/<script\b[^>]*\bsrc=["']([^"']+)["'][^>]*>/gi)]
   .map(match => match[1])
-  .filter(src => !/^(https?:)?\\/\\//i.test(src));
+  .filter(src => !/^(https?:)?\/\//i.test(src));
 
 const files = [...new Set(scripts)].filter(src => !src.startsWith('data:'));
 const missing = [];
