@@ -299,7 +299,12 @@
         activeAudio = audio;
 
         try {
-          if (audio.networkState === HTMLMediaElement.NETWORK_EMPTY) audio.load();
+          // Let the browser start the media request as part of this user gesture.
+          // Calling load() immediately before play() can interrupt startup on mobile browsers.
+          if (!audio.currentSrc && !audio.src) {
+            throw new DOMException("This release has no audio source.", "NotSupportedError");
+          }
+          audio.playsInline = true;
           await audio.play();
         } catch (error) {
           console.error("Playback error:", error);
@@ -310,9 +315,13 @@
             message.setAttribute("role", "status");
             card.querySelector(".custom-player")?.appendChild(message);
           }
-          message.textContent = error.name === "NotSupportedError"
-            ? "This audio file format or link cannot be played."
-            : "Could not play this song. Please try again.";
+          message.textContent = error.name === "NotAllowedError"
+            ? "Your browser blocked playback. Tap Play again and check your media permissions."
+            : error.name === "NotSupportedError"
+              ? "This release has no playable audio source or uses an unsupported format."
+              : error.name === "AbortError"
+                ? "The audio request was interrupted. Please tap Play to try again."
+                : "Could not start this song. Check your connection and try again.";
         }
       } else {
         audio.pause();
@@ -357,7 +366,14 @@
       const message = card.querySelector(".playback-error") || document.createElement("p");
       message.className = "playback-error";
       message.setAttribute("role", "status");
-      message.textContent = "This song could not be loaded. The audio file may be unavailable.";
+      const code = audio.error?.code;
+      message.textContent = code === 2
+        ? "A network problem stopped this song from loading. Check your connection and try again."
+        : code === 3
+          ? "This audio file could not be decoded. The uploaded file may be damaged."
+          : code === 4
+            ? "This audio format or file address is not supported."
+            : "This song could not be loaded. Please try again.";
       if (!message.parentNode) card.querySelector(".custom-player")?.appendChild(message);
       console.error("Audio element error:", audio.error?.code, audio.currentSrc);
     });
