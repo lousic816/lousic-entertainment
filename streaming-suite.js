@@ -21,10 +21,10 @@ function addStatsSection(){
 function renderStats(){
  const root=$("#streaming-stats-content"),lists=$("#streaming-stats-lists");if(!root||!lists)return;
  statsHistory=read(HISTORY).filter(x=>x&&x.playedAt&&Number.isFinite(new Date(x.playedAt).getTime()));
- const now=Date.now(),week=statsHistory.filter(x=>now-new Date(x.playedAt).getTime()<=7*86400000),month=statsHistory.filter(x=>{const d=new Date(x.playedAt),n=new Date();return d.getFullYear()===n.getFullYear()&&d.getMonth()===n.getMonth()});
+ const now=Date.now(),today=statsHistory.filter(x=>new Date(x.playedAt).toDateString()===new Date().toDateString()),week=statsHistory.filter(x=>now-new Date(x.playedAt).getTime()<=7*86400000),month=statsHistory.filter(x=>{const d=new Date(x.playedAt),n=new Date();return d.getFullYear()===n.getFullYear()&&d.getMonth()===n.getMonth()});
  const minutes=Math.round(statsHistory.reduce((n,x)=>n+Math.max(0,Number(x.seconds)||0),0)/60);
  const stat=(label,value,note)=>'<article class="streaming-stat"><small>'+label+'</small><strong>'+value+'</strong><span>'+note+'</span></article>';
- root.innerHTML=stat("Listening sessions",statsHistory.length.toLocaleString(),"Recorded on this device")+stat("Last 7 days",week.length.toLocaleString(),"Listening sessions")+stat("This month",month.length.toLocaleString(),"Listening sessions")+stat("Time tracked",minutes+" min","Based on active listening time");
+ root.innerHTML=stat("Today",today.length.toLocaleString(),"Listening sessions")+stat("Last 7 days",week.length.toLocaleString(),"Listening sessions")+stat("This month",month.length.toLocaleString(),"Listening sessions")+stat("Time tracked",minutes+" min","Based on active listening time");
  const count=key=>{const m=new Map();statsHistory.forEach(x=>{const v=String(x[key]||"Unknown");m.set(v,(m.get(v)||0)+1)});return [...m].sort((a,b)=>b[1]-a[1]).slice(0,5)};
  const list=(title,items)=>'<article class="streaming-stat-list"><h3>'+title+'</h3>'+(items.length?items.map((x,i)=>'<p><b>'+String(i+1).padStart(2,"0")+'</b><span>'+esc(x[0])+'</span><small>'+x[1]+' plays</small></p>').join(""):'<p class="stats-empty">Start listening to build your list.</p>')+'</article>';
  lists.innerHTML=list("Most played songs",count("title"))+list("Top artists",count("artist"))+list("Favourite genres",count("genre"));
