@@ -1,0 +1,147 @@
+/* Lousic Entertainment — complete mixed-design refresh */
+:root{--brand-blue:#1677f8;--brand-cyan:#48c8ff;--brand-ink:#07111f;--brand-panel:#101d30;--brand-line:#263c58;--brand-muted:#91a6c1}
+html{scroll-behavior:smooth;scroll-padding-top:100px}
+body.public-app-v4.next-experience{background:#070e19!important;color:#edf5ff!important;background-image:radial-gradient(ellipse at 72% -12%,#16477b55,transparent 38%),radial-gradient(ellipse at 4% 42%,#0b2b4b33,transparent 36%)!important;font-family:Manrope,system-ui,sans-serif}
+.public-rail{width:220px!important;padding:22px 14px 16px!important;background:linear-gradient(180deg,#0c192a,#08111e)!important;border-right:1px solid #233b57!important}
+.public-rail-brand{padding:4px 8px 28px!important;letter-spacing:.07em!important}
+.public-rail-brand img{width:42px!important;height:42px!important}
+.public-rail-nav{gap:7px!important}
+.public-rail-nav a{padding:12px 13px!important;border-radius:12px!important;color:#9bb0ca!important;font-size:12px!important}
+.public-rail-nav a.active{background:linear-gradient(105deg,#1459a5,#12375e)!important;border:1px solid #2b6eb4!important;box-shadow:0 8px 22px #005ed022,inset 3px 0 #55c9ff!important;color:#fff!important}
+.public-rail-nav a b{color:#71baff!important}
+.rail-label{color:#5e83aa!important}
+.rail-bottom{border-color:#203650!important}
+.rail-bottom a{color:#9bb5d3!important}
+.public-app-main{margin-left:220px!important}
+.public-command-bar{height:74px!important;padding:0 clamp(18px,3vw,42px)!important;background:#081321eF!important;border-color:#203650!important;backdrop-filter:blur(20px)}
+.public-breadcrumb{color:#7794b4!important}
+.public-breadcrumb b{color:#eaf4ff!important}
+.public-search{height:44px!important;max-width:680px!important;border-radius:14px!important;background:#111f32!important;border-color:#2b4565!important}
+.public-search:focus-within{border-color:#3b9bff!important;box-shadow:0 0 0 4px #1478ed22!important}
+.public-search input{color:#f4f8ff!important}
+.public-search input::placeholder{color:#8198b5!important}
+.public-search kbd{border-color:#35516f!important;color:#8da9c9!important}
+.public-command-actions #theme-toggle{border-radius:12px!important;background:#142944!important;border-color:#2c4b70!important;color:#eaf5ff!important}
+.public-stage{max-width:1600px!important;padding:0 clamp(18px,4vw,58px) 125px!important}
+.public-welcome{min-height:430px!important;grid-template-columns:1.08fr .92fr!important;gap:30px!important;padding:46px 0 38px!important;border-color:#203650!important}
+.public-overline{color:#75c6ff!important;letter-spacing:.16em!important}
+.public-overline i{background:#43c8ff!important;box-shadow:0 0 14px #43c8ff99!important}
+.welcome-copy h1{font-size:clamp(48px,5.5vw,78px)!important;letter-spacing:-.07em!important}
+.welcome-copy h1 em,.public-section-heading h2 em,.submit-copy h2 em{color:#54c8ff!important}
+.welcome-description{color:#a9bdd4!important;max-width:480px!important}
+.welcome-primary{border-radius:12px!important;background:linear-gradient(105deg,#126cf0,#20a8ff)!important;color:white!important;box-shadow:0 10px 26px #0877f544!important;transition:transform .2s,box-shadow .2s}
+.welcome-primary:hover{transform:translateY(-2px);box-shadow:0 14px 30px #0877f566!important}
+.welcome-secondary{color:#c7d8ec!important}
+.welcome-footnote{color:#7192b5!important}
+.welcome-art{min-height:330px!important;border-radius:26px!important;border-color:#2a5279!important;background:radial-gradient(circle at 50% 42%,#174c80,#0c2038 55%,#091523)!important;box-shadow:0 28px 70px #0006,inset 0 1px #ffffff12!important}
+.welcome-art-core{background:radial-gradient(circle,#2169a5,#0a1a2d 72%)!important;border-color:#65c7ff99!important;box-shadow:0 0 80px #159aff55,inset 0 0 30px #8bdcff22!important}
+.welcome-art-ring{border-color:#4dbbff66!important}
+.ring-two{border-color:#287fca44!important}
+.welcome-art-label{color:#a8c9e9!important}
+.welcome-art-number{color:#63caff!important}
+.public-featured-block,.public-content-section,.public-submit-section{border-color:#203650!important}
+.section-utility,.section-side-label{color:#7592b2!important}
+.public-content-section{padding:58px 0!important}
+.public-section-heading{margin-bottom:23px!important}
+.public-section-heading h2{color:#f2f7ff!important;font-size:clamp(30px,3.8vw,46px)!important}
+.public-section-heading>div>p:last-child{color:#9bb0c8!important}
+.public-app-v4 .music-grid{grid-template-columns:repeat(auto-fill,minmax(185px,1fr))!important;gap:16px!important}
+.public-app-v4 .music-card{display:flex!important;flex-direction:column!important;min-width:0!important;padding:11px!important;border:1px solid #263f5e!important;border-radius:17px!important;background:linear-gradient(155deg,#142741,#0d1929)!important;color:#edf5ff!important;box-shadow:0 12px 28px #0003!important;transition:transform .22s,border-color .22s,box-shadow .22s!important}
+.public-app-v4 .music-card:hover{transform:translateY(-5px)!important;border-color:#4298e8!important;box-shadow:0 18px 34px #0005!important}
+.public-app-v4 .music-card .cover{aspect-ratio:1!important;border-radius:12px!important;margin:0 0 10px!important;background:#1a3553!important}
+.public-app-v4 .music-card .card-content{padding:3px 2px!important}
+.public-app-v4 .music-card h3{color:#f4f8ff!important;font-size:14px!important}
+.public-app-v4 .music-card .muted{color:#9db2cc!important;font-size:11px!important}
+.public-app-v4 .music-card .seo-detail-link{color:#69baff!important;font-size:10px!important}
+.public-app-v4 .music-card .genre-label{background:#15385c!important;color:#8dd3ff!important;border-radius:20px!important}
+.public-app-v4 .custom-player{margin-top:auto!important;padding-top:12px!important}
+.public-app-v4 .player-play{width:39px!important;height:39px!important;border-radius:50%!important;background:linear-gradient(135deg,#0877f5,#29b4ff)!important;box-shadow:0 6px 18px #0b78e955!important}
+.public-app-v4 .song-action-btn{border-radius:9px!important;background:#172d49!important;border-color:#315477!important;color:#d8eaff!important}
+.public-app-v4 .player-progress{accent-color:#39baff!important}
+.public-app-v4 .player-time,.public-app-v4 .song-stats{color:#8ea8c5!important}
+.public-app-v4 .song-more-content{background:#0b1726!important;border-color:#2b4665!important;color:#dceaff!important}
+.public-app-v4 .artist-grid{grid-template-columns:repeat(auto-fill,minmax(145px,1fr))!important;gap:16px!important}
+.public-app-v4 .artist-tile{border:1px solid #263f5e!important;border-radius:17px!important;background:linear-gradient(160deg,#142741,#0d1929)!important;padding:12px!important;text-align:left!important}
+.public-app-v4 .artist-tile:hover{background:#183453!important}
+.public-app-v4 .artist-tile img,.public-app-v4 .artist-tile .artist-avatar-fallback{width:100%!important;aspect-ratio:1!important;border-radius:12px!important;margin:0 0 10px!important}
+.public-app-v4 .artist-tile strong,.public-app-v4 .artist-tile small{padding:0 3px!important;color:#edf5ff!important}
+.public-app-v4 .artist-tile small{color:#9bb1cb!important}
+.public-app-v4 .album-grid{grid-template-columns:repeat(auto-fill,minmax(180px,1fr))!important;gap:16px!important}
+.public-app-v4 .album-card{border:1px solid #263f5e!important;border-radius:17px!important;background:linear-gradient(155deg,#142741,#0d1929)!important;color:#edf5ff!important;padding:11px!important}
+.public-app-v4 .album-cover{border-radius:12px!important}
+.public-app-v4 .album-info h3{color:#f2f7ff!important}
+.public-app-v4 .album-info p,.public-app-v4 .album-track{color:#9db2cc!important}
+.public-app-v4 .album-track{border-color:#29425f!important}
+.public-app-v4 .album-share-button,.public-app-v4 .album-download-button{border-radius:9px!important;background:#172d49!important;border-color:#315477!important;color:#dcecff!important}
+.public-app-v4 .ranking-panel,.public-app-v4 .library-panel,.public-app-v4 .submission-panel{border:1px solid #294563!important;border-radius:17px!important;background:#101f32!important;color:#eaf3ff!important}
+.public-app-v4 .ranking-row{background:#142943!important;border-color:#2a4565!important;color:#eaf3ff!important;border-radius:12px!important}
+.public-app-v4 .ranking-row small{color:#9db2cc!important}
+.public-submit-section{gap:30px!important}
+.public-app-v4 .submission-panel{padding:20px!important}
+.public-app-v4 .platform-form label{color:#bfd0e4!important}
+.public-app-v4 .platform-form input,.public-app-v4 .platform-form select,.public-app-v4 .platform-form textarea{background:#0a1727!important;border-color:#304b6c!important;color:#f0f6ff!important;border-radius:10px!important}
+.public-app-v4 .platform-form input:focus,.public-app-v4 .platform-form select:focus,.public-app-v4 .platform-form textarea:focus{outline:2px solid #1b8fff55!important;border-color:#39aaff!important}
+.public-support-section{border-color:#203650!important}
+.public-footer{border-color:#203650!important;color:#8299b4!important}
+.public-footer-brand{color:#f1f7ff!important}
+.public-mobile-nav{background:#091523f2!important;border-color:#263e5a!important;backdrop-filter:blur(20px)!important}
+.public-mobile-nav a{color:#8fa8c5!important}
+.public-mobile-nav a.active{color:#69c6ff!important}
+.public-player{background:#0d1b2df2!important;border-color:#2b4665!important;color:#f1f7ff!important;box-shadow:0 -12px 36px #0006!important;backdrop-filter:blur(20px)!important}
+.public-player .player-title{color:#f4f8ff!important}
+.public-player .player-artist,.public-player .player-current,.public-player .player-duration{color:#9cb2cc!important}
+.public-player .player-master-toggle{background:linear-gradient(135deg,#0877f5,#29b4ff)!important;color:white!important;box-shadow:0 7px 18px #0877f555!important}
+.public-player .player-center-controls button{color:#d7eaff!important}
+.public-player .player-master-progress input{accent-color:#36b9ff!important}
+.public-player .player-extra button{background:#17304c!important;border:1px solid #315477!important;color:#dcecff!important;border-radius:9px!important}
+.playback-error,.audio-error{display:block!important;color:#ffb4b4!important;font-size:11px!important;line-height:1.5!important}
+#streaming-player-overlay .streaming-player-sheet{border-radius:24px!important;border-color:#315a82!important}
+@media(min-width:1500px){.public-app-v4 .music-grid{grid-template-columns:repeat(5,minmax(0,1fr))!important}}
+@media(max-width:900px){.public-rail{width:190px!important}.public-app-main{margin-left:190px!important}.public-stage{padding-left:22px!important;padding-right:22px!important}.public-welcome{min-height:390px!important}.welcome-art{min-height:280px!important}}
+@media(max-width:700px){
+ .public-rail{display:none!important}.public-app-main{margin-left:0!important}
+ .public-command-bar{height:auto!important;min-height:66px!important;top:0!important;padding:10px 14px!important;gap:10px!important}
+ .public-breadcrumb{display:none!important}.public-mobile-mark{display:flex!important;align-items:center;gap:7px;color:#f1f7ff;font:800 12px 'Space Grotesk';white-space:nowrap}
+ .public-mobile-mark img{width:29px;height:29px}
+ .public-search{height:42px!important;min-width:0!important;max-width:none!important}
+ .public-search kbd{display:none!important}.public-command-actions{gap:6px!important}
+ .public-command-actions #theme-toggle{width:36px;height:36px;padding:0!important}
+ .public-stage{padding:0 15px 150px!important}
+ .public-welcome{grid-template-columns:1fr!important;min-height:0!important;gap:20px!important;padding:34px 0 27px!important}
+ .welcome-copy h1{font-size:clamp(43px,12vw,62px)!important}
+ .welcome-description{font-size:12px!important;line-height:1.7!important;margin:16px 0 20px!important}
+ .welcome-footnote{margin-top:27px!important;gap:12px!important;font-size:8px!important}
+ .welcome-art{min-height:190px!important;max-width:none!important;border-radius:19px!important}
+ .welcome-art-core{width:105px!important;height:105px!important}.welcome-art-core img{width:60px!important;height:60px!important}
+ .welcome-art-ring{width:180px!important;height:180px!important}.ring-two{width:230px!important;height:230px!important}
+ .public-content-section{padding:43px 0!important}
+ .public-section-heading{align-items:start!important;flex-direction:column!important;gap:9px!important;margin-bottom:17px!important}
+ .public-section-heading h2{font-size:32px!important}.section-side-label{text-align:left!important}
+ .public-app-v4 .music-grid{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:10px!important}
+ .public-app-v4 .music-card{padding:8px!important;border-radius:13px!important}
+ .public-app-v4 .music-card .cover{border-radius:9px!important}
+ .public-app-v4 .music-card h3{font-size:12px!important}
+ .public-app-v4 .music-card .muted{font-size:10px!important}
+ .public-app-v4 .player-play{width:34px!important;height:34px!important;flex-basis:34px!important}
+ .public-app-v4 .song-action-btn{padding:7px!important;font-size:9px!important}
+ .public-app-v4 .artist-grid,.public-app-v4 .album-grid{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:10px!important}
+ .public-app-v4 .artist-tile,.public-app-v4 .album-card{padding:8px!important;border-radius:13px!important}
+ .public-submit-section{grid-template-columns:1fr!important;gap:18px!important;padding:45px 0!important}
+ .public-app-v4 .platform-form{grid-template-columns:1fr!important}
+ .public-app-v4 .platform-form .wide{grid-column:1!important}
+ .public-mobile-nav{display:flex!important;justify-content:space-around!important;gap:0!important;bottom:0!important;padding:7px 3px max(7px,env(safe-area-inset-bottom))!important}
+ .public-mobile-nav a{min-width:0!important;flex:1!important;gap:3px!important;font-size:9px!important}
+ .public-player{bottom:61px!important;min-height:65px!important;padding:7px 10px!important;grid-template-columns:minmax(0,1fr) auto!important;gap:8px!important}
+ .public-player .player-track{min-width:0!important;gap:8px!important}
+ .public-player .player-cover{width:42px!important;height:42px!important}
+ .public-player .player-title{font-size:10px!important}.public-player .player-artist{font-size:9px!important}
+ .public-player .player-center{max-width:none!important;flex:0 0 auto!important}
+ .public-player .player-center-controls{gap:7px!important}
+ .public-player .player-center-controls button:not(.player-master-toggle){display:none!important}
+ .public-player .player-master-toggle{width:39px!important;height:39px!important}
+ .public-player .player-master-progress{display:none!important}.public-player .player-extra{display:none!important}
+ .public-app-v4 .ranking-row{grid-template-columns:26px 40px minmax(0,1fr) auto!important;gap:8px!important}
+ .public-app-v4 .ranking-row img{width:40px!important;height:40px!important}
+}
+@media(max-width:360px){.public-mobile-mark strong{display:none}.public-search input{font-size:10px!important}.public-app-v4 .music-grid{gap:8px!important}}
+@media(prefers-reduced-motion:reduce){.public-app-v4 *{scroll-behavior:auto!important;transition:none!important;animation:none!important}}
