@@ -47,3 +47,26 @@
 .lousic-auth-footnote{font-size:11px;margin-top:18px}
 body.lousic-auth-open{overflow:hidden}
 @media(max-width:600px){.lousic-auth-panel{padding:24px 19px}.lousic-account-button{padding:9px 12px;font-size:11px}}
+
+/* Animated Lousic lamp authentication scene */
+.lousic-auth-panel{width:min(100%,510px);background:linear-gradient(145deg,#101a2b,#080e19 72%);border:1px solid #35506e;box-shadow:0 25px 100px #000c,0 0 45px #168cff18}
+.lousic-auth-visual{height:174px;position:relative;overflow:hidden;border:1px solid #253d59;border-radius:16px;margin:17px 0 20px;background:radial-gradient(ellipse at 28% 76%,#164f8a55,transparent 43%),linear-gradient(115deg,#07101e,#10172b 58%,#101b2d)}
+.auth-lamp{position:absolute;left:10%;bottom:14px;width:150px;height:145px;filter:drop-shadow(0 0 12px #29d8ff55)}
+.auth-lamp:before{content:"";position:absolute;left:18px;bottom:4px;width:92px;height:9px;border:2px solid #68809d;border-radius:50%;box-shadow:0 0 12px #27d9ff88}
+.auth-lamp:after{content:"";position:absolute;left:61px;bottom:12px;width:5px;height:93px;border-radius:9px;background:linear-gradient(#9eb7cf,#344b67);transform:rotate(17deg);transform-origin:bottom}
+.auth-lamp i{position:absolute;z-index:2;left:29px;top:13px;width:66px;height:30px;border:3px solid #54eaff;border-bottom:0;border-radius:50px 50px 5px 5px;transform:rotate(-8deg);box-shadow:0 0 12px #39dfff, inset 0 0 12px #29dfff44}
+.auth-lamp i:after{content:"";position:absolute;top:25px;left:4px;width:54px;height:92px;background:linear-gradient(180deg,#36dfff44,#4c8dff12 70%,transparent);clip-path:polygon(0 0,100% 0,72% 100%,28% 100%);filter:blur(3px)}
+.auth-lamp b{position:absolute;z-index:1;left:37px;top:43px;width:3px;height:67px;background:#8ca7c4;transform:rotate(-22deg);transform-origin:top}
+.auth-lamp em{position:absolute;left:95px;top:99px;width:13px;height:13px;border:2px solid #a5c7e8;border-radius:50%;background:#111b2b}
+.auth-code{position:absolute;left:48%;right:12px;top:20px;bottom:18px;display:flex;flex-direction:column;justify-content:center;padding:14px;border:1px solid #4a5d7d;border-radius:12px;background:#111a2bd9;box-shadow:0 0 25px #4b8fff16;backdrop-filter:blur(8px)}
+.auth-code>span{font-size:8px;letter-spacing:.22em;color:#6eeaff}.auth-code strong{font:600 24px Georgia,serif;color:#f3f5ff;margin:8px 0}.auth-code small{font-size:8px;letter-spacing:.17em;color:#9aabc7}
+.auth-code-lines{display:grid;gap:5px;margin-top:12px}.auth-code-lines i{height:3px;border-radius:5px;background:linear-gradient(90deg,#46dfff,#7b7cff 48%,#263a5c)}.auth-code-lines i:nth-child(2){width:72%}.auth-code-lines i:nth-child(3){width:88%}.auth-code-lines i:nth-child(4){width:54%}
+.lousic-auth-panel .button-primary{background:linear-gradient(100deg,#10b9d9,#347bff 58%,#8864f4);border:0;box-shadow:0 6px 22px #287dff40}
+.lousic-auth-tabs button.active{background:linear-gradient(100deg,#124f78,#263f85);border-color:#39c9ee}
+.lousic-auth-panel:before{content:"";position:absolute;inset:-80% -30%;pointer-events:none;background:linear-gradient(110deg,transparent 42%,#68dfff09 50%,transparent 58%);animation:auth-sheen 8s linear infinite}
+@keyframes auth-sheen{to{transform:translateX(30%)}}
+@keyframes auth-glow{0%,100%{filter:drop-shadow(0 0 8px #27dfff66)}50%{filter:drop-shadow(0 0 18px #27dfffcc)}}
+.auth-lamp i{animation:auth-glow 3.5s ease-in-out infinite}
+.lousic-auth-panel>*{position:relative}
+@media(max-width:480px){.lousic-auth-visual{height:150px}.auth-lamp{transform:scale(.82);transform-origin:left bottom;left:4%;bottom:8px}.auth-code{left:43%;right:8px;padding:10px}.auth-code strong{font-size:20px}}
+@media(prefers-reduced-motion:reduce){.lousic-auth-panel:before,.auth-lamp i{animation:none!important}}
