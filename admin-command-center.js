@@ -2,6 +2,7 @@
   "use strict";
   const dashboard=document.getElementById("dashboard");
   if(!dashboard)return;
+  dashboard.classList.add("admin-workspace-v2");
   const toggle=dashboard.querySelector(".admin-sections-toggle");
   const nav=document.getElementById("admin-sections-menu");
   const links=[...(nav?.querySelectorAll('a[href^="#"]')||[])];
