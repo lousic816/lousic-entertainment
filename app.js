@@ -558,8 +558,9 @@
           </div>
 
           <div class="card-content">
-            <h3>${escapeHtml(s.title)}</h3>
+            <h3><a class="seo-content-link" href="song.html?id=${encodeURIComponent(s.id)}">${escapeHtml(s.title)}</a></h3>
             <p class="muted">${escapeHtml(s.artist)}</p>
+            <a class="seo-detail-link" href="song.html?id=${encodeURIComponent(s.id)}">Song details ↗</a>
 
             ${s.genre ? `
               <p class="song-genre">
