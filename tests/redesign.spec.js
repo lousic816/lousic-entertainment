@@ -1,4 +1,6 @@
 const { test, expect } = require('@playwright/test');
+const fs = require('node:fs');
+const path = require('node:path');
 
 test('new mixed-design stylesheet and playback diagnostics are loaded', async ({ page }) => {
   const response = await page.goto('/');
@@ -24,4 +26,12 @@ test('play button reports a missing audio source instead of silently doing nothi
   });
   await page.locator('.music-card .player-play').last().click();
   await expect(page.locator('.music-card .playback-error').last()).toContainText('no playable audio file');
+});
+
+test('song playback does not force a reload immediately before play', async () => {
+  const source = fs.readFileSync(path.join(__dirname, '..', 'app.js'), 'utf8');
+  expect(source).toContain('await audio.play();');
+  expect(source).toContain('audio.playsInline = true;');
+  expect(source).not.toMatch(/audio\.load\(\);\s*await audio\.play\(\);/);
+  expect(source).toContain('error.name === "NotAllowedError"');
 });
