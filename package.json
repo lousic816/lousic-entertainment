@@ -1,0 +1,13 @@
+{
+  "name": "lousic-entertainment",
+  "private": true,
+  "version": "1.0.0",
+  "description": "Lousic Entertainment website quality checks",
+  "scripts": {
+    "check:syntax": "node scripts/check-syntax.js",
+    "test:e2e": "playwright test"
+  },
+  "devDependencies": {
+    "@playwright/test": "1.56.1"
+  }
+}
