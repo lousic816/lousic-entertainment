@@ -1,0 +1,152 @@
+@import url('https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Manrope:wght@400;500;600;700;800&family=Space+Grotesk:wght@500;600;700&display=swap');
+:root{--cc-bg:#080f1c;--cc-panel:#101b2b;--cc-panel2:#142238;--cc-line:#263b55;--cc-text:#eaf1fa;--cc-muted:#91a2b8;--cc-blue:#4c9bff;--cc-cyan:#5bd7ec;--cc-radius:5px}
+.admin-body{margin:0;background:var(--cc-bg);color:var(--cc-text);font-family:Manrope,system-ui,sans-serif;background-image:radial-gradient(ellipse at 75% -20%,#17447755,transparent 42%),linear-gradient(180deg,#0a1422,#080f1c 65%)}
+.admin-body:before{content:"";position:fixed;inset:0;pointer-events:none;opacity:.16;z-index:0;background-image:linear-gradient(#6aa4e90a 1px,transparent 1px),linear-gradient(90deg,#6aa4e90a 1px,transparent 1px);background-size:46px 46px;mask-image:linear-gradient(to bottom,black,transparent 75%)}
+.admin-body .site-header{height:74px;position:sticky;top:0;z-index:120;display:flex;justify-content:space-between;align-items:center;padding:0 clamp(16px,4vw,58px);background:#081321ed;border:0;border-bottom:1px solid #253a54;box-shadow:0 12px 35px #0003;backdrop-filter:blur(18px)}
+.admin-body .site-header .brand{display:flex;align-items:center;gap:12px;color:#f2f7ff;font:800 15px 'Space Grotesk';letter-spacing:.14em}.admin-body .site-header .brand-logo{width:38px;height:38px;filter:drop-shadow(0 0 13px #3d9aff66)}.admin-body .site-header .brand small{display:block;color:#75a8dc;font:700 8px Manrope;letter-spacing:.28em;margin-top:3px}
+.admin-body .site-header nav{display:flex;align-items:center;gap:12px}.admin-body .site-header nav a,.admin-body .admin-theme-toggle{padding:10px 14px;border:1px solid #2b4260;border-radius:3px;background:#12233a;color:#c8d9ed;font-size:10px;font-weight:800;text-decoration:none}.admin-body .site-header nav a:hover,.admin-body .admin-theme-toggle:hover{border-color:#5aa6ff;color:#fff}
+.admin-wrap{position:relative;z-index:1;width:min(1660px,100%);padding:30px clamp(14px,3vw,48px) 90px;margin:auto}
+#dashboard{display:grid;grid-template-columns:228px minmax(0,1fr);grid-auto-rows:min-content;column-gap:28px;align-items:start}
+#dashboard[hidden]{display:none!important}
+#dashboard>.dashboard-top{grid-column:2;grid-row:1;min-height:178px;position:relative;overflow:hidden;display:flex;justify-content:space-between;align-items:center;gap:20px;padding:clamp(22px,3vw,38px);margin:0 0 20px;background:linear-gradient(115deg,#102b4b,#10203a 56%,#111d31);border:1px solid #2a4b70;border-radius:var(--cc-radius)}
+#dashboard>.dashboard-top:after{content:"816";position:absolute;right:6%;top:-47px;font:700 190px/.9 'Space Grotesk';letter-spacing:-.1em;color:#a8d3ff0b;pointer-events:none}
+#dashboard>.dashboard-top .eyebrow{color:#72c8ff;font:500 9px 'DM Mono';letter-spacing:.22em}
+#dashboard>.dashboard-top h1{font:700 clamp(30px,4vw,48px)/1 'Space Grotesk';letter-spacing:-.065em;color:#f5f9ff;margin:8px 0}
+#dashboard>.dashboard-top .muted{color:#a5bad2;font-size:12px}
+#dashboard>.dashboard-top #logout-btn{position:relative;z-index:1;background:#172d49;color:#d8e8fa;border:1px solid #3c5c80;border-radius:3px}
+#dashboard>.admin-side-nav{grid-column:1;grid-row:2 / span 40;position:sticky;top:94px;align-self:start;display:flex;flex-direction:column;align-items:stretch;gap:4px;max-height:calc(100vh - 115px);overflow-y:auto;white-space:normal;padding:15px 11px;margin:0;background:#0e1a2a;border:1px solid #253a53;border-radius:var(--cc-radius);box-shadow:0 18px 45px #0002}
+#dashboard>.admin-side-nav:before{content:"STUDIO NAVIGATION";display:block;padding:5px 10px 13px;color:#6784a5;font:500 8px 'DM Mono';letter-spacing:.19em}
+#dashboard>.admin-side-nav .nav-caption{display:block;padding:16px 10px 6px;color:#5d7899;font:500 8px 'DM Mono';letter-spacing:.18em}
+#dashboard>.admin-side-nav a{display:flex;align-items:center;gap:10px;padding:11px 10px;border-radius:3px;color:#a7b8cd;font-size:10px;font-weight:700;text-decoration:none;border:1px solid transparent;transition:.2s}
+#dashboard>.admin-side-nav a:before{content:"";width:5px;height:5px;flex:0 0 5px;border:1px solid #58789d;transform:rotate(45deg)}
+#dashboard>.admin-side-nav a:hover,#dashboard>.admin-side-nav a.active{background:#142b47;border-color:#294d73;color:#f2f8ff}
+#dashboard>.admin-side-nav a.active:before{background:#53a6ff;border-color:#53a6ff;box-shadow:0 0 12px #53a6ff}
+#dashboard>.admin-sections-toggle{display:none}
+#dashboard>.admin-panel,#dashboard>.admin-columns{grid-column:2;min-width:0}
+#dashboard>.admin-panel{position:relative;padding:clamp(18px,2.4vw,29px);margin:0 0 18px;background:linear-gradient(155deg,#111e30,#0e1928);border:1px solid #253b55;border-radius:var(--cc-radius);box-shadow:0 14px 38px #00000020;color:var(--cc-text)}
+#dashboard>.admin-panel:before{content:"";position:absolute;left:0;top:0;width:48px;height:2px;background:linear-gradient(90deg,#58aaff,transparent)}
+#dashboard>.admin-panel h2,#dashboard>.admin-columns h2{font:700 clamp(20px,2.4vw,28px) 'Space Grotesk';letter-spacing:-.045em;color:#f1f6fd;margin:4px 0 10px}
+#dashboard .eyebrow{color:#69baff;font:500 9px 'DM Mono';letter-spacing:.18em}
+#dashboard .muted{color:#8fa2ba;font-size:11px;line-height:1.65}
+#dashboard .message{color:#80c8ff;font-size:11px}
+#dashboard .message.error{color:#ff8b96}
+#dashboard .button{min-height:40px;padding:10px 15px;border-radius:3px;font:800 10px Manrope;letter-spacing:.025em;transition:transform .18s,border-color .18s,background .18s}
+#dashboard .button:hover{transform:translateY(-2px)}
+#dashboard .button-primary{background:linear-gradient(110deg,#176bd7,#328eea);border:1px solid #3d98f5;color:#fff;box-shadow:0 7px 22px #176bd72a}
+#dashboard .button-outline{background:#14263d;border:1px solid #34516f;color:#c5d7ec}
+#dashboard .button:disabled{opacity:.5;transform:none}
+#dashboard label{display:grid;gap:8px;color:#b9c9dc;font-size:10px;font-weight:750}
+#dashboard input:not([type=checkbox]):not([type=file]),#dashboard select,#dashboard textarea{width:100%;max-width:100%;min-height:43px;padding:11px 13px;border:1px solid #30465f;border-radius:3px;background:#0a1422;color:#edf5ff;font:500 12px Manrope;outline:none}
+#dashboard input::placeholder,#dashboard textarea::placeholder{color:#62758d}
+#dashboard input:focus,#dashboard select:focus,#dashboard textarea:focus{border-color:#58aaff;box-shadow:0 0 0 3px #398be522}
+#dashboard input[type=file]{width:100%;padding:11px;border:1px dashed #385777;border-radius:3px;background:#0b1727;color:#a8bdd5;font-size:10px}
+#dashboard input[type=checkbox]{accent-color:#358ef0}
+#dashboard .form-stack{gap:15px}
+#dashboard .form-stack small{font-size:9px;color:#8196b0}
+#dashboard .dashboard-top{display:flex;justify-content:space-between;align-items:center;gap:15px}
+#dashboard .admin-columns{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;align-items:stretch;margin:0 0 18px}
+#dashboard .admin-columns>.admin-panel{min-width:0;margin:0;background:#111f32;border:1px solid #2a405b;border-radius:3px;padding:20px;color:#eaf1fa}
+#analytics-panel{order:-80}
+#analytics-panel>.dashboard-top{align-items:center}
+#analytics-panel>.admin-columns:first-of-type{grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-top:20px}
+#analytics-panel .admin-columns:first-of-type>.admin-panel{position:relative;overflow:hidden;min-height:132px;padding:18px;background:linear-gradient(145deg,#143d69,#10243e);border:1px solid #2d5c8a}
+#analytics-panel .admin-columns:first-of-type>.admin-panel:after{content:"";position:absolute;width:110px;height:110px;right:-35px;bottom:-52px;border:1px solid #8dc7ff35;border-radius:50%;box-shadow:0 0 0 15px #8dc7ff09,0 0 0 30px #8dc7ff06}
+#analytics-panel .admin-columns:first-of-type>.admin-panel .eyebrow{color:#8ecaff;font:500 8px 'DM Mono';letter-spacing:.13em}
+#analytics-panel .admin-columns:first-of-type>.admin-panel h2{font:700 clamp(24px,3vw,36px) 'Space Grotesk';margin:18px 0 0;color:#fff}
+#analytics-panel .admin-columns:nth-of-type(2){grid-template-columns:repeat(2,minmax(0,1fr));margin-top:15px}
+#analytics-panel .admin-columns:nth-of-type(2)>.admin-panel{background:#0c1726;border-color:#253c56}
+#analytics-panel .manage-row,#dashboard .manage-row{display:flex;justify-content:space-between;align-items:center;gap:15px;padding:12px 3px;border-bottom:1px solid #26394f;color:#d9e6f5;font-size:11px}
+#dashboard .manage-row small{display:block;color:#8ba0b9;margin-top:4px}
+#dashboard .manage-row button{flex-shrink:0}
+#song-upload-panel{order:-70}
+#song-upload-panel .featured-artist-field,#song-upload-panel .featured-artist-picker-details{padding:14px;border:1px solid #2b4563;background:#0c1828;border-radius:3px}
+#song-upload-panel .featured-artist-picker{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;margin-top:10px}
+#song-upload-panel .featured-artist-option{display:flex;align-items:center;gap:8px;padding:9px;background:#14253a;border:1px solid #2b4059}
+#albums-admin-panel{order:-60}
+#albums-admin-panel .dashboard-top{align-items:center}
+#albums-admin-panel .form-stack{max-width:900px}
+#albums-admin-panel #album-track-titles{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+#admin-albums-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:16px}
+#admin-albums-list .album-admin-row{padding:14px;border:1px solid #2b4059;border-radius:3px;background:#0c1726;color:#eaf1fa}
+#admin-albums-list .album-admin-row>div:first-child{display:grid;grid-template-columns:62px minmax(0,1fr);gap:3px 12px;align-items:center}
+#admin-albums-list .album-admin-row img{grid-row:span 2;width:62px;height:62px;object-fit:cover}
+#album-edit-panel{background:#10243b!important;border:1px solid #4d91d3!important}
+#album-edit-form{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+#album-edit-form>label,#album-edit-form>h4,#album-edit-form>p,#album-edit-form>#album-edit-tracks,#album-edit-form>.album-add-songs,#album-edit-form>#album-edit-status,#album-edit-form>.link-row{grid-column:1/-1}
+#album-edit-tracks .manage-row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:12px;align-items:center;padding:12px;border:1px solid #30465f;background:#0a1625}
+#album-edit-tracks .link-row{display:flex;gap:7px}
+.album-add-songs{padding:16px;border:1px solid #304c6c;border-radius:3px;background:#0b1a2c}
+.album-add-songs h4{color:#eaf4ff}
+.album-available-songs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;max-height:270px;overflow:auto;margin:8px 0 12px}
+.album-library-song{display:flex!important;align-items:center;gap:10px;padding:10px;border:1px solid #30465f;background:#12243a;color:#dceafa;cursor:pointer}
+.album-library-song small{color:#90a4bd}
+#submissions-panel{order:-50}
+#releases-panel{order:-40}
+#homepage-manager{order:-30}
+#problem-reports-panel{order:0}
+#admin-password-panel{order:20}
+#release-subscribers-panel{order:10}
+#verified-artists-panel{order:-20}
+#dashboard>.admin-panel:has(#manage-list){order:-10}
+#dashboard>.admin-panel:has(#manage-list) #manage-list{margin-top:16px}
+#dashboard>.admin-panel:has(#manage-list) .manage-row{padding:14px 10px;background:#0c1726;border:1px solid #263b55;margin:0 0 7px;border-radius:3px}
+#dashboard>.admin-panel:has(#manage-list) .manage-row button{margin-left:5px}
+#verified-artists-list .manage-row,#submissions-list .manage-row,#admin-releases-list .manage-row,#release-subscribers-list .manage-row{background:#0b1726;border:1px solid #293f58;padding:13px;margin:8px 0;border-radius:3px}
+#dashboard .delete-btn{border:1px solid #77404b;background:#2c1822;color:#ffb2ba;border-radius:3px;padding:8px 11px;font-size:10px}
+#login-panel{width:min(100%,760px);margin:6vh auto;padding:0;overflow:hidden;display:grid;grid-template-columns:1fr 1fr;gap:0;background:#0d1b2c;border:1px solid #2b4564;border-radius:5px;box-shadow:0 35px 100px #0007;color:#f2f7ff}
+#login-panel .admin-auth-visual{height:auto;min-height:390px;grid-column:1;grid-row:1/ span 6;margin:0;border:0;border-radius:0;background:radial-gradient(circle at 28% 70%,#2364aa77,transparent 42%),linear-gradient(145deg,#0b2340,#07111f 72%)}
+#login-panel .admin-auth-visual:after{content:"816";position:absolute;left:25px;bottom:18px;color:#c0e2ff15;font:700 120px/.8 'Space Grotesk'}
+#login-panel .admin-auth-visual .auth-code{left:12%;right:10%;top:12%;bottom:auto}
+#login-panel .admin-auth-visual .auth-code strong{font:700 31px 'Space Grotesk'}
+#login-panel>.eyebrow,#login-panel>h1,#login-panel>p.muted,#login-panel>#login-form,#login-panel>#login-message,#login-panel>.small-link{grid-column:2;margin-left:28px;margin-right:28px}
+#login-panel>.eyebrow{margin-top:42px;color:#67c5ff}
+#login-panel>h1{font:700 34px 'Space Grotesk';letter-spacing:-.06em;color:#fff;margin-top:8px;margin-bottom:4px}
+#login-panel>p.muted{color:#9eb2ca;font-size:11px;line-height:1.7}
+#login-panel #login-form{margin-top:12px}
+#login-panel #login-form label{color:#c7d8eb;font-size:10px}
+#login-panel #login-form input{background:#081422;border-color:#304b68;color:#fff;border-radius:3px}
+#login-panel #login-form .button{background:linear-gradient(110deg,#176bd7,#328eea);border:0;border-radius:3px}
+#login-panel #login-message{color:#8bcaff;font-size:11px}
+#login-panel .small-link{margin-bottom:35px;color:#83bfff;font-size:10px}
+.admin-body footer{position:relative;z-index:1;display:flex;justify-content:space-between;align-items:center;gap:15px;padding:18px clamp(16px,4vw,58px);border-top:1px solid #243950;background:#091422;color:#8297b1;font-size:10px}
+.admin-body footer a{color:#a8c7e8}
+.admin-body [hidden]{display:none!important}
+@media(max-width:1050px){#dashboard{grid-template-columns:190px minmax(0,1fr);gap:18px}#analytics-panel .admin-columns:first-of-type{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:760px){.admin-body .site-header{height:62px;padding:0 13px}.admin-body .site-header .brand-logo{width:32px;height:32px}.admin-body .site-header .brand{font-size:12px}.admin-body .site-header nav{gap:6px}.admin-body .site-header nav a,.admin-body .admin-theme-toggle{font-size:9px;padding:8px}.admin-wrap{padding:15px 12px 65px}#dashboard{display:flex;flex-direction:column;gap:13px}#dashboard>.dashboard-top{order:-100;width:100%;min-height:140px;padding:20px;margin:0}#dashboard>.dashboard-top h1{font-size:31px}#dashboard>.dashboard-top .muted{font-size:10px}#dashboard>.admin-sections-toggle{display:flex;align-items:center;gap:10px;order:-90;width:100%;padding:12px 14px;border:1px solid #2c4766;border-radius:3px;background:#102139;color:#cfe4fa;font-size:11px;font-weight:800}#dashboard>.admin-side-nav{order:-80;position:relative;top:auto;width:100%;max-height:0;overflow:hidden;padding:0 9px;margin:0;border:0;transition:max-height .25s,padding .25s}#dashboard>.admin-side-nav.mobile-open{max-height:360px;overflow:auto;padding:10px;border:1px solid #2b4562}#dashboard>.admin-side-nav:before{padding:5px 8px 8px}#dashboard>.admin-side-nav .nav-caption{padding:10px 8px 4px}#dashboard>.admin-side-nav a{padding:9px;font-size:10px}#dashboard>.admin-panel{width:100%;padding:17px;margin:0}#dashboard>.admin-columns{width:100%;grid-template-columns:1fr!important;margin:0}#dashboard>.admin-columns>.admin-panel{padding:16px}#analytics-panel .admin-columns:first-of-type{grid-template-columns:repeat(2,minmax(0,1fr))!important}#analytics-panel .admin-columns:nth-of-type(2){grid-template-columns:1fr!important}#analytics-panel .admin-columns:first-of-type>.admin-panel{min-height:105px;padding:14px}#analytics-panel .admin-columns:first-of-type>.admin-panel h2{font-size:27px;margin-top:12px}#admin-albums-list{grid-template-columns:1fr}#album-edit-form,#albums-admin-panel #album-track-titles{grid-template-columns:1fr}#album-edit-tracks .manage-row{grid-template-columns:1fr}.album-available-songs{grid-template-columns:1fr}#song-upload-panel .featured-artist-picker{grid-template-columns:1fr}#login-panel{grid-template-columns:1fr;margin:20px auto}#login-panel .admin-auth-visual{grid-column:1;grid-row:auto;min-height:175px}#login-panel .admin-auth-visual .auth-code{left:9%;top:15%;right:8%}#login-panel .admin-auth-visual .auth-code strong{font-size:24px}#login-panel>.eyebrow,#login-panel>h1,#login-panel>p.muted,#login-panel>#login-form,#login-panel>#login-message,#login-panel>.small-link{grid-column:1;margin-left:20px;margin-right:20px}#login-panel>.eyebrow{margin-top:23px}#login-panel>h1{font-size:29px}#login-panel .small-link{margin-bottom:24px}.admin-body footer{padding:15px;flex-wrap:wrap}}
+@media(prefers-reduced-motion:reduce){.admin-body *,.admin-body *:before,.admin-body *:after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+
+#dashboard>.admin-columns:has(#song-upload-panel){order:-70}
+.command-centre-meta{display:flex;align-items:center;gap:8px;margin-top:17px;color:#7fa5cc;font:500 8px 'DM Mono';letter-spacing:.16em}
+.command-dot{width:6px;height:6px;border-radius:50%;background:#49d6a0;box-shadow:0 0 12px #49d6a0}
+body[data-theme="light"].admin-body{--cc-bg:#edf2f8;--cc-panel:#fff;--cc-panel2:#f3f7fc;--cc-line:#d8e2ee;--cc-text:#14243b;--cc-muted:#687b93;background:#edf2f8;color:#14243b;background-image:radial-gradient(ellipse at 75% -20%,#c8def7 0,transparent 42%)}
+body[data-theme="light"].admin-body:before{opacity:.08}
+body[data-theme="light"].admin-body .site-header{background:#fffF;border-color:#d8e2ee;box-shadow:0 8px 28px #1c355010}
+body[data-theme="light"].admin-body .site-header .brand{color:#14243b}
+body[data-theme="light"].admin-body .site-header nav a,body[data-theme="light"].admin-body .admin-theme-toggle{background:#f3f7fc;border-color:#d6e1ee;color:#3e5571}
+body[data-theme="light"] #dashboard>.dashboard-top{background:linear-gradient(115deg,#d9e9fa,#edf4fc 56%,#dceafa);border-color:#c4d7ed}
+body[data-theme="light"] #dashboard>.dashboard-top h1{color:#10233d}
+body[data-theme="light"] #dashboard>.dashboard-top .muted{color:#60748e}
+body[data-theme="light"] #dashboard>.dashboard-top #logout-btn{background:#fff;color:#294765;border-color:#c5d7eb}
+body[data-theme="light"] #dashboard>.admin-side-nav{background:#fff;border-color:#d8e2ee;box-shadow:0 12px 32px #1c35500a}
+body[data-theme="light"] #dashboard>.admin-side-nav:before,body[data-theme="light"] #dashboard>.admin-side-nav .nav-caption{color:#8b9db2}
+body[data-theme="light"] #dashboard>.admin-side-nav a{color:#536982}
+body[data-theme="light"] #dashboard>.admin-side-nav a:hover,body[data-theme="light"] #dashboard>.admin-side-nav a.active{background:#eaf3ff;border-color:#d5e6fa;color:#1457a2}
+body[data-theme="light"] #dashboard>.admin-panel{background:#fff;border-color:#dce5ef;box-shadow:0 10px 28px #203b5a08;color:#14243b}
+body[data-theme="light"] #dashboard>.admin-panel h2,body[data-theme="light"] #dashboard>.admin-columns h2{color:#14243b}
+body[data-theme="light"] #dashboard .muted{color:#71839a}
+body[data-theme="light"] #dashboard label{color:#405671}
+body[data-theme="light"] #dashboard input:not([type=checkbox]):not([type=file]),body[data-theme="light"] #dashboard select,body[data-theme="light"] #dashboard textarea{background:#f8fafd;border-color:#d3dfec;color:#172b45}
+body[data-theme="light"] #dashboard input[type=file]{background:#f7fafd;border-color:#c9d8e8;color:#536a85}
+body[data-theme="light"] #dashboard .admin-columns>.admin-panel{background:#f8fafd;border-color:#dce5ef;color:#14243b}
+body[data-theme="light"] #dashboard .manage-row{color:#263c56;border-color:#e1e8f0}
+body[data-theme="light"] #dashboard .manage-row small{color:#71839a}
+body[data-theme="light"] #song-upload-panel .featured-artist-field,body[data-theme="light"] #song-upload-panel .featured-artist-picker-details{background:#f5f8fc;border-color:#dce5ef}
+body[data-theme="light"] #song-upload-panel .featured-artist-option{background:#fff;border-color:#dce5ef;color:#405671}
+body[data-theme="light"] #admin-albums-list .album-admin-row,body[data-theme="light"] #album-edit-tracks .manage-row,body[data-theme="light"] .album-add-songs{background:#f7fafd;border-color:#dce5ef;color:#243a55}
+body[data-theme="light"] .album-library-song{background:#fff;border-color:#dce5ef;color:#243a55}
+body[data-theme="light"] .album-library-song small{color:#71839a}
+body[data-theme="light"] #dashboard>.admin-panel:has(#manage-list) .manage-row,body[data-theme="light"] #verified-artists-list .manage-row,body[data-theme="light"] #submissions-list .manage-row,body[data-theme="light"] #admin-releases-list .manage-row,body[data-theme="light"] #release-subscribers-list .manage-row{background:#f8fafd;border-color:#dce5ef;color:#243a55}
+body[data-theme="light"] .admin-body footer{background:#fff;border-color:#dce5ef;color:#71839a}
+body[data-theme="light"].admin-body footer a{color:#2467b5}
+body[data-theme="light"] #dashboard>.admin-sections-toggle{background:#fff;border-color:#d6e1ee;color:#35516f}
+@media(max-width:760px){body[data-theme="light"] #dashboard>.admin-side-nav{background:#fff}}
