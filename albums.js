@@ -155,8 +155,8 @@
   }
 
   async function shareAlbum(album, button) {
-    const albumUrl = new URL(window.location.href);
-    albumUrl.hash = `album-${album.id}`;
+    const albumUrl = new URL("album.html", window.location.href);
+    albumUrl.searchParams.set("id", String(album.id));
 
     const shareData = {
       title: `${album.artist} - ${album.title}`,
@@ -351,9 +351,10 @@
                 ${escapeHtml((album.release_type || "album").toUpperCase())}
               </p>
 
-              <h3>${escapeHtml(album.title)}</h3>
+              <h3><a class="seo-content-link" href="album.html?id=${encodeURIComponent(album.id)}">${escapeHtml(album.title)}</a></h3>
 
               <p class="muted">${escapeHtml(album.artist)}</p>
+              <a class="seo-detail-link" href="album.html?id=${encodeURIComponent(album.id)}">Album details ↗</a>
 
               <p class="album-meta">
                 ${escapeHtml(album.genre || "Music")}
