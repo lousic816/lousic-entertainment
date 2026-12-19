@@ -105,7 +105,7 @@ function syncPlayer(){
  const title=dock?.querySelector(".player-title"),artist=dock?.querySelector(".player-artist"),cover=dock?.querySelector(".player-cover"),toggle=dock?.querySelector(".player-master-toggle"),seek=dock?.querySelector(".player-seek"),cur=dock?.querySelector(".player-current"),dur=dock?.querySelector(".player-duration");
  if(title)title.textContent=t.title;if(artist)artist.textContent=t.artist;if(cover)cover.src=t.cover||"icons/lousic.svg";if(toggle)toggle.textContent=a.paused?"▶":"Ⅱ";if(seek)seek.value=a.duration?a.currentTime/a.duration*100:0;if(cur)cur.textContent=fmt(a.currentTime);if(dur)dur.textContent=fmt(a.duration);
 }
-function skipTrack(step){const tracks=$$("audio.song-audio").filter(a=>getTrackCard(a));const i=tracks.indexOf(activeAudio);const next=tracks[Math.max(0,Math.min(tracks.length-1,(i<0?0:i)+step))];if(next){const b=getTrackCard(next)?.querySelector(".player-play");if(b)b.click();else next.play().catch(()=>{})}}
+function skipTrack(step){const tracks=$("audio.song-audio").filter(a=>getTrackCard(a));if(!tracks.length)return;const i=tracks.indexOf(activeAudio);const nextIndex=i<0?(step>0?0:-1):i+step;if(nextIndex<0||nextIndex>=tracks.length)return;const next=tracks[nextIndex];if(next){const b=getTrackCard(next)?.querySelector(".player-play");if(b)b.click();else next.play().catch(()=>{})}}
 async function loadLyrics(){
  const box=$("#streaming-player-overlay .streaming-player-lyrics");if(!box)return;box.hidden=!box.hidden;if(box.hidden)return;
  const id=idOf(getTrackCard(activeAudio));if(!id||!db){box.textContent="Lyrics are not available for this track.";return}
