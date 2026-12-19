@@ -150,3 +150,62 @@ body[data-theme="light"] .admin-body footer{background:#fff;border-color:#dce5ef
 body[data-theme="light"].admin-body footer a{color:#2467b5}
 body[data-theme="light"] #dashboard>.admin-sections-toggle{background:#fff;border-color:#d6e1ee;color:#35516f}
 @media(max-width:760px){body[data-theme="light"] #dashboard>.admin-side-nav{background:#fff}}
+
+
+/* 2026 studio workspace: intentional information hierarchy and app-like mobile layout */
+#dashboard.admin-workspace-v2{display:flex;flex-direction:column;gap:22px;max-width:1480px;margin:0 auto;padding:26px clamp(14px,3vw,42px) 90px}
+#dashboard.admin-workspace-v2>.dashboard-top{order:0;align-items:center;padding:clamp(24px,4vw,48px);border:1px solid #294766;border-radius:18px;background:radial-gradient(ellipse at 85% 10%,#1b548a66,transparent 40%),linear-gradient(120deg,#10243b,#0b1728 70%);box-shadow:0 20px 50px #0002}
+#dashboard.admin-workspace-v2>.admin-sections-toggle{display:none}
+#dashboard.admin-workspace-v2>.admin-side-nav{order:1;position:sticky;top:10px;z-index:30;display:flex;align-items:center;gap:7px;overflow-x:auto;white-space:nowrap;padding:10px;border:1px solid var(--cc-line);border-radius:14px;background:#0e1a2bF2;backdrop-filter:blur(18px);box-shadow:0 12px 35px #0003;scrollbar-width:thin}
+#dashboard.admin-workspace-v2>.admin-side-nav:before{content:'STUDIO';flex:0 0 auto;padding:0 12px;color:#6faeea;font:500 9px 'DM Mono';letter-spacing:.16em}
+#dashboard.admin-workspace-v2>.admin-side-nav .nav-caption{display:none}
+#dashboard.admin-workspace-v2>.admin-side-nav a{flex:0 0 auto;padding:10px 13px;border:1px solid transparent;border-radius:9px;color:#9eb1c9;font-size:10px;font-weight:800}
+#dashboard.admin-workspace-v2>.admin-side-nav a:hover,#dashboard.admin-workspace-v2>.admin-side-nav a.active{background:#173250;border-color:#31587f;color:#eaf4ff}
+#dashboard.admin-workspace-v2>#analytics-panel{order:2}
+#dashboard.admin-workspace-v2>.admin-columns:has(#song-upload-panel){order:3}
+#dashboard.admin-workspace-v2>#albums-admin-panel{order:4}
+#dashboard.admin-workspace-v2>#submissions-panel{order:5}
+#dashboard.admin-workspace-v2>#releases-panel{order:6}
+#dashboard.admin-workspace-v2>#verified-artists-panel{order:7}
+#dashboard.admin-workspace-v2>#homepage-manager{order:8}
+#dashboard.admin-workspace-v2>#problem-reports-panel{order:9}
+#dashboard.admin-workspace-v2>#release-subscribers-panel{order:10}
+#dashboard.admin-workspace-v2>#admin-password-panel{order:11}
+#dashboard.admin-workspace-v2>section:has(#manage-list){order:12}
+#dashboard.admin-workspace-v2>.admin-panel{border-radius:16px;padding:clamp(18px,2.5vw,30px)}
+#dashboard.admin-workspace-v2 .admin-columns{gap:14px}
+#dashboard.admin-workspace-v2 #analytics-panel>.admin-columns:first-of-type>.admin-panel{border-radius:13px;background:linear-gradient(145deg,#13263d,#101b2b)}
+#dashboard.admin-workspace-v2 #analytics-panel>.admin-columns:first-of-type h2{font:700 clamp(25px,3vw,38px) 'Space Grotesk';letter-spacing:-.04em}
+#dashboard.admin-workspace-v2 .admin-panel h2{letter-spacing:-.035em}
+#dashboard.admin-workspace-v2 .form-stack{gap:16px}
+#dashboard.admin-workspace-v2 input:not([type=checkbox]),#dashboard.admin-workspace-v2 select,#dashboard.admin-workspace-v2 textarea{border-radius:10px;min-height:44px}
+#dashboard.admin-workspace-v2 input[type=file]{padding:12px;border:1px dashed var(--cc-line);border-radius:10px}
+#dashboard.admin-workspace-v2 .button{border-radius:10px;min-height:42px}
+#dashboard.admin-workspace-v2 .manage-row{border-radius:11px;margin:8px 0;padding:13px}
+@media(max-width:760px){
+ #dashboard.admin-workspace-v2{gap:14px;padding:12px 12px 100px}
+ #dashboard.admin-workspace-v2>.dashboard-top{position:relative;display:flex;align-items:flex-start;gap:14px;padding:22px 18px;border-radius:15px}
+ #dashboard.admin-workspace-v2>.dashboard-top h1{font-size:30px;line-height:1.05}
+ #dashboard.admin-workspace-v2>.dashboard-top .muted{font-size:12px;line-height:1.55}
+ #dashboard.admin-workspace-v2>.dashboard-top #logout-btn{min-width:76px;padding:9px 10px;font-size:10px}
+ #dashboard.admin-workspace-v2>.admin-sections-toggle{display:none!important}
+ #dashboard.admin-workspace-v2>.admin-side-nav{position:sticky;top:0;margin:0 -2px;padding:8px;gap:5px;border-radius:12px}
+ #dashboard.admin-workspace-v2>.admin-side-nav:before{display:none}
+ #dashboard.admin-workspace-v2>.admin-side-nav a{padding:10px 12px;font-size:10px}
+ #dashboard.admin-workspace-v2>.admin-panel,#dashboard.admin-workspace-v2>.admin-columns{width:100%;min-width:0}
+ #dashboard.admin-workspace-v2>.admin-panel{padding:17px 15px;border-radius:14px}
+ #dashboard.admin-workspace-v2 .admin-columns{grid-template-columns:1fr;gap:12px}
+ #dashboard.admin-workspace-v2 #analytics-panel>.admin-columns:first-of-type{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+ #dashboard.admin-workspace-v2 #analytics-panel>.admin-columns:first-of-type>.admin-panel{padding:14px 12px;min-width:0}
+ #dashboard.admin-workspace-v2 #analytics-panel>.admin-columns:first-of-type h2{font-size:26px}
+ #dashboard.admin-workspace-v2 #analytics-panel>.admin-columns:nth-of-type(2){display:grid;grid-template-columns:1fr;gap:12px}
+ #dashboard.admin-workspace-v2 .dashboard-top{gap:12px}
+ #dashboard.admin-workspace-v2 .dashboard-top h2{font-size:22px}
+ #dashboard.admin-workspace-v2 label{font-size:12px}
+ #dashboard.admin-workspace-v2 input:not([type=checkbox]),#dashboard.admin-workspace-v2 select,#dashboard.admin-workspace-v2 textarea{width:100%;font-size:14px}
+ #dashboard.admin-workspace-v2 .link-row{display:flex;flex-wrap:wrap}
+ #dashboard.admin-workspace-v2 .link-row .button{flex:1 1 130px}
+}
+body[data-theme="light"] #dashboard.admin-workspace-v2>.admin-side-nav{background:#fff}
+body[data-theme="light"] #dashboard.admin-workspace-v2>.admin-side-nav:before{color:#527aa6}
+@media(prefers-reduced-motion:reduce){#dashboard.admin-workspace-v2 *{scroll-behavior:auto!important;transition:none!important}}

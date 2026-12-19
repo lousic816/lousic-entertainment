@@ -70,3 +70,49 @@ body.lousic-auth-open{overflow:hidden}
 .lousic-auth-panel>*{position:relative}
 @media(max-width:480px){.lousic-auth-visual{height:150px}.auth-lamp{transform:scale(.82);transform-origin:left bottom;left:4%;bottom:8px}.auth-code{left:43%;right:8px;padding:10px}.auth-code strong{font-size:20px}}
 @media(prefers-reduced-motion:reduce){.lousic-auth-panel:before,.auth-lamp i{animation:none!important}}
+
+
+/* 2026 listener account workspace — full-screen app layout after sign-in */
+.lousic-auth-modal.is-authenticated{display:block;overflow:auto;padding:0;background:#07111f;color:#eaf2fc;backdrop-filter:none}
+.lousic-auth-modal.is-authenticated .lousic-auth-panel{width:100%;max-width:none;min-height:100dvh;max-height:none;overflow:visible;border:0;border-radius:0;padding:0 clamp(18px,5vw,72px) 64px;background:radial-gradient(ellipse at 82% 0%,#163d68 0,transparent 35%),linear-gradient(145deg,#0c192b,#07111f 62%);box-shadow:none}
+.lousic-auth-modal.is-authenticated .lousic-auth-close{position:fixed;z-index:5;right:clamp(18px,5vw,72px);top:22px;width:42px;height:42px;border:1px solid #344b68;border-radius:12px;background:#12243a;color:#dceaff;font-size:25px}
+.lousic-auth-modal.is-authenticated .eyebrow{padding-top:36px;color:#66b7ff;font-size:10px;letter-spacing:.2em}
+.lousic-auth-modal.is-authenticated #lousic-auth-title{font:700 clamp(34px,5vw,58px)/1.05 'Space Grotesk',sans-serif;letter-spacing:-.06em}
+.lousic-auth-modal.is-authenticated .lousic-auth-intro{font-size:14px;color:#9fb2ca}
+.lousic-auth-modal.is-authenticated .lousic-auth-visual,.lousic-auth-modal.is-authenticated .lousic-auth-tabs,.lousic-auth-modal.is-authenticated .lousic-auth-divider,.lousic-auth-modal.is-authenticated .lousic-auth-footnote{display:none}
+.lousic-auth-modal.is-authenticated .lousic-account-details{display:grid;grid-template-columns:minmax(0,1fr) minmax(280px,.72fr);gap:22px;align-items:start;margin-top:34px;padding:0;border:0;background:transparent;text-align:left}
+.lousic-auth-modal.is-authenticated .account-workspace-heading{grid-column:1/-1;display:grid;gap:9px;padding:28px 30px;border:1px solid #294666;border-radius:18px;background:linear-gradient(115deg,#122d4c,#102139 70%,#172e4c)}
+.account-workspace-heading>span{font:500 9px 'DM Mono',monospace;letter-spacing:.18em;color:#73bfff}
+.account-workspace-heading strong{font:700 clamp(25px,4vw,38px) 'Space Grotesk';letter-spacing:-.05em;color:#f5f8ff}
+.account-workspace-heading small{font-size:12px;color:#a8bbd2}
+.lousic-auth-modal.is-authenticated .account-workspace-links{grid-column:1;display:grid;gap:12px}
+.account-workspace-link{display:flex;align-items:center;gap:16px;min-height:82px;padding:17px 19px;border:1px solid #263e5b;border-radius:14px;background:#101f32;color:#dceaff!important;text-decoration:none;font-size:22px;transition:transform .2s,border-color .2s,background .2s}
+.account-workspace-link:hover{transform:translateY(-2px);border-color:#4c91d4;background:#142944}
+.account-workspace-link span{display:grid;gap:5px;flex:1}
+.account-workspace-link b{font-size:13px}.account-workspace-link small{font-size:10px;color:#91a7c1}.account-workspace-link i{font-style:normal;color:#67b8ff;font-size:15px}
+.lousic-auth-modal.is-authenticated .lousic-avatar-area{grid-column:2;grid-row:2;justify-self:stretch;display:flex;align-items:center;gap:20px;padding:24px;border:1px solid #29415f;border-radius:16px;background:#101e30}
+.lousic-auth-modal.is-authenticated .lousic-profile-avatar,.lousic-auth-modal.is-authenticated .lousic-avatar-placeholder{width:88px;height:88px;flex:0 0 88px;border-color:#3e8cdb}
+.lousic-auth-modal.is-authenticated .lousic-profile-heading{grid-column:2;grid-row:3;margin:0;color:#f4f8ff;font-size:17px}
+.lousic-auth-modal.is-authenticated .lousic-profile-help{grid-column:2;grid-row:4;margin:0;color:#9eb0c6}
+.lousic-auth-modal.is-authenticated .lousic-avatar-actions{grid-column:2;grid-row:5;display:flex;flex-wrap:wrap;gap:9px}
+.lousic-auth-modal.is-authenticated .lousic-avatar-actions button{border:1px solid #385779;border-radius:10px;background:#172d47;color:#e5f1ff;padding:11px 13px;font-size:11px;font-weight:800}
+.lousic-auth-modal.is-authenticated .account-username,.lousic-auth-modal.is-authenticated .account-email{grid-column:2;margin:0;text-align:left}
+.lousic-auth-modal.is-authenticated .account-username{color:#80c2ff}.lousic-auth-modal.is-authenticated .account-email{color:#9aadc5}
+.lousic-auth-modal.is-authenticated .lousic-signout{grid-column:2;width:auto;justify-self:start;margin-top:4px;border:1px solid #7d414b;border-radius:10px;background:#3b202a;color:#ffdce0;padding:11px 18px}
+@media(max-width:700px){
+ .lousic-auth-modal.is-authenticated .lousic-auth-panel{padding:0 16px 38px}
+ .lousic-auth-modal.is-authenticated .lousic-auth-close{right:16px;top:16px}
+ .lousic-auth-modal.is-authenticated .eyebrow{padding-top:28px}
+ .lousic-auth-modal.is-authenticated #lousic-auth-title{font-size:36px;padding-right:45px}
+ .lousic-auth-modal.is-authenticated .lousic-account-details{grid-template-columns:1fr;gap:13px;margin-top:22px}
+ .lousic-auth-modal.is-authenticated .account-workspace-heading{padding:22px 18px}
+ .lousic-auth-modal.is-authenticated .account-workspace-links{grid-column:1;grid-row:2}
+ .lousic-auth-modal.is-authenticated .lousic-avatar-area{grid-column:1;grid-row:3;justify-self:stretch;padding:18px}
+ .lousic-auth-modal.is-authenticated .lousic-profile-heading{grid-column:1;grid-row:4}
+ .lousic-auth-modal.is-authenticated .lousic-profile-help{grid-column:1;grid-row:5}
+ .lousic-auth-modal.is-authenticated .lousic-avatar-actions{grid-column:1;grid-row:6}
+ .lousic-auth-modal.is-authenticated .account-username{grid-column:1;grid-row:7}
+ .lousic-auth-modal.is-authenticated .account-email{grid-column:1;grid-row:8}
+ .lousic-auth-modal.is-authenticated .lousic-signout{grid-column:1;grid-row:9}
+}
+@media(prefers-reduced-motion:reduce){.account-workspace-link{transition:none}}
