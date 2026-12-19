@@ -132,7 +132,7 @@ async function submitComment(form){
  form.reset();status.textContent="Submitted. Your comment will appear after moderation.";
 }
 function init(){
- addStatsSection();addPlayerOverlay();decorateSongs();decorateCharts();renderStats();addPlayerButton();loadVerified().then(enhanceArtist);
+ addStatsSection();document.querySelectorAll('a[href="#listener-stats"]').forEach(a=>a.addEventListener("click",()=>{document.querySelectorAll(".public-rail-nav a,.public-mobile-nav a").forEach(x=>x.classList.toggle("active",x===a))}));addPlayerOverlay();decorateSongs();decorateCharts();renderStats();addPlayerButton();loadVerified().then(enhanceArtist);
  getSession();
  const music=$("#music-list");if(music)new MutationObserver(()=>{decorateSongs();decorateCharts()}).observe(music,{childList:true,subtree:true});
  const detail=$("#artist-detail");if(detail)new MutationObserver(enhanceArtist).observe(detail,{childList:true,subtree:true});
