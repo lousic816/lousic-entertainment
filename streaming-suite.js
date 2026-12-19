@@ -69,7 +69,7 @@ function decorateSongs(){
 async function loadComments(songId,panel){
  const list=panel.querySelector(".streaming-comments-list");list.innerHTML='<p class="streaming-note">Loading approved comments…</p>';
  const {data,error}=await db.from("song_comments").select("id,display_name,body,created_at,parent_comment_id").eq("song_id",Number(songId)).eq("approved",true).order("created_at",{ascending:true}).limit(100);
- if(error){list.innerHTML='<p class="streaming-note">Comments are temporarily unavailable.</p>';return}
+ if(!db){list.innerHTML='<p class="streaming-note">Comments are unavailable right now.</p>';return}if(error){list.innerHTML='<p class="streaming-note">Comments are temporarily unavailable.</p>';return}
  list.innerHTML=data?.length?data.map(x=>'<article class="streaming-comment '+(x.parent_comment_id?"is-reply":"")+'"><div><strong>'+esc(x.display_name)+'</strong><time>'+new Date(x.created_at).toLocaleDateString()+'</time></div><p>'+esc(x.body)+'</p>'+(x.parent_comment_id?"":'<button type="button" data-comment-reply="'+x.id+'">Reply</button>')+'</article>').join(""):'<p class="streaming-note">No approved comments yet. Start the conversation.</p>';
 }
 async function openComments(songId,card){
@@ -92,7 +92,7 @@ function addPlayerOverlay(){
  overlay.querySelector("[data-player-speed]").addEventListener("change",e=>{const n=Number(e.target.value);localStorage.setItem("lousic-playback-speed",String(n));if(activeAudio)activeAudio.playbackRate=n});
  overlay.querySelector("[data-player-lyrics]").addEventListener("click",loadLyrics);
  overlay.querySelector("[data-player-share]").addEventListener("click",shareCurrent);
- overlay.querySelector("[data-player-queue]").addEventListener("click",()=>{const b=$(".player-extra button");if(b)b.click()});
+ overlay.querySelector("[data-player-queue]").addEventListener("click",()=>{const b=$(".player-extra button").find(x=>/up next/i.test(x.textContent));if(b)b.click()});
 }
 function getTrackCard(audio){return audio?.closest(".music-card,.album-track")}
 function syncPlayer(){
@@ -118,10 +118,10 @@ async function shareCurrent(){
  if(navigator.share){try{await navigator.share(payload)}catch{}}
  else if(navigator.clipboard){try{await navigator.clipboard.writeText(payload.text+" "+url);const b=$("#streaming-player-overlay [data-player-share]");if(b)b.textContent="Copied ✓"}catch{}}
 }
-function addPlayerButton(){const extra=$(".player-extra");if(!extra||extra.querySelector("[data-open-full-player]"))return;const b=document.createElement("button");b.type="button";b.dataset.openFullPlayer="1";b.textContent="Full player";b.addEventListener("click",()=>{const o=$("#streaming-player-overlay");if(o){o.hidden=false;syncPlayer()}});extra.prepend(b)}
+function addPlayerButton(){const extra=$(".player-extra");if(!extra||extra.querySelector("[data-open-full-player]"))return;const dockTrack=$(".platform-player .player-track");if(dockTrack){dockTrack.setAttribute("role","button");dockTrack.setAttribute("tabindex","0");dockTrack.setAttribute("aria-label","Open full music player");const open=()=>{const o=$("#streaming-player-overlay");if(o){o.hidden=false;syncPlayer()}};dockTrack.addEventListener("click",open);dockTrack.addEventListener("keydown",e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();open()}})}const b=document.createElement("button");b.type="button";b.dataset.openFullPlayer="1";b.textContent="Full player";b.addEventListener("click",()=>{const o=$("#streaming-player-overlay");if(o){o.hidden=false;syncPlayer()}});extra.prepend(b)}
 async function submitComment(form){
  const id=form.dataset.commentForm,body=form.elements.body.value.trim(),status=form.querySelector(".streaming-reply-status"),button=form.querySelector('[type="submit"]');
- if(body.length<2||body.length>500){status.textContent="Comments must be 2–500 characters.";return}
+ if(!db){status.textContent="Comments are unavailable right now.";return}if(body.length<2||body.length>500){status.textContent="Comments must be 2–500 characters.";return}
  const s=await getSession();if(!s?.user){status.textContent="Please sign in using My account before commenting.";return}
  const meta=s.user.user_metadata||{},display=String(meta.display_name||meta.username||s.user.email?.split("@")[0]||"Listener").slice(0,60);
  button.disabled=true;status.textContent="Sending your comment for review…";
@@ -136,12 +136,12 @@ function init(){
  getSession();
  const music=$("#music-list");if(music)new MutationObserver(()=>{decorateSongs();decorateCharts()}).observe(music,{childList:true,subtree:true});
  const detail=$("#artist-detail");if(detail)new MutationObserver(enhanceArtist).observe(detail,{childList:true,subtree:true});
- const charts=$("#charts-list");if(charts)new MutationObserver(()=>{const controls=$("#streaming-chart-controls");if(controls)renderCharts()}).observe(charts,{childList:true});
+ 
  document.addEventListener("play",e=>{if(!e.target.matches("audio.song-audio"))return;activeAudio=e.target;const speed=Number(localStorage.getItem("lousic-playback-speed")||1);e.target.playbackRate=[1,1.25,1.5,1.75,2].includes(speed)?speed:1;syncPlayer()},{capture:true});
- document.addEventListener("timeupdate",e=>{if(e.target===activeAudio)syncPlayer()},true);
+ let lastStatsRefresh=0;document.addEventListener("timeupdate",e=>{if(e.target===activeAudio)syncPlayer();if(Date.now()-lastStatsRefresh>10000){lastStatsRefresh=Date.now();renderStats()}},true);
  document.addEventListener("pause",e=>{if(e.target===activeAudio)syncPlayer()},true);
  document.addEventListener("ended",e=>{if(e.target===activeAudio)syncPlayer()},true);
- document.addEventListener("lousic:song-played",()=>{renderStats();syncPlayer()});
+ window.addEventListener("lousic:song-played",()=>{renderStats();syncPlayer()});
  document.addEventListener("click",async e=>{
   const c=e.target.closest("[data-comments]");if(c){const card=c.closest(".music-card");if(card){await getSession();openComments(c.dataset.comments,card);c.textContent=c.textContent==="Comments"?"Close comments":"Comments"}return}
   if(e.target.closest("[data-comments-close]")){const p=e.target.closest(".streaming-comments-panel");if(p)p.hidden=true;return}
