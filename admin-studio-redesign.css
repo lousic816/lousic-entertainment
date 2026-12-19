@@ -56,3 +56,15 @@
 @media(max-width:850px){#analytics-panel .admin-columns:first-of-type{grid-template-columns:repeat(2,minmax(0,1fr))}#admin-albums-list{grid-template-columns:1fr}.admin-wrap .admin-side-nav{top:65px}}
 @media(max-width:620px){.admin-wrap{padding:16px 12px 70px}.admin-wrap .admin-side-nav{position:relative;top:auto;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));white-space:normal;max-height:190px;overflow:auto}.admin-wrap .admin-side-nav a{font-size:11px;padding:9px}.admin-wrap .admin-columns{grid-template-columns:1fr!important}#analytics-panel .admin-columns:first-of-type{grid-template-columns:repeat(2,minmax(0,1fr))!important}#analytics-panel .admin-columns:nth-of-type(2){grid-template-columns:1fr!important}#album-edit-form{grid-template-columns:1fr}#album-edit-tracks .manage-row{grid-template-columns:1fr}.album-available-songs{grid-template-columns:1fr}.album-admin-row{align-items:flex-start;flex-direction:column}.admin-wrap .dashboard-top{align-items:flex-start;flex-direction:column}}
 @media(prefers-reduced-motion:reduce){.admin-body *{scroll-behavior:auto!important;transition:none!important;animation:none!important}}
+
+/* Matching animated admin access screen */
+.admin-auth-panel{width:min(100%,700px);margin:7vh auto;padding:clamp(20px,4vw,36px);background:linear-gradient(145deg,#101a2b,#080e19);border-color:#35506e;color:#f4f7fc;box-shadow:0 25px 90px #06152c30}
+.admin-auth-panel h1{color:#fff}.admin-auth-panel>.muted{color:#a4b6ce}
+.admin-auth-visual{height:205px;position:relative;overflow:hidden;border:1px solid #253d59;border-radius:16px;margin:0 0 25px;background:radial-gradient(ellipse at 28% 76%,#164f8a66,transparent 43%),linear-gradient(115deg,#07101e,#10172b 58%,#101b2d)}
+.admin-auth-visual .auth-lamp{transform:scale(1.15);transform-origin:left bottom;left:12%;bottom:15px}
+.admin-auth-visual .auth-code{left:48%;right:8%;top:25px;bottom:25px}
+.admin-auth-panel .form-stack label{color:#dce5f2}.admin-auth-panel .form-stack input{background:#0b111b;color:#f7f9fd;border-color:#3a4960}
+.admin-auth-panel .form-stack input:focus{border-color:#4389ff;box-shadow:0 0 0 3px #2467d52b}
+.admin-auth-panel .button-primary{background:linear-gradient(100deg,#10b9d9,#347bff 58%,#8864f4);border:0;box-shadow:0 6px 22px #287dff40}
+.admin-auth-panel .eyebrow{color:#6eeaff}
+@media(max-width:620px){.admin-auth-panel{margin:20px auto}.admin-auth-visual{height:170px}.admin-auth-visual .auth-lamp{transform:scale(.9);left:4%;bottom:8px}.admin-auth-visual .auth-code{left:43%;right:5%;top:18px;bottom:18px}.admin-auth-visual .auth-code strong{font-size:20px}}
