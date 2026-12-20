@@ -1,28 +1,24 @@
-/* Lousic Entertainment — unified audio playback engine.
-   One delegated controller owns every song and album play button. */
+/* Lousic Entertainment — single-owner mobile-safe audio controller.
+   This replaces the previous controller. It never force-pauses a song
+   just because a mobile network is slow or temporarily stalls. */
 (() => {
   "use strict";
 
-  if (window.LOUSIC_AUDIO_ENGINE) return;
-  window.LOUSIC_AUDIO_ENGINE = true;
+  if (window.LOUSIC_AUDIO_ENGINE_VERSION === "v2") return;
+  window.LOUSIC_AUDIO_ENGINE_VERSION = "v2";
 
-  const AUDIO_SELECTOR = "audio.song-audio";
-  const BUTTON_SELECTOR = ".player-play";
+  const AUDIO = "audio.song-audio";
+  const BUTTON = ".player-play";
   let activeAudio = null;
-  const timers = new WeakMap();
+  const bufferTimers = new WeakMap();
 
-  const formatTime = value => {
+  const cardFor = audio => audio?.closest(".music-card,.album-track");
+  const time = value => {
     if (!Number.isFinite(value) || value < 0) return "0:00";
-    const minutes = Math.floor(value / 60);
-    const seconds = Math.floor(value % 60);
-    return minutes + ":" + String(seconds).padStart(2, "0");
+    return Math.floor(value / 60) + ":" + String(Math.floor(value % 60)).padStart(2, "0");
   };
 
-  function cardFor(audio) {
-    return audio.closest(".music-card,.album-track");
-  }
-
-  function showMessage(audio, message) {
+  function message(audio, text) {
     const card = cardFor(audio);
     if (!card) return;
     const host = card.querySelector(".custom-player") || card;
@@ -34,7 +30,7 @@
       note.setAttribute("aria-live", "polite");
       host.appendChild(note);
     }
-    note.textContent = message;
+    note.textContent = text;
     note.hidden = false;
   }
 
@@ -42,22 +38,13 @@
     cardFor(audio)?.querySelector(".playback-error")?.remove();
   }
 
-  function updateButton(audio, state) {
-    const button = cardFor(audio)?.querySelector(BUTTON_SELECTOR);
+  function setButton(audio, state) {
+    const button = cardFor(audio)?.querySelector(BUTTON);
     if (!button) return;
-    if (state === "loading") {
-      button.textContent = "…";
-      button.setAttribute("aria-label", "Loading song");
-      button.setAttribute("aria-busy", "true");
-    } else if (state === "playing") {
-      button.textContent = "Ⅱ";
-      button.setAttribute("aria-label", "Pause song");
-      button.removeAttribute("aria-busy");
-    } else {
-      button.textContent = "▶";
-      button.setAttribute("aria-label", "Play song");
-      button.removeAttribute("aria-busy");
-    }
+    button.textContent = state === "playing" ? "Ⅱ" : state === "loading" ? "…" : "▶";
+    button.setAttribute("aria-label", state === "playing" ? "Pause song" : state === "loading" ? "Loading song" : "Play song");
+    if (state === "loading") button.setAttribute("aria-busy", "true");
+    else button.removeAttribute("aria-busy");
   }
 
   function updateProgress(audio) {
@@ -66,31 +53,24 @@
     const progress = card.querySelector(".player-progress");
     const current = card.querySelector(".current-time");
     const duration = card.querySelector(".total-time");
-    if (current) current.textContent = formatTime(audio.currentTime);
-    if (duration && Number.isFinite(audio.duration)) {
-      duration.textContent = formatTime(audio.duration);
-    }
+    if (current) current.textContent = time(audio.currentTime);
+    if (duration && Number.isFinite(audio.duration)) duration.textContent = time(audio.duration);
     if (progress && Number.isFinite(audio.duration) && audio.duration > 0) {
-      progress.value = String(Math.min(100, Math.max(0, audio.currentTime / audio.duration * 100)));
+      progress.value = String(Math.max(0, Math.min(100, audio.currentTime / audio.duration * 100)));
     }
   }
 
-  function errorMessage(audio) {
-    const code = audio.error?.code;
-    if (code === 1) return "Playback was interrupted. Tap Play to try again.";
-    if (code === 2) return "The audio request failed because of a network problem. Check your connection and retry.";
-    if (code === 3) return "The browser received the file but could not decode it. The uploaded audio may need to be re-exported as MP3.";
-    if (code === 4) return "The browser cannot play this audio source or format. Try an MP3 audio file.";
-    return "The song could not start. Please retry, or report this song if the problem continues.";
+  function clearBufferTimer(audio) {
+    const timer = bufferTimers.get(audio);
+    if (timer) clearTimeout(timer);
+    bufferTimers.delete(audio);
   }
 
-  function stopOtherAudio(audio) {
-    document.querySelectorAll(AUDIO_SELECTOR).forEach(other => {
-      if (other !== audio && !other.paused) other.pause();
+  function stopOthers(current) {
+    document.querySelectorAll(AUDIO).forEach(audio => {
+      if (audio !== current && !audio.paused) audio.pause();
     });
-    if (activeAudio && activeAudio !== audio && !activeAudio.paused) {
-      activeAudio.pause();
-    }
+    if (activeAudio && activeAudio !== current && !activeAudio.paused) activeAudio.pause();
   }
 
   function start(audio) {
@@ -100,17 +80,20 @@
       return;
     }
 
-    stopOtherAudio(audio);
-    activeAudio = audio;
-    clearMessage(audio);
-
-    const source = audio.currentSrc || audio.getAttribute("src");
+    const source = audio.getAttribute("src") || audio.currentSrc;
     if (!source || source === window.location.href) {
-      updateButton(audio, "idle");
-      showMessage(audio, "This release does not have a valid audio file attached yet.");
+      setButton(audio, "idle");
+      message(audio, "This release does not have a playable audio file attached yet.");
       return;
     }
 
+    stopOthers(audio);
+    activeAudio = audio;
+    clearBufferTimer(audio);
+    clearMessage(audio);
+
+    // Do not call load() here: doing so immediately before play() can cancel
+    // startup on mobile browsers. Let the media element request the source.
     audio.preload = "auto";
     audio.playsInline = true;
     try {
@@ -120,50 +103,41 @@
       audio.playbackRate = 1;
     }
 
-    // Start the watchdog BEFORE play(). On some mobile browsers the play()
-    // promise can remain pending while the media request is stalled.
-    updateButton(audio, "loading");
-    const oldTimer = timers.get(audio);
-    if (oldTimer) clearTimeout(oldTimer);
+    setButton(audio, "loading");
     const timer = setTimeout(() => {
-      if (audio.paused || audio.ended || audio.currentTime > 0) return;
-      showMessage(audio, "The song has not started loading. Check your connection and tap Play to retry.");
-      updateButton(audio, "idle");
-      audio.pause();
-    }, 12000);
-    timers.set(audio, timer);
+      if (audio.paused || audio.ended || audio.readyState >= HTMLMediaElement.HAVE_FUTURE_DATA) return;
+      message(audio, "Your song is still buffering. Keep this page open; playback will continue when the connection catches up.");
+    }, 9000);
+    bufferTimers.set(audio, timer);
 
     try {
-      const playRequest = audio.play();
-      if (playRequest && typeof playRequest.catch === "function") {
-        playRequest.catch(error => {
-          const pending = timers.get(audio);
-          if (pending) clearTimeout(pending);
-          timers.delete(audio);
-          updateButton(audio, "idle");
-          if (audio.error) showMessage(audio, errorMessage(audio));
-          else if (error?.name === "NotAllowedError") showMessage(audio, "Your browser blocked playback. Tap Play again.");
-          else if (error?.name === "NotSupportedError") showMessage(audio, "This audio file or its address is not supported by your browser.");
-          else if (error?.name === "AbortError") showMessage(audio, "The audio request was interrupted. Tap Play to retry.");
-          else showMessage(audio, "The player could not start this song. Check your connection and try again.");
+      const request = audio.play();
+      if (request && typeof request.catch === "function") {
+        request.catch(error => {
+          clearBufferTimer(audio);
+          setButton(audio, "idle");
+          if (audio.error?.code === 2) message(audio, "The audio request failed because of a network problem. Check your connection and retry.");
+          else if (audio.error?.code === 3) message(audio, "This audio file could not be decoded. The uploaded file may need to be re-exported.");
+          else if (audio.error?.code === 4 || error?.name === "NotSupportedError") message(audio, "This audio format is not supported by this browser. Try an MP3 version.");
+          else if (error?.name === "NotAllowedError") message(audio, "Your browser blocked playback. Tap Play again.");
+          else if (error?.name === "AbortError") message(audio, "The audio request was interrupted. Tap Play to retry.");
+          else message(audio, "The player could not start this song. Check your connection and try again.");
         });
       }
     } catch (error) {
-      const pending = timers.get(audio);
-      if (pending) clearTimeout(pending);
-      timers.delete(audio);
-      updateButton(audio, "idle");
-      if (audio.error) showMessage(audio, errorMessage(audio));
-      else showMessage(audio, "The player could not start this song. Check your connection and try again.");
+      clearBufferTimer(audio);
+      setButton(audio, "idle");
+      message(audio, error?.name === "NotSupportedError"
+        ? "This audio format is not supported by this browser."
+        : "The player could not start this song. Check your connection and try again.");
     }
   }
 
-  // Capture phase prevents the older per-card handlers from issuing a second play().
   document.addEventListener("click", event => {
-    const button = event.target.closest?.(BUTTON_SELECTOR);
+    const button = event.target.closest?.(BUTTON);
     if (!button) return;
     const card = button.closest(".music-card,.album-track");
-    const audio = card?.querySelector(AUDIO_SELECTOR);
+    const audio = card?.querySelector(AUDIO);
     if (!audio) return;
     event.preventDefault();
     event.stopImmediatePropagation();
@@ -172,80 +146,87 @@
 
   document.addEventListener("play", event => {
     const audio = event.target;
-    if (!audio.matches?.(AUDIO_SELECTOR)) return;
-    stopOtherAudio(audio);
+    if (!audio.matches?.(AUDIO)) return;
+    stopOthers(audio);
     activeAudio = audio;
   }, true);
 
   document.addEventListener("playing", event => {
     const audio = event.target;
-    if (!audio.matches?.(AUDIO_SELECTOR)) return;
+    if (!audio.matches?.(AUDIO)) return;
     activeAudio = audio;
-    const pending = timers.get(audio);
-    if (pending) clearTimeout(pending);
-    timers.delete(audio);
-    updateButton(audio, "playing");
+    clearBufferTimer(audio);
     clearMessage(audio);
+    setButton(audio, "playing");
   }, true);
 
   document.addEventListener("waiting", event => {
     const audio = event.target;
-    if (audio.matches?.(AUDIO_SELECTOR) && !audio.paused) updateButton(audio, "loading");
+    if (!audio.matches?.(AUDIO) || audio.paused) return;
+    setButton(audio, "loading");
+    clearBufferTimer(audio);
+    const timer = setTimeout(() => {
+      if (!audio.paused && audio.readyState < HTMLMediaElement.HAVE_FUTURE_DATA) {
+        message(audio, "Your connection is buffering this song. Playback will resume automatically when enough audio has loaded.");
+      }
+    }, 9000);
+    bufferTimers.set(audio, timer);
   }, true);
 
-  document.addEventListener("timeupdate", event => {
+  document.addEventListener("stalled", event => {
     const audio = event.target;
-    if (audio.matches?.(AUDIO_SELECTOR)) updateProgress(audio);
+    if (audio.matches?.(AUDIO) && !audio.paused) setButton(audio, "loading");
   }, true);
 
-  document.addEventListener("loadedmetadata", event => {
-    const audio = event.target;
-    if (audio.matches?.(AUDIO_SELECTOR)) updateProgress(audio);
-  }, true);
-
-  document.addEventListener("durationchange", event => {
-    const audio = event.target;
-    if (audio.matches?.(AUDIO_SELECTOR)) updateProgress(audio);
-  }, true);
+  ["timeupdate", "loadedmetadata", "durationchange", "seeked"].forEach(type => {
+    document.addEventListener(type, event => {
+      const audio = event.target;
+      if (audio.matches?.(AUDIO)) updateProgress(audio);
+    }, true);
+  });
 
   document.addEventListener("pause", event => {
     const audio = event.target;
-    if (!audio.matches?.(AUDIO_SELECTOR)) return;
-    const pending = timers.get(audio);
-    if (pending) clearTimeout(pending);
-    timers.delete(audio);
-    updateButton(audio, "idle");
+    if (!audio.matches?.(AUDIO)) return;
+    clearBufferTimer(audio);
+    setButton(audio, "idle");
     if (activeAudio === audio) activeAudio = null;
   }, true);
 
   document.addEventListener("ended", event => {
     const audio = event.target;
-    if (!audio.matches?.(AUDIO_SELECTOR)) return;
-    updateButton(audio, "idle");
-    const card = cardFor(audio);
-    const progress = card?.querySelector(".player-progress");
+    if (!audio.matches?.(AUDIO)) return;
+    clearBufferTimer(audio);
+    setButton(audio, "idle");
+    const progress = cardFor(audio)?.querySelector(".player-progress");
     if (progress) progress.value = "0";
     if (activeAudio === audio) activeAudio = null;
     window.dispatchEvent(new CustomEvent("lousic:song-ended", {
-      detail: { id: card?.dataset.songId || card?.id?.replace("song-", "") || "" }
+      detail: { id: cardFor(audio)?.dataset.songId || cardFor(audio)?.id?.replace("song-", "") || "" }
     }));
   }, true);
 
   document.addEventListener("error", event => {
     const audio = event.target;
-    if (!audio.matches?.(AUDIO_SELECTOR)) return;
-    const pending = timers.get(audio);
-    if (pending) clearTimeout(pending);
-    timers.delete(audio);
-    updateButton(audio, "idle");
-    showMessage(audio, errorMessage(audio));
-    console.error("Lousic audio element error:", audio.error?.code, audio.currentSrc);
+    if (!audio.matches?.(AUDIO)) return;
+    clearBufferTimer(audio);
+    setButton(audio, "idle");
+    const code = audio.error?.code;
+    message(audio, code === 2
+      ? "A network problem stopped this song from loading. Check your connection and retry."
+      : code === 3
+        ? "The browser could not decode this audio file. The uploaded file may be damaged."
+        : code === 4
+          ? "This audio format or file address is not supported by your browser."
+          : "This song could not be loaded. Please try again.");
+    console.error("Lousic audio error:", code, audio.currentSrc || audio.getAttribute("src"));
   }, true);
 
   document.addEventListener("input", event => {
     const progress = event.target;
     if (!progress.matches?.(".player-progress")) return;
-    const audio = cardFor(progress.closest(".music-card,.album-track")?.querySelector(AUDIO_SELECTOR));
+    const card = progress.closest(".music-card,.album-track");
+    const audio = card?.querySelector(AUDIO);
     if (audio && Number.isFinite(audio.duration) && audio.duration > 0) {
       audio.currentTime = audio.duration * Number(progress.value) / 100;
     }
@@ -253,6 +234,6 @@
 
   window.LOUSIC_AUDIO_ENGINE_API = {
     getActiveAudio: () => activeAudio,
-    retry: audio => audio ? start(audio) : false
+    retry: audio => { if (audio instanceof HTMLAudioElement) { audio.pause(); start(audio); return true; } return false; }
   };
 })();
