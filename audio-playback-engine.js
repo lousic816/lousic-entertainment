@@ -93,7 +93,7 @@
     }
   }
 
-  async function start(audio) {
+  function start(audio) {
     if (!(audio instanceof HTMLAudioElement)) return;
     if (!audio.paused) {
       audio.pause();
@@ -120,29 +120,40 @@
       audio.playbackRate = 1;
     }
 
+    // Start the watchdog BEFORE play(). On some mobile browsers the play()
+    // promise can remain pending while the media request is stalled.
     updateButton(audio, "loading");
+    const oldTimer = timers.get(audio);
+    if (oldTimer) clearTimeout(oldTimer);
+    const timer = setTimeout(() => {
+      if (audio.paused || audio.ended || audio.currentTime > 0) return;
+      showMessage(audio, "The song has not started loading. Check your connection and tap Play to retry.");
+      updateButton(audio, "idle");
+      audio.pause();
+    }, 12000);
+    timers.set(audio, timer);
+
     try {
-      // Do not call load() here: it can cancel a media request on mobile browsers.
-      await audio.play();
-      if (!audio.paused && !audio.ended) updateButton(audio, "playing");
-      const oldTimer = timers.get(audio);
-      if (oldTimer) clearTimeout(oldTimer);
-      const timer = setTimeout(() => {
-        if (audio.paused || audio.ended || audio.currentTime > 0) return;
-        if (audio.readyState < HTMLMediaElement.HAVE_FUTURE_DATA) {
-          showMessage(audio, "The song is taking too long to load. Check your connection and tap Play to retry.");
+      const playRequest = audio.play();
+      if (playRequest && typeof playRequest.catch === "function") {
+        playRequest.catch(error => {
+          const pending = timers.get(audio);
+          if (pending) clearTimeout(pending);
+          timers.delete(audio);
           updateButton(audio, "idle");
-          audio.pause();
-        }
-      }, 15000);
-      timers.set(audio, timer);
+          if (audio.error) showMessage(audio, errorMessage(audio));
+          else if (error?.name === "NotAllowedError") showMessage(audio, "Your browser blocked playback. Tap Play again.");
+          else if (error?.name === "NotSupportedError") showMessage(audio, "This audio file or its address is not supported by your browser.");
+          else if (error?.name === "AbortError") showMessage(audio, "The audio request was interrupted. Tap Play to retry.");
+          else showMessage(audio, "The player could not start this song. Check your connection and try again.");
+        });
+      }
     } catch (error) {
-      console.error("Lousic playback start failed:", error, audio.currentSrc || source);
+      const pending = timers.get(audio);
+      if (pending) clearTimeout(pending);
+      timers.delete(audio);
       updateButton(audio, "idle");
       if (audio.error) showMessage(audio, errorMessage(audio));
-      else if (error?.name === "NotAllowedError") showMessage(audio, "Your browser blocked playback. Tap Play again.");
-      else if (error?.name === "NotSupportedError") showMessage(audio, "This audio file or its address is not supported by your browser.");
-      else if (error?.name === "AbortError") showMessage(audio, "The audio request was interrupted. Tap Play to retry.");
       else showMessage(audio, "The player could not start this song. Check your connection and try again.");
     }
   }
@@ -170,6 +181,9 @@
     const audio = event.target;
     if (!audio.matches?.(AUDIO_SELECTOR)) return;
     activeAudio = audio;
+    const pending = timers.get(audio);
+    if (pending) clearTimeout(pending);
+    timers.delete(audio);
     updateButton(audio, "playing");
     clearMessage(audio);
   }, true);
@@ -177,11 +191,6 @@
   document.addEventListener("waiting", event => {
     const audio = event.target;
     if (audio.matches?.(AUDIO_SELECTOR) && !audio.paused) updateButton(audio, "loading");
-  }, true);
-
-  document.addEventListener("canplay", event => {
-    const audio = event.target;
-    if (audio.matches?.(AUDIO_SELECTOR) && !audio.paused) updateButton(audio, "playing");
   }, true);
 
   document.addEventListener("timeupdate", event => {
@@ -202,6 +211,9 @@
   document.addEventListener("pause", event => {
     const audio = event.target;
     if (!audio.matches?.(AUDIO_SELECTOR)) return;
+    const pending = timers.get(audio);
+    if (pending) clearTimeout(pending);
+    timers.delete(audio);
     updateButton(audio, "idle");
     if (activeAudio === audio) activeAudio = null;
   }, true);
@@ -222,6 +234,9 @@
   document.addEventListener("error", event => {
     const audio = event.target;
     if (!audio.matches?.(AUDIO_SELECTOR)) return;
+    const pending = timers.get(audio);
+    if (pending) clearTimeout(pending);
+    timers.delete(audio);
     updateButton(audio, "idle");
     showMessage(audio, errorMessage(audio));
     console.error("Lousic audio element error:", audio.error?.code, audio.currentSrc);
