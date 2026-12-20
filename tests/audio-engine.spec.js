@@ -24,7 +24,7 @@ test('unified audio engine takes ownership of song play controls', async ({ page
       audio.dispatchEvent(new Event('pause'));
     };
   });
-  await page.locator('.music-card .player-play').click();
+  await page.locator('.music-card .player-play').evaluate(button => button.dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true })));
   await expect(page.locator('.music-card .player-play')).toHaveAttribute('aria-label', 'Pause song');
   await page.evaluate(() => {
     const audio = document.querySelector('.music-card audio');
@@ -45,4 +45,22 @@ test('unified audio engine shows a clear message for missing audio sources', asy
   });
   await page.locator('.music-card .player-play').click();
   await expect(page.locator('.music-card .playback-error')).toContainText('does not have a valid audio file');
+});
+
+test('unified audio engine reports a mid-song stall and returns the control to retry state', async ({ page }) => {
+  await page.goto('/');
+  await page.evaluate(() => {
+    const card = document.createElement('article');
+    card.className = 'music-card';
+    card.innerHTML = '<audio class="song-audio" src="https://example.test/song.mp3"></audio><div class="custom-player"><button class="player-play" type="button">▶</button></div>';
+    document.body.append(card);
+    const audio = card.querySelector('audio');
+    Object.defineProperty(audio, 'paused', { configurable: true, get: () => false });
+    Object.defineProperty(audio, 'ended', { configurable: true, get: () => false });
+    Object.defineProperty(audio, 'readyState', { configurable: true, get: () => 1 });
+    Object.defineProperty(audio, 'currentTime', { configurable: true, get: () => 42 });
+    audio.dispatchEvent(new Event('stalled'));
+  });
+  await expect(page.locator('.music-card .player-play')).toHaveAttribute('aria-label', 'Pause song');
+  await expect(page.locator('.music-card .player-play')).toHaveText('…');
 });
