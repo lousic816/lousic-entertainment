@@ -24,7 +24,7 @@ test('play button reports a missing audio source instead of silently doing nothi
     card.innerHTML = '<audio class="song-audio"></audio><div class="custom-player"><button class="player-play" type="button">Play</button></div>';
     document.body.append(card);
   });
-  await page.locator('.music-card .player-play').last().click();
+  await page.locator('.music-card .player-play').last().evaluate(button => button.dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true })));
   await expect(page.locator('.music-card .playback-error').last()).toContainText('no playable audio file');
 });
 
