@@ -10,6 +10,8 @@
   const BUTTON_SELECTOR = ".player-play";
   let activeAudio = null;
   const timers = new WeakMap();
+  const bufferingTimers = new WeakMap();
+  const lastProgress = new WeakMap();
 
   const formatTime = value => {
     if (!Number.isFinite(value) || value < 0) return "0:00";
@@ -40,6 +42,27 @@
 
   function clearMessage(audio) {
     cardFor(audio)?.querySelector(".playback-error")?.remove();
+  }
+
+  function clearBufferingTimer(audio) {
+    const timer = bufferingTimers.get(audio);
+    if (timer) clearTimeout(timer);
+    bufferingTimers.delete(audio);
+  }
+
+  function beginBuffering(audio) {
+    if (audio.paused || audio.ended) return;
+    updateButton(audio, "loading");
+    clearBufferingTimer(audio);
+    const startedAt = audio.currentTime;
+    const timer = setTimeout(() => {
+      if (audio.paused || audio.ended || audio.readyState >= HTMLMediaElement.HAVE_FUTURE_DATA) return;
+      if (audio.currentTime !== startedAt) return;
+      showMessage(audio, "Playback is waiting for more audio data. Check your connection, then tap Play to retry.");
+      audio.pause();
+      updateButton(audio, "idle");
+    }, 20000);
+    bufferingTimers.set(audio, timer);
   }
 
   function updateButton(audio, state) {
@@ -170,13 +193,20 @@
     const audio = event.target;
     if (!audio.matches?.(AUDIO_SELECTOR)) return;
     activeAudio = audio;
+    clearBufferingTimer(audio);
+    lastProgress.set(audio, audio.currentTime);
     updateButton(audio, "playing");
     clearMessage(audio);
   }, true);
 
   document.addEventListener("waiting", event => {
     const audio = event.target;
-    if (audio.matches?.(AUDIO_SELECTOR) && !audio.paused) updateButton(audio, "loading");
+    if (audio.matches?.(AUDIO_SELECTOR)) beginBuffering(audio);
+  }, true);
+
+  document.addEventListener("stalled", event => {
+    const audio = event.target;
+    if (audio.matches?.(AUDIO_SELECTOR)) beginBuffering(audio);
   }, true);
 
   document.addEventListener("canplay", event => {
@@ -186,7 +216,13 @@
 
   document.addEventListener("timeupdate", event => {
     const audio = event.target;
-    if (audio.matches?.(AUDIO_SELECTOR)) updateProgress(audio);
+    if (audio.matches?.(AUDIO_SELECTOR)) {
+      updateProgress(audio);
+      if (!audio.paused && !audio.ended) {
+        lastProgress.set(audio, audio.currentTime);
+        if (audio.readyState >= HTMLMediaElement.HAVE_FUTURE_DATA) clearBufferingTimer(audio);
+      }
+    }
   }, true);
 
   document.addEventListener("loadedmetadata", event => {
@@ -202,6 +238,7 @@
   document.addEventListener("pause", event => {
     const audio = event.target;
     if (!audio.matches?.(AUDIO_SELECTOR)) return;
+    clearBufferingTimer(audio);
     updateButton(audio, "idle");
     if (activeAudio === audio) activeAudio = null;
   }, true);
@@ -222,6 +259,7 @@
   document.addEventListener("error", event => {
     const audio = event.target;
     if (!audio.matches?.(AUDIO_SELECTOR)) return;
+    clearBufferingTimer(audio);
     updateButton(audio, "idle");
     showMessage(audio, errorMessage(audio));
     console.error("Lousic audio element error:", audio.error?.code, audio.currentSrc);
