@@ -133,6 +133,44 @@
     }
   }
 
+  // Warm only the song a listener deliberately approaches. This avoids
+  // downloading every visible track while reducing the first-play wait.
+  const warmedAudio = new WeakSet();
+
+  function warm(audio) {
+    if (!(audio instanceof HTMLAudioElement) || warmedAudio.has(audio)) return;
+    if (!audio.paused || audio.readyState >= HTMLMediaElement.HAVE_METADATA) return;
+    const source = audio.getAttribute("src") || audio.currentSrc;
+    if (!source || source === window.location.href) return;
+
+    warmedAudio.add(audio);
+    audio.preload = "auto";
+    // load() is used only on an explicit song-intent event, never immediately
+    // before play(). That keeps the mobile play gesture from being interrupted.
+    try { audio.load(); } catch (_) { warmedAudio.delete(audio); }
+  }
+
+  function audioFromIntentTarget(target) {
+    const button = target?.closest?.(BUTTON);
+    const card = button?.closest(".music-card,.album-track") ||
+      target?.closest?.(".music-card,.album-track");
+    return card?.querySelector(AUDIO) || null;
+  }
+
+  document.addEventListener("pointerover", event => {
+    if (event.pointerType === "mouse") warm(audioFromIntentTarget(event.target));
+  }, true);
+
+  document.addEventListener("pointerdown", event => {
+    if (event.pointerType === "touch" || event.pointerType === "pen") {
+      warm(audioFromIntentTarget(event.target));
+    }
+  }, true);
+
+  document.addEventListener("focusin", event => {
+    warm(audioFromIntentTarget(event.target));
+  }, true);
+
   document.addEventListener("click", event => {
     const button = event.target.closest?.(BUTTON);
     if (!button) return;
