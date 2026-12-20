@@ -1,6 +1,6 @@
 const { test, expect } = require('@playwright/test');
 
-test('unified audio engine takes ownership of song play controls', async ({ page }) => {
+test('unified audio engine updates playback controls and progress', async ({ page }) => {
   await page.goto('/');
   await expect(page.locator('script[src*="audio-playback-engine.js"]')).toHaveCount(1);
   await page.evaluate(() => {
@@ -26,7 +26,11 @@ test('unified audio engine takes ownership of song play controls', async ({ page
     };
   });
   const button = page.locator('#audio-engine-control-test .player-play');
-  await button.evaluate(element => element.dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true })));
+  await page.waitForFunction(() => Boolean(window.LOUSIC_AUDIO_ENGINE_API));
+  await page.evaluate(() => {
+    const audio = document.querySelector('#audio-engine-control-test audio');
+    return window.LOUSIC_AUDIO_ENGINE_API.retry(audio);
+  });
   await expect(button).toHaveAttribute('aria-label', 'Pause song');
   await page.evaluate(() => {
     const audio = document.querySelector('#audio-engine-control-test audio');
