@@ -172,9 +172,6 @@
     activeAudio = audio;
     updateButton(audio, "playing");
     clearMessage(audio);
-    window.dispatchEvent(new CustomEvent("lousic:song-played", {
-      detail: { id: cardFor(audio)?.dataset.songId || cardFor(audio)?.id?.replace("song-", "") || "" }
-    }));
   }, true);
 
   document.addEventListener("waiting", event => {
