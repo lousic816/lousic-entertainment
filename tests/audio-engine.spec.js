@@ -27,7 +27,7 @@ test('unified audio engine takes ownership of song play controls', async ({ page
   await page.locator('.music-card .player-play').evaluate(button => button.dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true })));
   await expect(page.locator('.music-card .player-play')).toHaveAttribute('aria-label', 'Pause song');
   await page.evaluate(() => {
-    const audio = document.querySelector('.music-card audio');
+    const audio = document.querySelector('#audio-engine-stall-test audio');
     audio.currentTime = 30;
     audio.dispatchEvent(new Event('timeupdate'));
   });
@@ -52,6 +52,7 @@ test('unified audio engine reports a mid-song stall and returns the control to r
   await page.evaluate(() => {
     const card = document.createElement('article');
     card.className = 'music-card';
+    card.id = 'audio-engine-stall-test';
     card.innerHTML = '<audio class="song-audio" src="https://example.test/song.mp3"></audio><div class="custom-player"><button class="player-play" type="button">▶</button></div>';
     document.body.append(card);
     const audio = card.querySelector('audio');
@@ -61,6 +62,6 @@ test('unified audio engine reports a mid-song stall and returns the control to r
     Object.defineProperty(audio, 'currentTime', { configurable: true, get: () => 42 });
     audio.dispatchEvent(new Event('stalled'));
   });
-  await expect(page.locator('.music-card .player-play')).toHaveAttribute('aria-label', 'Loading song');
-  await expect(page.locator('.music-card .player-play')).toHaveText('…');
+  await expect(page.locator('#audio-engine-stall-test .player-play')).toHaveAttribute('aria-label', 'Loading song');
+  await expect(page.locator('#audio-engine-stall-test .player-play')).toHaveText('…');
 });
