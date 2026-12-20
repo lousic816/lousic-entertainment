@@ -25,7 +25,7 @@ test('play button reports a missing audio source instead of silently doing nothi
     document.body.append(card);
   });
   await page.locator('.music-card .player-play').last().evaluate(button => button.dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true })));
-  await expect(page.locator('.music-card .playback-error').last()).toContainText('no playable audio file');
+  await expect(page.locator('.music-card .playback-error').last()).toContainText('does not have a valid audio file');
 });
 
 test('song playback does not force a reload immediately before play', async () => {
