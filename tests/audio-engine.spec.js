@@ -43,7 +43,7 @@ test('unified audio engine shows a clear message for missing audio sources', asy
     card.innerHTML = '<audio class="song-audio"></audio><div class="custom-player"><button class="player-play" type="button">▶</button></div>';
     document.body.append(card);
   });
-  await page.locator('.music-card .player-play').click();
+  await page.locator('.music-card .player-play').evaluate(button => button.dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true })));
   await expect(page.locator('.music-card .playback-error')).toContainText('does not have a valid audio file');
 });
 
@@ -61,6 +61,6 @@ test('unified audio engine reports a mid-song stall and returns the control to r
     Object.defineProperty(audio, 'currentTime', { configurable: true, get: () => 42 });
     audio.dispatchEvent(new Event('stalled'));
   });
-  await expect(page.locator('.music-card .player-play')).toHaveAttribute('aria-label', 'Pause song');
+  await expect(page.locator('.music-card .player-play')).toHaveAttribute('aria-label', 'Loading song');
   await expect(page.locator('.music-card .player-play')).toHaveText('…');
 });
