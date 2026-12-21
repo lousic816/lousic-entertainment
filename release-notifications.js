@@ -3,8 +3,8 @@
   const pageView = new URLSearchParams(location.search).get("view");
   if (pageView && pageView !== "upcoming") return;
   const cfg = window.LOUSIC_CONFIG || {};
-  if (!window.supabase || !cfg.supabaseUrl || !cfg.supabaseAnonKey) return;
-  const db = window.supabase.createClient(cfg.supabaseUrl, cfg.supabaseAnonKey);
+  if (!window.supabase || !cfg.appwriteEndpoint || !cfg.appwriteProjectId) return;
+  const db = window.supabase.createClient(cfg.appwriteEndpoint, cfg.appwriteProjectId);
   const upcoming = document.getElementById("upcoming");
   if (!upcoming || document.getElementById("release-notification-signup")) return;
   const section = document.createElement("section");
