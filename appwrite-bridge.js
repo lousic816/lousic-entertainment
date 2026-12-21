@@ -204,7 +204,7 @@ class QueryBuilder {
             result = await tables.updateRow({databaseId,tableId:tableName(table),rowId:existing.$id,data});
           } else {
             const rowId = explicitId || newRowId(table);
-            if (data.legacy_id == null && /^\\d+$/.test(rowId)) data.legacy_id = Number(rowId);
+            if (data.legacy_id == null && /^\d+$/.test(rowId)) data.legacy_id = Number(rowId);
             const permissions = ["profiles","listener_profiles"].includes(table) ? [
               Permission.read(Role.any()), Permission.update(Role.user(rowId)), Permission.delete(Role.user(rowId))
             ] : undefined;
@@ -296,14 +296,14 @@ const auth = {
   }
 };
 const bucketFromUrl = value => {
-  const match=String(value||"").match(/\\/storage\\/buckets\\/([^/]+)\\/files\\/([^/?]+)/);
+  const match=String(value||"").match(/\/storage\/buckets\/([^/]+)\/files\/([^/?]+)/);
   return match ? {bucketId:match[1],fileId:match[2]} : null;
 };
 const bucketFor = (path,file) => {
   const direct=bucketFromUrl(path);
   if (direct) return direct.bucketId;
   const ext=String(path||"").split("?")[0].split(".").pop().toLowerCase();
-  const isAudio=String(file?.type||"").startsWith("audio/") || /^(mp3|m4a|aac|wav|ogg|flac)$/.test(ext) || /^audio\\//i.test(String(path||""));
+  const isAudio=String(file?.type||"").startsWith("audio/") || /^(mp3|m4a|aac|wav|ogg|flac)$/.test(ext) || /^audio\//i.test(String(path||""));
   return isAudio ? cfg.audioBucketId : cfg.imagesBucketId;
 };
 const fileUrl = (bucketId,fileId) => cfg.appwriteEndpoint+"/storage/buckets/"+bucketId+"/files/"+fileId+"/view?project="+cfg.appwriteProjectId;
@@ -311,7 +311,7 @@ const storageApi = {
   from(bucket) {
     return {
       getPublicUrl(path) {
-        if (/^https?:\\/\\//i.test(String(path||""))) return {data:{publicUrl:String(path)}};
+        if (/^https?:\/\//i.test(String(path||""))) return {data:{publicUrl:String(path)}};
         const saved=fileMap[path];
         const entry=typeof saved==="string"?{id:saved,bucketId:bucketFor(path)}:saved;
         if (entry?.id) return {data:{publicUrl:fileUrl(entry.bucketId||bucketFor(path||bucket),entry.id)}};
