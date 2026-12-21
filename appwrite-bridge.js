@@ -109,6 +109,7 @@ async function fetchRows(table, filters, sorts, requestedLimit, requestedOffset)
   const idEq = filters.find(f => f.key === "id" && f.op === "eq");
   const idIn = filters.find(f => f.key === "id" && f.op === "in");
   let raw = [];
+  let totalAvailable = 0;
   if (idEq || idIn) {
     const ids = idEq ? [idEq.value] : (Array.isArray(idIn.value) ? idIn.value : [idIn.value]);
     for (const id of ids) {
@@ -126,6 +127,7 @@ async function fetchRows(table, filters, sorts, requestedLimit, requestedOffset)
       q.push(Query.limit(batchSize));
       if (offset) q.push(Query.offset(offset));
       const result = await tables.listRows({ databaseId, tableId: target, queries: q, total: true });
+      if (!totalAvailable) totalAvailable = result.total || 0;
       const batch = result.rows || [];
       raw.push(...batch);
       if (batch.length < batchSize) break;
@@ -140,10 +142,11 @@ async function fetchRows(table, filters, sorts, requestedLimit, requestedOffset)
       return s.asc ? cmp : -cmp;
     });
   }
-  const total = rows.length;
+  const total = totalAvailable || rows.length;
   const offset = Math.max(0,requestedOffset || 0);
   const limit = requestedLimit == null ? 100 : requestedLimit;
-  return { rows: rows.slice(offset, offset + limit), total };
+  const start = (idEq || idIn) ? offset : 0;
+  return { rows: rows.slice(start, start + limit), total };
 }
 class QueryBuilder {
   constructor(table) {
@@ -307,15 +310,27 @@ const bucketFor = (path,file) => {
   return isAudio ? cfg.audioBucketId : cfg.imagesBucketId;
 };
 const fileUrl = (bucketId,fileId) => cfg.appwriteEndpoint+"/storage/buckets/"+bucketId+"/files/"+fileId+"/view?project="+cfg.appwriteProjectId;
+const fileDownloadUrl = (bucketId,fileId) => cfg.appwriteEndpoint+"/storage/buckets/"+bucketId+"/files/"+fileId+"/download?project="+cfg.appwriteProjectId;
+const resolveFile = path => {
+  const direct=bucketFromUrl(path);
+  if(direct) return direct;
+  const saved=fileMap[path];
+  if(!saved) return null;
+  if(typeof saved==="string") return {bucketId:bucketFor(path),fileId:saved};
+  return {bucketId:saved.bucketId||bucketFor(path),fileId:saved.fileId||saved.id};
+};
 const storageApi = {
   from(bucket) {
     return {
       getPublicUrl(path) {
         if (/^https?:\/\//i.test(String(path||""))) return {data:{publicUrl:String(path)}};
-        const saved=fileMap[path];
-        const entry=typeof saved==="string"?{id:saved,bucketId:bucketFor(path)}:saved;
-        if (entry?.id) return {data:{publicUrl:fileUrl(entry.bucketId||bucketFor(path||bucket),entry.id)}};
-        return {data:{publicUrl:""}};
+        const entry=resolveFile(path);
+        return {data:{publicUrl:entry?fileUrl(entry.bucketId,entry.fileId):""}};
+      },
+      async createSignedUrl(path,expiresIn=3600) {
+        const entry=resolveFile(path);
+        if(!entry) return {data:null,error:new Error("File reference not found.")};
+        return {data:{signedUrl:fileUrl(entry.bucketId,entry.fileId),signedURL:fileUrl(entry.bucketId,entry.fileId)},error:null};
       },
       async upload(path,file,opts={}) {
         try {
@@ -331,10 +346,9 @@ const storageApi = {
       },
       async download(path) {
         try {
-          const direct=bucketFromUrl(path), saved=fileMap[path];
-          const entry=direct|| (typeof saved==="string"?{fileId:saved,bucketId:bucketFor(path)}:saved);
+          const entry=resolveFile(path);
           if(!entry) throw new Error("File reference not found.");
-          const response=await fetch(fileUrl(entry.bucketId,entry.fileId)+ "&download=1",{credentials:"include"});
+          const response=await fetch(fileDownloadUrl(entry.bucketId,entry.fileId),{credentials:"include"});
           if(!response.ok) throw new Error("File download failed.");
           return {data:await response.blob(),error:null};
         } catch(error){ return {data:null,error}; }
@@ -342,8 +356,7 @@ const storageApi = {
       async remove(paths) {
         try {
           for(const path of paths) {
-            const direct=bucketFromUrl(path),saved=fileMap[path];
-            const entry=direct|| (typeof saved==="string"?{fileId:saved,bucketId:bucketFor(path)}:saved);
+            const entry=resolveFile(path);
             if(!entry) continue;
             await storage.deleteFile({bucketId:entry.bucketId,fileId:entry.fileId});
             delete fileMap[path];
@@ -366,6 +379,18 @@ async function rpc(name,args={}) {
       const username=String(args.p_username||"").toLowerCase();
       const result=await tables.listRows({databaseId,tableId:"listener_profiles",queries:[Query.equal("username",[username]),Query.limit(1)]});
       return {data:(result.rows||[]).length===0,error:null};
+    }
+    if(name==="get_song_charts") {
+      const days=Math.max(1,Math.min(365,Number(args.p_days||7)));
+      const cutoff=new Date(Date.now()-days*86400000).toISOString();
+      const events=await fetchRows("song_stream_events",[{op:"gte",key:"streamed_at",value:cutoff}],[],5000,0);
+      const counts=new Map();
+      for(const event of events.rows){const key=String(event.song_id);counts.set(key,(counts.get(key)||0)+1);}
+      const songs=await fetchRows("songs",[{op:"eq",key:"published",value:true}],[],5000,0);
+      const ranked=songs.rows.map(song=>({song_id:song.id,title:song.title,artist:song.artist,period_streams:counts.get(String(song.id))||0}))
+        .filter(song=>song.period_streams>0).sort((a,b)=>b.period_streams-a.period_streams).slice(0,50)
+        .map((song,index)=>({...song,chart_position:index+1}));
+      return {data:ranked,error:null};
     }
     if(name==="record_song_stream") {
       const user=await account.get().catch(()=>null);
