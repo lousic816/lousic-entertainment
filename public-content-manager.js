@@ -2,8 +2,8 @@
   "use strict";
   if (new URLSearchParams(location.search).has("view")) return;
   const cfg = window.LOUSIC_CONFIG || {};
-  if (!window.supabase || !cfg.supabaseUrl || !cfg.supabaseAnonKey) return;
-  const db = window.supabase.createClient(cfg.supabaseUrl,cfg.supabaseAnonKey);
+  if (!window.supabase || !cfg.appwriteEndpoint || !cfg.appwriteProjectId) return;
+  const db = window.supabase.createClient(cfg.appwriteEndpoint,cfg.appwriteProjectId);
   const $ = id => document.getElementById(id);
 
   async function applyHomepageSettings() {
