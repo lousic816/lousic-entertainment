@@ -289,7 +289,7 @@
     let streamCounted = false;
 
     // Start loading only after the visitor explicitly presses Play.
-    audio.preload = "metadata";
+    audio.preload = "none";
     playButton.addEventListener("click", async () => {
       if (audio.paused) {
         if (activeAudio && activeAudio !== audio) {
@@ -586,7 +586,7 @@
 
             <audio
               class="song-audio"
-              preload="metadata"
+              preload="none"
               src="${escapeHtml(media(s.audio_url || s.audio_path))}">
             </audio>
 
