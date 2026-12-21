@@ -73,7 +73,7 @@
   }
 
   async function uploadFile(file, path) {
-    const { error } = await db.storage
+    const { data: uploadData, error } = await db.storage
       .from("media")
       .upload(path, file, {
         upsert: false,
@@ -81,7 +81,7 @@
       });
 
     if (error) throw error;
-    return path;
+    return uploadData?.path || path;
   }
 
   async function checkAccess() {
