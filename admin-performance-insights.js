@@ -1,8 +1,8 @@
 (() => {
  "use strict";
  const cfg=window.LOUSIC_CONFIG||{};
- if(!window.supabase||!cfg.supabaseUrl||!cfg.supabaseAnonKey)return;
- const db=window.supabase.createClient(cfg.supabaseUrl,cfg.supabaseAnonKey);
+ if(!window.supabase||!cfg.appwriteEndpoint||!cfg.appwriteProjectId)return;
+ const db=window.supabase.createClient(cfg.appwriteEndpoint,cfg.appwriteProjectId);
  const $=id=>document.getElementById(id);
  const esc=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
  function addPanels(){
