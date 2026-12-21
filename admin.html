@@ -54,6 +54,14 @@
         <input id="password" type="password" autocomplete="current-password" required>
       </label>
       <button class="button button-primary" type="submit">Sign in</button>
+      <button class="button" id="admin-email-code" type="button">Email me a sign-in code</button>
+    </form>
+    <form id="admin-otp-panel" class="form-stack" hidden>
+      <label>Email sign-in code
+        <input id="admin-otp-code" type="text" inputmode="numeric" autocomplete="one-time-code" minlength="6" maxlength="6" required placeholder="6-digit code">
+      </label>
+      <button class="button button-primary" id="admin-otp-verify" type="submit">Verify code</button>
+      <button class="button" id="admin-otp-back" type="button">Back to sign in</button>
     </form>
     <p id="login-message" class="message" role="status"></p>
     <a class="small-link" href="index.html">← Back to website</a>
@@ -75,10 +83,10 @@
     <section class="admin-panel content-manager" id="admin-password-panel">
       <p class="eyebrow">ACCOUNT SECURITY</p>
       <h2>Change admin password</h2>
-      <p class="muted">Update the password used to sign in to this Lousic admin account. Your current password is required.</p>
+      <p class="muted">Update the password used to sign in to this Lousic admin account. If you signed in with an email code for the first time, leave the current password blank.</p>
       <form id="admin-password-form" class="form-stack">
         <label>Current password
-          <input id="admin-current-password" type="password" autocomplete="current-password" required>
+          <input id="admin-current-password" type="password" autocomplete="current-password">
         </label>
         <label>New password
           <input id="admin-new-password" type="password" autocomplete="new-password" minlength="8" required>
