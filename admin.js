@@ -141,6 +141,8 @@
         await db.auth.signOut();
         $("login-panel").hidden = false;
         $("dashboard").hidden = true;
+        $("login-form").hidden = false;
+        $("admin-otp-panel").hidden = true;
         say("login-message", "This account is not authorised as an administrator.", true);
         return;
       }
@@ -157,6 +159,8 @@
     } else {
       $("login-panel").hidden = false;
       $("dashboard").hidden = true;
+      $("login-form").hidden = false;
+      $("admin-otp-panel").hidden = true;
     }
   }
 
@@ -221,6 +225,8 @@
     await db.auth.signOut();
     $("dashboard").hidden = true;
     $("login-panel").hidden = false;
+    $("login-form").hidden = false;
+    $("admin-otp-panel").hidden = true;
   });
 
   $("admin-password-form").addEventListener("submit", async e => {
