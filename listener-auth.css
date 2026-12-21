@@ -116,3 +116,5 @@ body.lousic-auth-open{overflow:hidden}
  .lousic-auth-modal.is-authenticated .lousic-signout{grid-column:1;grid-row:9}
 }
 @media(prefers-reduced-motion:reduce){.account-workspace-link{transition:none}}
+
+.lousic-email-code,.lousic-otp-back{display:block;width:100%;margin-top:10px;padding:11px 14px;border:1px solid rgba(21,94,239,.28);border-radius:10px;background:transparent;color:inherit;font:inherit;cursor:pointer}.lousic-otp-form{display:grid;gap:12px;margin-top:14px}.lousic-otp-form[hidden],.lousic-email-code[hidden]{display:none}.lousic-otp-form label{display:grid;gap:7px;font-weight:600}.lousic-otp-form input{width:100%;padding:12px;border:1px solid #cbd8ea;border-radius:10px;font:inherit;letter-spacing:.2em}
