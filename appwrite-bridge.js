@@ -141,7 +141,7 @@ async function fetchRows(table, filters, sorts, requestedLimit, requestedOffset)
   for (const s of sorts) {
     rows.sort((a,b) => {
       const av=a[s.key], bv=b[s.key];
-      const numericStrings=typeof av==="string"&&typeof bv==="string"&&/^\\d+$/.test(av)&&/^\\d+$/.test(bv);
+      const numericStrings=typeof av==="string"&&typeof bv==="string"&&/^\d+$/.test(av)&&/^\d+$/.test(bv);
       const cmp = av == null ? (bv == null ? 0 : -1) : bv == null ? 1 : (typeof av === "number" && typeof bv === "number" || numericStrings ? Number(av)-Number(bv) : String(av).localeCompare(String(bv)));
       return s.asc ? cmp : -cmp;
     });
