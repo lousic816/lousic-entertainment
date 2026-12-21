@@ -43,7 +43,10 @@ const cleanData = (table, input) => {
     delete row.streamed_at;
   }
   for (const key of Object.keys(row)) row[key] = castValue(key, row[key]);
-  if (["artist_profile_songs","verified_artists","song_comments","music_submissions","problem_reports","song_fan_votes","artists","upcoming_releases"].includes(table) && !row.created_at) row.created_at = now();
+  if (["artist_profile_songs","verified_artists","song_comments","music_submissions","problem_reports","song_fan_votes","artists","upcoming_releases","artist_of_week"].includes(table) && !row.created_at) row.created_at = now();
+  if (table === "homepage_sections" && !row.updated_at) row.updated_at = now();
+  if (table === "homepage_sections" && row.visible == null) row.visible = true;
+  if (table === "homepage_sections" && row.display_order == null) row.display_order = 0;
   if (table === "release_subscribers") {
     if (!row.subscribed_at) row.subscribed_at = now();
     if (!row.source) row.source = "website";
@@ -263,6 +266,7 @@ const auth = {
     try {
       const meta=options.data||{}, username=String(meta.username||email.split("@")[0]).trim().toLowerCase();
       const user=await account.create({userId:ID.unique(),email,password,name:meta.display_name||username||email.split("@")[0]});
+      await account.updatePrefs({prefs:meta});
       await account.createEmailPasswordSession({email,password});
       const uid=user.$id, timestamp=now();
       const perms=[Permission.read(Role.any()),Permission.update(Role.user(uid)),Permission.delete(Role.user(uid))];
