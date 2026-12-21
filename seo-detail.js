@@ -20,8 +20,8 @@
   const absoluteMedia = path => {
     if (!path) return "";
     if (/^https?:\/\//i.test(path)) return path;
-    if (!window.supabase || !cfg.supabaseUrl || !cfg.supabaseAnonKey) return "";
-    const client = window.supabase.createClient(cfg.supabaseUrl, cfg.supabaseAnonKey);
+    if (!window.supabase || !cfg.appwriteEndpoint || !cfg.appwriteProjectId) return "";
+    const client = window.supabase.createClient(cfg.appwriteEndpoint, cfg.appwriteProjectId);
     return client.storage.from("media").getPublicUrl(path).data.publicUrl || "";
   };
   const setMeta = (selector, value) => {
@@ -72,12 +72,12 @@
     showError("This music page could not be found. Open Lousic and choose a published release.");
     return;
   }
-  if (!window.supabase || !cfg.supabaseUrl || !cfg.supabaseAnonKey) {
+  if (!window.supabase || !cfg.appwriteEndpoint || !cfg.appwriteProjectId) {
     showError("Music details are temporarily unavailable. Please try again later.");
     return;
   }
 
-  const db = window.supabase.createClient(cfg.supabaseUrl, cfg.supabaseAnonKey);
+  const db = window.supabase.createClient(cfg.appwriteEndpoint, cfg.appwriteProjectId);
   const songUrl = songId => root + "song.html?id=" + encodeURIComponent(songId);
   const albumUrl = albumId => root + "album.html?id=" + encodeURIComponent(albumId);
 
