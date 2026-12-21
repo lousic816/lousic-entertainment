@@ -1,8 +1,9 @@
-
-// LOUSIC ENTERTAINMENT SUPABASE CONFIGURATION
-// These are public browser settings, NOT passwords or service-role keys.
-
+// LOUSIC ENTERTAINMENT — APPWRITE CONFIGURATION
+// Appwrite project ID is public browser configuration, never an API key.
 window.LOUSIC_CONFIG = {
-  supabaseUrl: "https://oktaqblyphsgbmhxogfj.supabase.co",
-  supabaseAnonKey: "sb_publishable_wAdncASOQje6hXh2w2ctaA_oH4-xke2"
+  appwriteEndpoint: "https://fra.cloud.appwrite.io/v1",
+  appwriteProjectId: "6b290898000fb1a817c8",
+  appwriteDatabaseId: "lousic_db",
+  audioBucketId: "lousic_audio",
+  imagesBucketId: "lousic_images"
 };
