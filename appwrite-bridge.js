@@ -101,7 +101,7 @@ class QueryBuilder {
   }
 }
 const authListeners=new Set();
-const notify=async event=>{let session=null,user=null;try{session=await account.getSession({sessionId:"current"});user=await account.get();}catch{}for(const fn of authListeners){try{fn(event,session?{user,access_token:session.secret}:null);}catch{}}};
+const notify=async event=>{let session=null,user=null;try{session=await account.getSession({sessionId:"current"});user=await account.get();}catch{}for(const fn of authListeners){try{fn(event,session?{user:normalizeUser(user),access_token:session.secret}:null);}catch{}}};
 const auth={
   async getSession(){try{const [user,session]=await Promise.all([account.get(),account.getSession({sessionId:"current"})]);return {data:{session:{user:normalizeUser(user),access_token:session.secret}},error:null};}catch{return {data:{session:null},error:null};}},
   async getUser(){try{return {data:{user:normalizeUser(await account.get())},error:null};}catch(e){return {data:{user:null},error:e};}},
