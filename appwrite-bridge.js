@@ -1,8 +1,7 @@
 /* Lousic Appwrite compatibility bridge.
- * Keeps the existing public pages running while their Supabase-style calls
- * are redirected to Appwrite. No Supabase credentials are used here.
- */
-import { Client, Account, TablesDB, Storage, ID, Query } from "https://cdn.jsdelivr.net/npm/appwrite@17.0.0/+esm";
+   Existing site modules keep their Supabase-style interface while all requests
+   are sent to Appwrite TablesDB, Account and Storage. */
+import { Client, Account, TablesDB, Storage, ID, Query, Permission, Role } from "https://cdn.jsdelivr.net/npm/appwrite@17.0.0/+esm";
 
 const cfg = window.LOUSIC_CONFIG || {};
 if (!cfg.appwriteEndpoint || !cfg.appwriteProjectId || !cfg.appwriteDatabaseId) {
@@ -13,133 +12,376 @@ const account = new Account(client);
 const tables = new TablesDB(client);
 const storage = new Storage(client);
 const databaseId = cfg.appwriteDatabaseId;
-const bucketFor = name => /audio|music-submissions/i.test(String(name)) ? cfg.audioBucketId : cfg.imagesBucketId;
+const adminId = cfg.adminUserId || "";
 const fileMapKey = "lousic-appwrite-file-map";
 const fileMap = (() => { try { return JSON.parse(localStorage.getItem(fileMapKey) || "{}"); } catch { return {}; } })();
-const saveFileMap = () => { try { localStorage.setItem(fileMapKey, JSON.stringify(fileMap)); } catch {} };
+let generatedId = 0;
 const now = () => new Date().toISOString();
-const clean = row => { const x={...row}; delete x.$id; delete x.$createdAt; delete x.$updatedAt; delete x.$permissions; delete x.$databaseId; delete x.$tableId; return x; };
-const normalizeUser = u => u ? ({...u,id:u.$id,user_metadata:{username:u.name||"",display_name:u.name||"",avatar_url:""}}) : null;
-const asId = v => String(v);
-const queryFor = f => {
-  const q=[];
-  for (const x of f.filters) {
-    if (x.op==="eq") q.push(Query.equal(x.key==="id"?"$id":x.key,x.value));
-    else if (x.op==="neq") q.push(Query.notEqual(x.key,x.value));
-    else if (x.op==="in") q.push(Query.equal(x.key==="id"?"$id":x.key,x.value));
-    else if (x.op==="gt") q.push(Query.greaterThan(x.key,x.value));
-    else if (x.op==="gte") q.push(Query.greaterThanEqual(x.key,x.value));
-    else if (x.op==="lt") q.push(Query.lessThan(x.key,x.value));
-    else if (x.op==="lte") q.push(Query.lessThanEqual(x.key,x.value));
+const tableName = name => name === "song_stream_events" ? "stream_events" : name;
+const cleanSystem = row => {
+  const x = { ...row };
+  delete x.$sequence; delete x.$createdAt; delete x.$updatedAt;
+  delete x.$permissions; delete x.$databaseId; delete x.$tableId;
+  x.id = String(row.$id);
+  if (row.$tableId === "stream_events") x.streamed_at = row.played_at;
+  return x;
+};
+const castValue = (key, value) => {
+  if (value == null) return value;
+  if (["song_id","album_id","artist_profile_id","user_id","voter_id","parent_comment_id"].includes(key)) {
+    return Array.isArray(value) ? value.map(String) : String(value);
   }
-  for (const x of f.sorts) q.push(x.asc ? Query.orderAsc(x.key) : Query.orderDesc(x.key));
-  if (f.limitValue != null) q.push(Query.limit(Math.min(100,Math.max(1,f.limitValue))));
-  if (f.offsetValue) q.push(Query.offset(f.offsetValue));
+  return value;
+};
+const cleanData = (table, input) => {
+  const row = { ...(input || {}) };
+  delete row.$id; delete row.$createdAt; delete row.$updatedAt;
+  delete row.$permissions; delete row.$databaseId; delete row.$tableId;
+  if (row.id != null) delete row.id;
+  if (table === "song_stream_events" && row.streamed_at != null) {
+    row.played_at = row.streamed_at;
+    delete row.streamed_at;
+  }
+  for (const key of Object.keys(row)) row[key] = castValue(key, row[key]);
+  if (["artist_profile_songs","verified_artists","song_comments","music_submissions","problem_reports","song_fan_votes","artists","upcoming_releases"].includes(table) && !row.created_at) row.created_at = now();
+  if (table === "release_subscribers") {
+    if (!row.subscribed_at) row.subscribed_at = now();
+    if (!row.source) row.source = "website";
+    if (row.active == null) row.active = true;
+  }
+  if (table === "problem_reports" && !row.status) row.status = "open";
+  if (table === "music_submissions" && !row.status) row.status = "pending";
+  if (table === "song_comments" && row.approved == null) row.approved = false;
+  if (table === "listener_profiles") {
+    if (!row.created_at) row.created_at = now();
+    if (!row.updated_at) row.updated_at = now();
+  }
+  if (table === "songs") {
+    if (row.stream_count == null) row.stream_count = 0;
+    if (row.download_count == null) row.download_count = 0;
+  }
+  return row;
+};
+const newRowId = table => {
+  if (["profiles","listener_profiles","admin_users"].includes(table)) return ID.unique();
+  if (table === "homepage_sections") return "section_" + (++generatedId);
+  if (table === "verified_artists") return "verified_" + Date.now() + (++generatedId);
+  if (table === "stream_events") return ID.unique();
+  return String(Date.now()) + String(++generatedId).padStart(2,"0");
+};
+const normalizeKey = key => key === "streamed_at" ? "played_at" : key;
+const queryValue = (key,value) => castValue(normalizeKey(key),value);
+const toQuery = filters => {
+  const q = [];
+  for (const f of filters) {
+    if (f.key === "id") continue;
+    const key = normalizeKey(f.key), value = queryValue(key,f.value);
+    if (f.op === "eq") q.push(Query.equal(key,Array.isArray(value)?value:[value]));
+    else if (f.op === "neq") q.push(Query.notEqual(key,value));
+    else if (f.op === "in") q.push(Query.equal(key,Array.isArray(value)?value:[value]));
+    else if (f.op === "gt") q.push(Query.greaterThan(key,value));
+    else if (f.op === "gte") q.push(Query.greaterThanEqual(key,value));
+    else if (f.op === "lt") q.push(Query.lessThan(key,value));
+    else if (f.op === "lte") q.push(Query.lessThanEqual(key,value));
+    else if (f.op === "contains") q.push(Query.contains(key,value));
+    else if (f.op === "search") q.push(Query.search(key,String(value)));
+    else if (f.op === "isnull") q.push(value ? Query.isNull(key) : Query.isNotNull(key));
+  }
   return q;
 };
-class QueryBuilder {
-  constructor(table, action="select", payload=null) {
-    this.table=table; this.action=action; this.payload=payload;
-    this.filters=[]; this.sorts=[]; this.limitValue=null; this.offsetValue=0;
-    this.wantSingle=false; this.wantMaybeSingle=false; this.returning=false;
+const matches = (row,filters) => filters.every(f => {
+  const key = f.key === "id" ? "id" : normalizeKey(f.key);
+  const a = row[key], b = queryValue(key,f.value);
+  if (f.op === "eq") return String(a) === String(b);
+  if (f.op === "neq") return String(a) !== String(b);
+  if (f.op === "in") return (Array.isArray(b)?b:[b]).some(v=>String(a)===String(v));
+  if (f.op === "gt") return a > b;
+  if (f.op === "gte") return a >= b;
+  if (f.op === "lt") return a < b;
+  if (f.op === "lte") return a <= b;
+  if (f.op === "contains") return Array.isArray(a) ? a.includes(b) : String(a ?? "").includes(String(b));
+  if (f.op === "search") return String(a ?? "").toLowerCase().includes(String(b).toLowerCase());
+  if (f.op === "isnull") return b ? a == null : a != null;
+  return true;
+});
+async function fetchRows(table, filters, sorts, requestedLimit, requestedOffset) {
+  const target = tableName(table);
+  const idEq = filters.find(f => f.key === "id" && f.op === "eq");
+  const idIn = filters.find(f => f.key === "id" && f.op === "in");
+  let raw = [];
+  if (idEq || idIn) {
+    const ids = idEq ? [idEq.value] : (Array.isArray(idIn.value) ? idIn.value : [idIn.value]);
+    for (const id of ids) {
+      try { raw.push(await tables.getRow({ databaseId, tableId: target, rowId: String(id) })); } catch {}
+    }
+  } else {
+    const desired = Math.min(5000, Math.max(1, requestedLimit == null ? 100 : requestedLimit));
+    let offset = Math.max(0, requestedOffset || 0);
+    while (raw.length < desired) {
+      const batchSize = Math.min(100, desired - raw.length);
+      const q = toQuery(filters);
+      for (const s of sorts) {
+        if (s.key !== "id") q.push(s.asc ? Query.orderAsc(normalizeKey(s.key)) : Query.orderDesc(normalizeKey(s.key)));
+      }
+      q.push(Query.limit(batchSize));
+      if (offset) q.push(Query.offset(offset));
+      const result = await tables.listRows({ databaseId, tableId: target, queries: q, total: true });
+      const batch = result.rows || [];
+      raw.push(...batch);
+      if (batch.length < batchSize) break;
+      offset += batch.length;
+    }
   }
-  select(){ this.returning=true; return this; }
+  let rows = raw.map(cleanSystem).filter(r => matches(r,filters));
+  for (const s of sorts) {
+    rows.sort((a,b) => {
+      const av=a[s.key], bv=b[s.key];
+      const cmp = av == null ? (bv == null ? 0 : -1) : bv == null ? 1 : (typeof av === "number" && typeof bv === "number" ? av-bv : String(av).localeCompare(String(bv)));
+      return s.asc ? cmp : -cmp;
+    });
+  }
+  const total = rows.length;
+  const offset = Math.max(0,requestedOffset || 0);
+  const limit = requestedLimit == null ? 100 : requestedLimit;
+  return { rows: rows.slice(offset, offset + limit), total };
+}
+class QueryBuilder {
+  constructor(table) {
+    this.table = table; this.action = "select"; this.payload = null; this.options = {};
+    this.filters = []; this.sorts = []; this.limitValue = null; this.offsetValue = 0;
+    this.wantSingle = false; this.wantMaybeSingle = false; this.returning = false;
+  }
+  select(){ this.returning = true; return this; }
   insert(data){ this.action="insert"; this.payload=data; return this; }
-  upsert(data){ this.action="upsert"; this.payload=data; return this; }
+  upsert(data,options={}){ this.action="upsert"; this.payload=data; this.options=options||{}; return this; }
   update(data){ this.action="update"; this.payload=data; return this; }
   delete(){ this.action="delete"; return this; }
-  eq(key,value){this.filters.push({op:"eq",key,value});return this;}
-  neq(key,value){this.filters.push({op:"neq",key,value});return this;}
-  in(key,value){this.filters.push({op:"in",key,value});return this;}
-  gt(key,value){this.filters.push({op:"gt",key,value});return this;}
-  gte(key,value){this.filters.push({op:"gte",key,value});return this;}
-  lt(key,value){this.filters.push({op:"lt",key,value});return this;}
-  lte(key,value){this.filters.push({op:"lte",key,value});return this;}
-  order(key,opts={}){this.sorts.push({key,asc:opts.ascending!==false});return this;}
-  limit(n){this.limitValue=n;return this;}
-  range(a,b){this.offsetValue=a;this.limitValue=b-a+1;return this;}
-  single(){this.wantSingle=true;return this;}
-  maybeSingle(){this.wantMaybeSingle=true;return this;}
-  then(resolve,reject){return this.run().then(resolve,reject);}
+  eq(key,value){ this.filters.push({op:"eq",key,value}); return this; }
+  neq(key,value){ this.filters.push({op:"neq",key,value}); return this; }
+  in(key,value){ this.filters.push({op:"in",key,value}); return this; }
+  gt(key,value){ this.filters.push({op:"gt",key,value}); return this; }
+  gte(key,value){ this.filters.push({op:"gte",key,value}); return this; }
+  lt(key,value){ this.filters.push({op:"lt",key,value}); return this; }
+  lte(key,value){ this.filters.push({op:"lte",key,value}); return this; }
+  contains(key,value){ this.filters.push({op:"contains",key,value}); return this; }
+  ilike(key,value){ this.filters.push({op:"search",key,value:String(value).replace(/%/g,"")}); return this; }
+  is(key,value){ this.filters.push({op:"isnull",key,value:value==null}); return this; }
+  not(key,operator,value){ this.filters.push({op:operator==="is"?"isnull":"neq",key,value}); return this; }
+  order(key,opts={}){ this.sorts.push({key,asc:opts.ascending!==false}); return this; }
+  limit(n){ this.limitValue=n; return this; }
+  range(a,b){ this.offsetValue=a; this.limitValue=b-a+1; return this; }
+  single(){ this.wantSingle=true; return this; }
+  maybeSingle(){ this.wantMaybeSingle=true; return this; }
+  then(resolve,reject){ return this.run().then(resolve,reject); }
   async run(){
     try {
-      if (this.action==="select") {
-        const result=await tables.listRows({databaseId,tableId:this.table,queries:queryFor(this),total:true});
-        const rows=(result.rows||[]).map(r=>({...clean(r),id:r.$id}));
-        const data=this.wantSingle?rows[0]||null:this.wantMaybeSingle?(rows[0]||null):rows;
-        return {data,error:null,count:result.total??rows.length};
+      const table = this.table;
+      if (this.action === "select") {
+        const result = await fetchRows(table,this.filters,this.sorts,this.limitValue,this.offsetValue);
+        const data = this.wantSingle || this.wantMaybeSingle ? (result.rows[0] || null) : result.rows;
+        if (this.wantSingle && !data) return {data:null,error:{message:"No matching row found."},count:0};
+        return {data,error:null,count:result.total};
       }
-      if (this.action==="insert" || this.action==="upsert") {
-        const arr=Array.isArray(this.payload)?this.payload:[this.payload];
-        const created=[];
-        for (const item of arr) {
-          const row={...item};
-          const id=row.id!=null?asId(row.id):ID.unique(); delete row.id;
-          if (this.action==="upsert") {
-            try { await tables.getRow({databaseId,tableId:this.table,rowId:id}); created.push(await tables.updateRow({databaseId,tableId:this.table,rowId:id,data:row})); }
-            catch { created.push(await tables.createRow({databaseId,tableId:this.table,rowId:id,data:row})); }
-          } else created.push(await tables.createRow({databaseId,tableId:this.table,rowId:id,data:row}));
+      if (this.action === "insert" || this.action === "upsert") {
+        const items = Array.isArray(this.payload) ? this.payload : [this.payload];
+        const saved = [];
+        for (const original of items) {
+          const item = { ...(original || {}) };
+          const explicitId = item.id != null ? String(item.id) : null;
+          const conflictKeys = String(this.options.onConflict || "").split(",").map(x=>x.trim()).filter(Boolean);
+          let existing = null;
+          if (explicitId) {
+            try { existing = await tables.getRow({databaseId,tableId:tableName(table),rowId:explicitId}); } catch {}
+          } else if (this.action === "upsert" && conflictKeys.length) {
+            const q = conflictKeys.map(k => Query.equal(k,[castValue(k,item[k])]));
+            const found = await tables.listRows({databaseId,tableId:tableName(table),queries:[...q,Query.limit(1)]});
+            existing = (found.rows || [])[0] || null;
+          }
+          if (existing && this.action === "upsert" && this.options.ignoreDuplicates) continue;
+          const data = cleanData(table,item);
+          let result;
+          if (existing && this.action === "upsert") {
+            result = await tables.updateRow({databaseId,tableId:tableName(table),rowId:existing.$id,data});
+          } else {
+            const rowId = explicitId || newRowId(table);
+            if (data.legacy_id == null && /^\\d+$/.test(rowId)) data.legacy_id = Number(rowId);
+            const permissions = ["profiles","listener_profiles"].includes(table) ? [
+              Permission.read(Role.any()), Permission.update(Role.user(rowId)), Permission.delete(Role.user(rowId))
+            ] : undefined;
+            result = await tables.createRow({databaseId,tableId:tableName(table),rowId,data,permissions});
+          }
+          saved.push(cleanSystem(result));
         }
-        return {data:this.returning?created.map(r=>({...clean(r),id:r.$id})):null,error:null};
+        const data = this.returning ? (this.wantSingle || this.wantMaybeSingle ? (saved[0] || null) : saved) : null;
+        return {data,error:null,count:saved.length};
       }
-      const result=await tables.listRows({databaseId,tableId:this.table,queries:queryFor(this),total:true});
-      const rows=result.rows||[];
-      if (this.action==="update") {
-        const changed=[];
-        for (const row of rows) changed.push(await tables.updateRow({databaseId,tableId:this.table,rowId:row.$id,data:this.payload}));
-        return {data:this.returning?changed.map(r=>({...clean(r),id:r.$id})):null,error:null};
+      const found = await fetchRows(table,this.filters,this.sorts,this.limitValue,this.offsetValue);
+      if (!this.filters.length) return {data:null,error:{message:"A filter is required for update or delete."}};
+      if (this.action === "update") {
+        const changed = [];
+        const data = cleanData(table,this.payload);
+        for (const row of found.rows) {
+          const result = await tables.updateRow({databaseId,tableId:tableName(table),rowId:row.id,data});
+          changed.push(cleanSystem(result));
+        }
+        return {data:this.returning ? (this.wantSingle ? (changed[0]||null) : changed) : null,error:null,count:changed.length};
       }
-      if (this.action==="delete") {
-        for (const row of rows) await tables.deleteRow({databaseId,tableId:this.table,rowId:row.$id});
-        return {data:this.returning?rows.map(r=>({...clean(r),id:r.$id})):null,error:null};
+      if (this.action === "delete") {
+        for (const row of found.rows) await tables.deleteRow({databaseId,tableId:tableName(table),rowId:row.id});
+        return {data:this.returning ? found.rows : null,error:null,count:found.rows.length};
       }
       return {data:null,error:null};
-    } catch(e) {
-      console.error("Appwrite database error:",this.table,e);
-      return {data:null,error:{message:e.message||"Appwrite request failed",code:e.code}};
+    } catch(error) {
+      console.error("Appwrite database error:",this.table,error);
+      return {data:null,error:{message:error.message||"Appwrite request failed",code:error.code}};
     }
   }
 }
-const authListeners=new Set();
-const notify=async event=>{let session=null,user=null;try{session=await account.getSession({sessionId:"current"});user=await account.get();}catch{}for(const fn of authListeners){try{fn(event,session?{user:normalizeUser(user),access_token:session.secret}:null);}catch{}}};
-const auth={
-  async getSession(){try{const [user,session]=await Promise.all([account.get(),account.getSession({sessionId:"current"})]);return {data:{session:{user:normalizeUser(user),access_token:session.secret}},error:null};}catch{return {data:{session:null},error:null};}},
-  async getUser(){try{return {data:{user:normalizeUser(await account.get())},error:null};}catch(e){return {data:{user:null},error:e};}},
-  async signInWithPassword({email,password}){try{const s=await account.createEmailPasswordSession({email,password});await notify("SIGNED_IN");return {data:{session:{...s,user:normalizeUser(await account.get())},user:normalizeUser(await account.get())},error:null};}catch(error){return {data:{session:null,user:null},error};}},
-  async signUp({email,password,options={}}){try{const u=await account.create({userId:ID.unique(),email,password,name:options.data?.display_name||options.data?.username||email.split("@")[0]});const session=await account.createEmailPasswordSession({email,password});await notify("SIGNED_IN");return {data:{user:normalizeUser(u),session:{...session,user:normalizeUser(u)}},error:null};}catch(error){return {data:{user:null,session:null},error};}},
-  async signOut(){try{await account.deleteSession({sessionId:"current"});await notify("SIGNED_OUT");return {error:null};}catch(error){return {error};}},
-  onAuthStateChange(fn){authListeners.add(fn);this.getSession().then(x=>fn("INITIAL_SESSION",x.data.session));return {data:{subscription:{unsubscribe:()=>authListeners.delete(fn)}}};},
-  async updateUser(data){try{const user=await account.updateName({name:data.data?.display_name||data.name||""});return {data:{user:normalizeUser(user)},error:null};}catch(error){return {data:{user:null},error};}},
-  async resetPasswordForEmail(email,opts={}){try{await account.createRecovery({email,url:opts.redirectTo||location.origin+location.pathname});return {data:{},error:null};}catch(error){return {data:{},error};}}
+const toUser = user => user ? ({...user,id:user.$id,user_metadata:user.prefs||{}}) : null;
+const authListeners = new Set();
+async function currentSession() {
+  try {
+    const [user,session] = await Promise.all([account.get(),account.getSession({sessionId:"current"})]);
+    return {user:toUser(user),access_token:"appwrite-session",token_type:"Bearer",expires_at:session.expire};
+  } catch { return null; }
+}
+async function notify(event) {
+  const session = await currentSession();
+  for (const fn of authListeners) { try { fn(event,session); } catch {} }
+}
+const auth = {
+  async getSession(){ const session=await currentSession(); return {data:{session},error:null}; },
+  async getUser(){ try { return {data:{user:toUser(await account.get())},error:null}; } catch(error) { return {data:{user:null},error}; } },
+  async signInWithPassword({email,password}) {
+    try { await account.createEmailPasswordSession({email,password}); const session=await currentSession(); await notify("SIGNED_IN"); return {data:{session,user:session?.user||null},error:null}; }
+    catch(error){ return {data:{session:null,user:null},error}; }
+  },
+  async signUp({email,password,options={}}) {
+    try {
+      const meta=options.data||{}, username=String(meta.username||email.split("@")[0]).trim().toLowerCase();
+      const user=await account.create({userId:ID.unique(),email,password,name:meta.display_name||username||email.split("@")[0]});
+      await account.createEmailPasswordSession({email,password});
+      const uid=user.$id, timestamp=now();
+      const perms=[Permission.read(Role.any()),Permission.update(Role.user(uid)),Permission.delete(Role.user(uid))];
+      try {
+        await tables.createRow({databaseId,tableId:"profiles",rowId:uid,data:{user_id:uid,username,display_name:meta.display_name||username,avatar_url:null,is_admin:false},permissions:perms});
+        await tables.createRow({databaseId,tableId:"listener_profiles",rowId:uid,data:{display_name:meta.display_name||username,username,avatar_url:null,created_at:timestamp,updated_at:timestamp},permissions:perms});
+      } catch(profileError){ console.warn("Listener profile setup:",profileError); }
+      const session=await currentSession(); await notify("SIGNED_IN");
+      return {data:{user:toUser(user),session},error:null};
+    } catch(error){ return {data:{user:null,session:null},error}; }
+  },
+  async signOut(){ try { await account.deleteSession({sessionId:"current"}); await notify("SIGNED_OUT"); return {error:null}; } catch(error){ return {error}; } },
+  onAuthStateChange(fn){ authListeners.add(fn); currentSession().then(session=>fn("INITIAL_SESSION",session)); return {data:{subscription:{unsubscribe:()=>authListeners.delete(fn)}}}; },
+  async updateUser(input={}) {
+    try {
+      if (input.password) {
+        await account.updatePassword({password:input.password,oldPassword:input.current_password});
+      }
+      if (input.data) {
+        const current=await account.get();
+        const prefs={...(current.prefs||{}),...input.data};
+        await account.updatePrefs({prefs});
+        if (input.data.display_name) await account.updateName({name:input.data.display_name});
+        const uid=current.$id;
+        try { await tables.updateRow({databaseId,tableId:"profiles",rowId:uid,data:{display_name:input.data.display_name||current.name,avatar_url:input.data.avatar_url||current.prefs?.avatar_url||null}}); } catch {}
+        try { await tables.updateRow({databaseId,tableId:"listener_profiles",rowId:uid,data:{display_name:input.data.display_name||current.name,avatar_url:input.data.avatar_url||current.prefs?.avatar_url||null,updated_at:now()}}); } catch {}
+      }
+      const user=toUser(await account.get()); await notify("USER_UPDATED"); return {data:{user},error:null};
+    } catch(error){ return {data:{user:null},error}; }
+  },
+  async resetPasswordForEmail(email,opts={}) {
+    try { await account.createRecovery({email,url:opts.redirectTo||cfg.resetPasswordUrl}); return {data:{},error:null}; }
+    catch(error){ return {data:{},error}; }
+  }
 };
-const storageApi={
-  from(bucket){return {
-    getPublicUrl(path){const id=fileMap[path]||path;const bid=bucketFor(path||bucket);return {data:{publicUrl:cfg.appwriteEndpoint+"/storage/buckets/"+bid+"/files/"+id+"/view?project="+cfg.appwriteProjectId}};},
-    async upload(path,file,opts={}){try{const bid=(/^audio\\//i.test(path)||String(file.type||"").startsWith("audio/"))?cfg.audioBucketId:cfg.imagesBucketId;const result=await storage.createFile({bucketId:bid,fileId:ID.unique(),file,permissions:['read("any")','update("user:dc7cb6ec-2ecd-4518-995b-47c46585a5b2")','delete("user:dc7cb6ec-2ecd-4518-995b-47c46585a5b2")']});fileMap[path]=result.$id;saveFileMap();return {data:{path},error:null};}catch(error){return {data:null,error};}},
-    async download(path){try{const id=fileMap[path]||path;const bid=bucketFor(path||bucket);const response=await fetch(cfg.appwriteEndpoint+"/storage/buckets/"+bid+"/files/"+id+"/download?project="+cfg.appwriteProjectId,{credentials:"include"});if(!response.ok)throw new Error("File download failed.");return {data:await response.blob(),error:null};}catch(error){return {data:null,error};}},
-    async remove(paths){try{for(const path of paths){const id=fileMap[path]||path;await storage.deleteFile({bucketId:bucketFor(path),fileId:id});delete fileMap[path];}saveFileMap();return {data:paths,error:null};}catch(error){return {data:null,error};}}
-  };},
-  async createBucketFile(bucket,file){return storage.createFile({bucketId:bucket,fileId:ID.unique(),file});}
+const bucketFromUrl = value => {
+  const match=String(value||"").match(/\\/storage\\/buckets\\/([^/]+)\\/files\\/([^/?]+)/);
+  return match ? {bucketId:match[1],fileId:match[2]} : null;
+};
+const bucketFor = (path,file) => {
+  const direct=bucketFromUrl(path);
+  if (direct) return direct.bucketId;
+  const ext=String(path||"").split("?")[0].split(".").pop().toLowerCase();
+  const isAudio=String(file?.type||"").startsWith("audio/") || /^(mp3|m4a|aac|wav|ogg|flac)$/.test(ext) || /^audio\\//i.test(String(path||""));
+  return isAudio ? cfg.audioBucketId : cfg.imagesBucketId;
+};
+const fileUrl = (bucketId,fileId) => cfg.appwriteEndpoint+"/storage/buckets/"+bucketId+"/files/"+fileId+"/view?project="+cfg.appwriteProjectId;
+const storageApi = {
+  from(bucket) {
+    return {
+      getPublicUrl(path) {
+        if (/^https?:\\/\\//i.test(String(path||""))) return {data:{publicUrl:String(path)}};
+        const saved=fileMap[path];
+        const entry=typeof saved==="string"?{id:saved,bucketId:bucketFor(path)}:saved;
+        if (entry?.id) return {data:{publicUrl:fileUrl(entry.bucketId||bucketFor(path||bucket),entry.id)}};
+        return {data:{publicUrl:""}};
+      },
+      async upload(path,file,opts={}) {
+        try {
+          const bucketId=bucketFor(path,file), user=await account.get().catch(()=>null);
+          const permissions=[Permission.read(Role.any()),Permission.update(Role.user(adminId)),Permission.delete(Role.user(adminId))];
+          if(user?.$id) permissions.push(Permission.update(Role.user(user.$id)),Permission.delete(Role.user(user.$id)));
+          const result=await storage.createFile({bucketId,fileId:ID.unique(),file,permissions});
+          const url=fileUrl(bucketId,result.$id);
+          fileMap[path]={id:result.$id,bucketId}; fileMap[url]={id:result.$id,bucketId};
+          try { localStorage.setItem(fileMapKey,JSON.stringify(fileMap)); } catch {}
+          return {data:{path:url,id:result.$id},error:null};
+        } catch(error){ return {data:null,error}; }
+      },
+      async download(path) {
+        try {
+          const direct=bucketFromUrl(path), saved=fileMap[path];
+          const entry=direct|| (typeof saved==="string"?{fileId:saved,bucketId:bucketFor(path)}:saved);
+          if(!entry) throw new Error("File reference not found.");
+          const response=await fetch(fileUrl(entry.bucketId,entry.fileId)+ "&download=1",{credentials:"include"});
+          if(!response.ok) throw new Error("File download failed.");
+          return {data:await response.blob(),error:null};
+        } catch(error){ return {data:null,error}; }
+      },
+      async remove(paths) {
+        try {
+          for(const path of paths) {
+            const direct=bucketFromUrl(path),saved=fileMap[path];
+            const entry=direct|| (typeof saved==="string"?{fileId:saved,bucketId:bucketFor(path)}:saved);
+            if(!entry) continue;
+            await storage.deleteFile({bucketId:entry.bucketId,fileId:entry.fileId});
+            delete fileMap[path];
+          }
+          try { localStorage.setItem(fileMapKey,JSON.stringify(fileMap)); } catch {}
+          return {data:paths,error:null};
+        } catch(error){ return {data:null,error}; }
+      }
+    };
+  }
 };
 async function rpc(name,args={}) {
   try {
-    if(name==="is_listener_username_available"){
-      const result=await tables.listRows({databaseId,tableId:"listener_profiles",queries:[Query.equal("username",String(args.p_username||"").toLowerCase()),Query.limit(1)]});
+    if(name==="is_lousic_admin") {
+      const user=await account.get();
+      try { await tables.getRow({databaseId,tableId:"admin_users",rowId:user.$id}); return {data:true,error:null}; }
+      catch { try { const p=await tables.getRow({databaseId,tableId:"profiles",rowId:user.$id}); return {data:p.is_admin===true,error:null}; } catch { return {data:false,error:null}; } }
+    }
+    if(name==="is_listener_username_available") {
+      const username=String(args.p_username||"").toLowerCase();
+      const result=await tables.listRows({databaseId,tableId:"listener_profiles",queries:[Query.equal("username",[username]),Query.limit(1)]});
       return {data:(result.rows||[]).length===0,error:null};
     }
-    if(name==="is_lousic_admin"){
-      const u=await account.get();
-      const result=await tables.listRows({databaseId,tableId:"admin_users",queries:[Query.equal("user_id",u.$id),Query.limit(1)]});
-      return {data:(result.rows||[]).length>0,error:null};
+    if(name==="record_song_stream") {
+      const user=await account.get().catch(()=>null);
+      const data={song_id:String(args.p_song_id),user_id:user?.$id||null,session_id:args.p_session_id||null,played_at:now()};
+      await tables.createRow({databaseId,tableId:"stream_events",rowId:ID.unique(),data});
+      return {data:true,error:null};
     }
     const field=name==="increment_news_view"?"view_count":name==="increment_song_download"?"download_count":"stream_count";
     const table=name==="increment_news_view"?"news":"songs";
-    const id=asId(name==="increment_news_view"?args.p_news_id:args.p_song_id);
+    if(!["increment_news_view","increment_song_download","increment_song_stream"].includes(name)) throw new Error("Unsupported Appwrite operation: "+name);
+    const id=String(name==="increment_news_view"?args.p_news_id:args.p_song_id);
     const row=await tables.getRow({databaseId,tableId:table,rowId:id});
     await tables.updateRow({databaseId,tableId:table,rowId:id,data:{[field]:Number(row[field]||0)+1}});
     return {data:null,error:null};
-  } catch(error){return {data:null,error};}
+  } catch(error){ return {data:null,error}; }
 }
 window.LOUSIC_APPWRITE={client,account,tables,storage,ID,Query};
-window.supabase={createClient:()=>({from:(table)=>new QueryBuilder(table),auth,storage:storageApi,rpc})};
+window.supabase={createClient:()=>({from:table=>new QueryBuilder(table),auth,storage:storageApi,rpc})};
 console.info("Lousic connected to Appwrite.");
