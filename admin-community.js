@@ -1,8 +1,8 @@
 (() => {
   "use strict";
   const config = window.LOUSIC_CONFIG || {};
-  if (!window.supabase || !config.supabaseUrl || !config.supabaseAnonKey) return;
-  const db = window.supabase.createClient(config.supabaseUrl, config.supabaseAnonKey);
+  if (!window.supabase || !config.appwriteEndpoint || !config.appwriteProjectId) return;
+  const db = window.supabase.createClient(config.appwriteEndpoint, config.appwriteProjectId);
   const esc = value => String(value ?? "").replace(/[&<>"']/g, char => ({
     "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
   }[char]));
