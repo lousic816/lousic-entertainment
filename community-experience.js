@@ -4,8 +4,8 @@
   if (pageView && !["music", "charts", "artists"].includes(pageView)) return;
 
   const cfg = window.LOUSIC_CONFIG || {};
-  const db = window.supabase && cfg.supabaseUrl && cfg.supabaseAnonKey
-    ? window.supabase.createClient(cfg.supabaseUrl, cfg.supabaseAnonKey)
+  const db = window.supabase && cfg.appwriteEndpoint && cfg.appwriteProjectId
+    ? window.supabase.createClient(cfg.appwriteEndpoint, cfg.appwriteProjectId)
     : null;
   const music = document.getElementById("music-list");
   if (!music) return;
