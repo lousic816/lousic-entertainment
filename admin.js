@@ -236,13 +236,13 @@
     if (file.size > max) throw new Error(isAudio ? "Audio file must be 30 MB or smaller." : "Image must be 8 MB or smaller.");
     const path = folder + "/" + crypto.randomUUID() + "-" + safeName(file.name);
     const contentType = file.type || (isAudio ? "application/octet-stream" : "image/jpeg");
-    const { error } = await db.storage.from("media").upload(path, file, {
+    const { data: uploadData, error } = await db.storage.from("media").upload(path, file, {
       upsert: false,
       cacheControl: "31536000",
       contentType
     });
     if (error) throw error;
-    return path;
+    return uploadData?.path || path;
   }
 
   // ANALYTICS DASHBOARD
