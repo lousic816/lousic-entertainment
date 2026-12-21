@@ -18,7 +18,8 @@ const fileMapKey = "lousic-appwrite-file-map";
 const fileMap = (() => { try { return JSON.parse(localStorage.getItem(fileMapKey) || "{}"); } catch { return {}; } })();
 const saveFileMap = () => { try { localStorage.setItem(fileMapKey, JSON.stringify(fileMap)); } catch {} };
 const now = () => new Date().toISOString();
-const clean = row => { const x={...row}; delete x.$id; delete x.$createdAt; delete x.$updatedAt; delete x.$permissions; delete x.$databaseId; delete x.$tableId; return x; };\nconst normalizeUser = u => u ? ({...u,id:u.$id,user_metadata:{username:u.name||"",display_name:u.name||"",avatar_url:""}}) : null;
+const clean = row => { const x={...row}; delete x.$id; delete x.$createdAt; delete x.$updatedAt; delete x.$permissions; delete x.$databaseId; delete x.$tableId; return x; };
+const normalizeUser = u => u ? ({...u,id:u.$id,user_metadata:{username:u.name||"",display_name:u.name||"",avatar_url:""}}) : null;
 const asId = v => String(v);
 const queryFor = f => {
   const q=[];
@@ -114,14 +115,19 @@ const auth={
 const storageApi={
   from(bucket){return {
     getPublicUrl(path){const id=fileMap[path]||path;const bid=bucketFor(path||bucket);return {data:{publicUrl:cfg.appwriteEndpoint+"/storage/buckets/"+bid+"/files/"+id+"/view?project="+cfg.appwriteProjectId}};},
-    async upload(path,file,opts={}){try{const bid=(/^audio\\//i.test(path)||String(file.type||"").startsWith("audio/"))?cfg.audioBucketId:cfg.imagesBucketId;const result=await storage.createFile({bucketId:bid,fileId:ID.unique(),file,permissions:['read("any")','update("user:dc7cb6ec-2ecd-4518-995b-47c46585a5b2")','delete("user:dc7cb6ec-2ecd-4518-995b-47c46585a5b2")']});fileMap[path]=result.$id;saveFileMap();return {data:{path},error:null};}catch(error){return {data:null,error};}},\n    async download(path){try{const id=fileMap[path]||path;const bid=bucketFor(path||bucket);const response=await fetch(cfg.appwriteEndpoint+"/storage/buckets/"+bid+"/files/"+id+"/download?project="+cfg.appwriteProjectId,{credentials:"include"});if(!response.ok)throw new Error("File download failed.");return {data:await response.blob(),error:null};}catch(error){return {data:null,error};}},
+    async upload(path,file,opts={}){try{const bid=(/^audio\\//i.test(path)||String(file.type||"").startsWith("audio/"))?cfg.audioBucketId:cfg.imagesBucketId;const result=await storage.createFile({bucketId:bid,fileId:ID.unique(),file,permissions:['read("any")','update("user:dc7cb6ec-2ecd-4518-995b-47c46585a5b2")','delete("user:dc7cb6ec-2ecd-4518-995b-47c46585a5b2")']});fileMap[path]=result.$id;saveFileMap();return {data:{path},error:null};}catch(error){return {data:null,error};}},
+    async download(path){try{const id=fileMap[path]||path;const bid=bucketFor(path||bucket);const response=await fetch(cfg.appwriteEndpoint+"/storage/buckets/"+bid+"/files/"+id+"/download?project="+cfg.appwriteProjectId,{credentials:"include"});if(!response.ok)throw new Error("File download failed.");return {data:await response.blob(),error:null};}catch(error){return {data:null,error};}},
     async remove(paths){try{for(const path of paths){const id=fileMap[path]||path;await storage.deleteFile({bucketId:bucketFor(bucket),fileId:id});delete fileMap[path];}saveFileMap();return {data:paths,error:null};}catch(error){return {data:null,error};}}
   };},
   async createBucketFile(bucket,file){return storage.createFile({bucketId:bucket,fileId:ID.unique(),file});}
 };
 async function rpc(name,args={}) {
   try {
-    if(name==="is_listener_username_available"){\n      const result=await tables.listRows({databaseId,tableId:"listener_profiles",queries:[Query.equal("username",String(args.p_username||"").toLowerCase()),Query.limit(1)]});\n      return {data:(result.rows||[]).length===0,error:null};\n    }\n    if(name==="is_lousic_admin"){
+    if(name==="is_listener_username_available"){
+      const result=await tables.listRows({databaseId,tableId:"listener_profiles",queries:[Query.equal("username",String(args.p_username||"").toLowerCase()),Query.limit(1)]});
+      return {data:(result.rows||[]).length===0,error:null};
+    }
+    if(name==="is_lousic_admin"){
       const u=await account.get();
       const result=await tables.listRows({databaseId,tableId:"admin_users",queries:[Query.equal("user_id",u.$id),Query.limit(1)]});
       return {data:(result.rows||[]).length>0,error:null};
