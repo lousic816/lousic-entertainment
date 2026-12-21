@@ -13,7 +13,7 @@ const account = new Account(client);
 const tables = new TablesDB(client);
 const storage = new Storage(client);
 const databaseId = cfg.appwriteDatabaseId;
-const bucketFor = name => /audio|music-submissions/i.test(name) ? cfg.audioBucketId : cfg.imagesBucketId;
+const bucketFor = name => /audio|music-submissions/i.test(String(name)) ? cfg.audioBucketId : cfg.imagesBucketId;
 const fileMapKey = "lousic-appwrite-file-map";
 const fileMap = (() => { try { return JSON.parse(localStorage.getItem(fileMapKey) || "{}"); } catch { return {}; } })();
 const saveFileMap = () => { try { localStorage.setItem(fileMapKey, JSON.stringify(fileMap)); } catch {} };
@@ -113,8 +113,8 @@ const auth={
 };
 const storageApi={
   from(bucket){return {
-    getPublicUrl(path){const id=fileMap[path]||path;const bid=bucketFor(bucket);return {data:{publicUrl:client.setEndpoint(cfg.appwriteEndpoint).setProject(cfg.appwriteProjectId) && (cfg.appwriteEndpoint+"/storage/buckets/"+bid+"/files/"+id+"/view?project="+cfg.appwriteProjectId)}};},
-    async upload(path,file,opts={}){try{const bid=bucketFor(bucket);const result=await storage.createFile({bucketId:bid,fileId:ID.unique(),file});fileMap[path]=result.$id;saveFileMap();return {data:{path},error:null};}catch(error){return {data:null,error};}},
+    getPublicUrl(path){const id=fileMap[path]||path;const bid=bucketFor(path||bucket);return {data:{publicUrl:cfg.appwriteEndpoint+"/storage/buckets/"+bid+"/files/"+id+"/view?project="+cfg.appwriteProjectId}};},
+    async upload(path,file,opts={}){try{const bid=(/^audio\\//i.test(path)||String(file.type||"").startsWith("audio/"))?cfg.audioBucketId:cfg.imagesBucketId;const result=await storage.createFile({bucketId:bid,fileId:ID.unique(),file});fileMap[path]=result.$id;saveFileMap();return {data:{path},error:null};}catch(error){return {data:null,error};}},\n    async download(path){try{const id=fileMap[path]||path;const bid=bucketFor(path||bucket);const response=await fetch(cfg.appwriteEndpoint+"/storage/buckets/"+bid+"/files/"+id+"/download?project="+cfg.appwriteProjectId,{credentials:"include"});if(!response.ok)throw new Error("File download failed.");return {data:await response.blob(),error:null};}catch(error){return {data:null,error};}},
     async remove(paths){try{for(const path of paths){const id=fileMap[path]||path;await storage.deleteFile({bucketId:bucketFor(bucket),fileId:id});delete fileMap[path];}saveFileMap();return {data:paths,error:null};}catch(error){return {data:null,error};}}
   };},
   async createBucketFile(bucket,file){return storage.createFile({bucketId:bucket,fileId:ID.unique(),file});}
