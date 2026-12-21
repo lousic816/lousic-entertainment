@@ -220,8 +220,8 @@
 
   async function deletePrivateFiles(item) {
     const paths = [
-      item.audio_path,
-      item.cover_path
+      item.audio_url || item.audio_path,
+      item.cover_url || item.cover_path
     ].filter(Boolean);
 
     if (!paths.length) return;
@@ -263,11 +263,11 @@
 
         try {
           if (item.audio_path) {
-            audioUrl = await getPrivateFileUrl(item.audio_path);
+            audioUrl = await getPrivateFileUrl(item.audio_url || item.audio_path);
           }
 
           if (item.cover_path) {
-            coverUrl = await getPrivateFileUrl(item.cover_path);
+            coverUrl = await getPrivateFileUrl(item.cover_url || item.cover_path);
           }
         } catch (error) {
           fileError = error.message;
@@ -530,7 +530,7 @@
 
     try {
       await copyPrivateFileToMedia(
-        item.audio_path,
+        item.audio_url || item.audio_path,
         audioDestination
       );
       uploadedAudio = true;
@@ -542,7 +542,7 @@
         coverDestination = `${folder}/cover.${coverExtension}`;
 
         await copyPrivateFileToMedia(
-          item.cover_path,
+          item.cover_url || item.cover_path,
           coverDestination
         );
 
