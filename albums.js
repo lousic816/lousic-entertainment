@@ -9,18 +9,18 @@
 
   if (!container) return;
 
-  const ready = window.supabase && cfg.supabaseUrl && cfg.supabaseAnonKey &&
-    !cfg.supabaseAnonKey.includes("PASTE_");
+  const ready = window.supabase && cfg.appwriteEndpoint && cfg.appwriteProjectId &&
+    !cfg.appwriteProjectId.includes("PASTE_");
 
   if (!ready) {
     container.innerHTML =
-      '<p class="empty-state">Connect Supabase in config.js to load albums.</p>';
+      '<p class="empty-state">Connect Appwrite in config.js to load albums.</p>';
     return;
   }
 
   const db = window.supabase.createClient(
-    cfg.supabaseUrl,
-    cfg.supabaseAnonKey
+    cfg.appwriteEndpoint,
+    cfg.appwriteProjectId
   );
 
   const escapeHtml = value => String(value ?? "").replace(/[&<>"']/g, c => ({
