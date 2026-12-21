@@ -5,7 +5,7 @@
   const music=document.getElementById("music-list");
   if(!music)return;
   const cfg=window.LOUSIC_CONFIG||{};
-  const db=window.supabase&&cfg.supabaseUrl&&cfg.supabaseAnonKey?window.supabase.createClient(cfg.supabaseUrl,cfg.supabaseAnonKey):null;
+  const db=window.supabase&&cfg.appwriteEndpoint&&cfg.appwriteProjectId?window.supabase.createClient(cfg.appwriteEndpoint,cfg.appwriteProjectId):null;
   const $=id=>document.getElementById(id);
   const esc=value=>String(value??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
   const KQ="lousic-listening-queue-v1",KR="lousic-recently-played-v1",KV="lousic-fan-voter-id-v1";
