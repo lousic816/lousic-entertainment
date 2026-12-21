@@ -1,6 +1,6 @@
 (()=>{"use strict";
 const $=id=>document.getElementById(id),esc=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-const music=$("music-list");if(!music)return;const cfg=window.LOUSIC_CONFIG||{},db=window.supabase&&cfg.supabaseUrl&&cfg.supabaseAnonKey?window.supabase.createClient(cfg.supabaseUrl,cfg.supabaseAnonKey):null;
+const music=$("music-list");if(!music)return;const cfg=window.LOUSIC_CONFIG||{},db=window.supabase&&cfg.appwriteEndpoint&&cfg.appwriteProjectId?window.supabase.createClient(cfg.appwriteEndpoint,cfg.appwriteProjectId):null;
 const FAV="lousic-v3-favourites",REC="lousic-v3-recent";
 const read=(k,d=[])=>{try{const v=JSON.parse(localStorage.getItem(k)||"null");return Array.isArray(v)?v:d}catch(_){return d}},write=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(_){}};
 let fav=read(FAV),recent=read(REC),libraryMode="favourites",profiles=[],profileSongLinks=[];
