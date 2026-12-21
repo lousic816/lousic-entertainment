@@ -11,9 +11,9 @@
   const titlesBox = $("album-track-titles");
   const publishButton = $("album-publish-btn");
 
-  if (!window.supabase || !cfg.supabaseUrl || !cfg.supabaseAnonKey) {
-    console.error("Album manager: Supabase configuration missing.");
-    if (list) list.textContent = "Supabase configuration is missing.";
+  if (!window.supabase || !cfg.appwriteEndpoint || !cfg.appwriteProjectId) {
+    console.error("Album manager: Appwrite configuration missing.");
+    if (list) list.textContent = "Appwrite configuration is missing.";
     return;
   }
 
@@ -23,8 +23,8 @@
   }
 
   const db = window.supabase.createClient(
-    cfg.supabaseUrl,
-    cfg.supabaseAnonKey
+    cfg.appwriteEndpoint,
+    cfg.appwriteProjectId
   );
 
   let authorised = false;
