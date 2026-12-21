@@ -4,14 +4,14 @@
 
   const cfg = window.LOUSIC_CONFIG || {};
 
-  if (!window.supabase || !cfg.supabaseUrl || !cfg.supabaseAnonKey) {
-    console.error("Lousic: Supabase configuration is missing.");
+  if (!window.supabase || !cfg.appwriteEndpoint || !cfg.appwriteProjectId) {
+    console.error("Lousic: Appwrite configuration is missing.");
     return;
   }
 
   const db = window.supabase.createClient(
-    cfg.supabaseUrl,
-    cfg.supabaseAnonKey
+    cfg.appwriteEndpoint,
+    cfg.appwriteProjectId
   );
 
   const $ = id => document.getElementById(id);
