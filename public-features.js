@@ -272,6 +272,8 @@
           demo_url: null,
           audio_path: audioPath,
           cover_path: coverPath,
+          audio_url: audioUrl,
+          cover_url: coverUrl,
           message: note || null,
           status: "pending"
         });
