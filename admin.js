@@ -177,6 +177,46 @@
     await checkSession();
   });
 
+  let adminOtpUserId = null;
+  let adminOtpTokenId = null;
+  $("admin-email-code").addEventListener("click", async () => {
+    const email = $("email").value.trim();
+    if (!email) { say("login-message", "Enter your administrator email first.", true); return; }
+    const button = $("admin-email-code");
+    button.disabled = true;
+    say("login-message", "Sending a sign-in code…");
+    const { data, error } = await db.auth.signInWithOtp({ email });
+    button.disabled = false;
+    if (error) { say("login-message", error.message || "Could not send a sign-in code.", true); return; }
+    adminOtpUserId = data.userId;
+    adminOtpTokenId = data.tokenId;
+    $("login-form").hidden = true;
+    $("admin-otp-panel").hidden = false;
+    $("admin-otp-code").focus();
+    say("login-message", "A 6-digit sign-in code has been sent to your email.");
+  });
+
+  $("admin-otp-panel").addEventListener("submit", async e => {
+    e.preventDefault();
+    if (!adminOtpUserId || !adminOtpTokenId) return;
+    const secret = $("admin-otp-code").value.trim();
+    if (!/^[0-9]{6}$/.test(secret)) { say("login-message", "Enter the 6-digit code from your email.", true); return; }
+    const { error } = await db.auth.verifyOtp({ userId: adminOtpUserId, tokenId: adminOtpTokenId, secret });
+    if (error) { say("login-message", error.message || "That code could not be verified.", true); return; }
+    $("admin-otp-panel").hidden = true;
+    $("admin-otp-panel").reset();
+    await checkSession();
+  });
+
+  $("admin-otp-back").addEventListener("click", () => {
+    adminOtpUserId = null;
+    adminOtpTokenId = null;
+    $("admin-otp-panel").hidden = true;
+    $("login-form").hidden = false;
+    $("admin-otp-panel").reset();
+    say("login-message", "");
+  });
+
   $("logout-btn").addEventListener("click", async () => {
     await db.auth.signOut();
     $("dashboard").hidden = true;
