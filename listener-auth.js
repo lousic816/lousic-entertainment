@@ -1,7 +1,7 @@
 (()=>{"use strict";
 const c=window.LOUSIC_CONFIG||{};
-if(!window.supabase||!c.supabaseUrl||!c.supabaseAnonKey)return;
-const db=window.supabase.createClient(c.supabaseUrl,c.supabaseAnonKey);
+if(!window.supabase||!c.appwriteEndpoint||!c.appwriteProjectId)return;
+const db=window.supabase.createClient(c.appwriteEndpoint,c.appwriteProjectId);
 const nav=document.querySelector(".platform-profile-slot")||document.querySelector(".site-header nav");if(!nav)return;
 const b=document.createElement("button");b.type="button";b.className="lousic-account-button";b.textContent="Sign in";nav.appendChild(b);
 const m=document.createElement("div");m.className="lousic-auth-modal";m.hidden=true;
