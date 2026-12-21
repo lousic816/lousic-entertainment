@@ -263,6 +263,14 @@ const auth = {
     try { await account.createEmailPasswordSession({email,password}); const session=await currentSession(); await notify("SIGNED_IN"); return {data:{session,user:session?.user||null},error:null}; }
     catch(error){ return {data:{session:null,user:null},error}; }
   },
+  async signInWithOtp({email}) {
+    try { const token=await account.createEmailToken({userId:ID.unique(),email}); return {data:{userId:token.userId,tokenId:token.$id},error:null}; }
+    catch(error){ return {data:null,error}; }
+  },
+  async verifyOtp({userId,tokenId,secret}) {
+    try { await account.createSession({userId,secret}); const session=await currentSession(); await notify("SIGNED_IN"); return {data:{session,user:session?.user||null},error:null}; }
+    catch(error){ return {data:{session:null,user:null},error}; }
+  },
   async signUp({email,password,options={}}) {
     try {
       const meta=options.data||{}, username=String(meta.username||email.split("@")[0]).trim().toLowerCase();
@@ -284,7 +292,7 @@ const auth = {
   async updateUser(input={}) {
     try {
       if (input.password) {
-        await account.updatePassword({password:input.password,oldPassword:input.current_password});
+        await account.updatePassword({password:input.password,oldPassword:input.current_password||undefined});
       }
       if (input.data) {
         const current=await account.get();
