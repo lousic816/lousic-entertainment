@@ -94,7 +94,7 @@
 
     const path = `${folder}/${Date.now()}-${safeFileName(file.name)}`;
 
-    const { error } = await db.storage
+    const { data: uploadData, error } = await db.storage
       .from("media")
       .upload(path, file, {
         upsert: false,
@@ -103,10 +103,11 @@
 
     if (error) throw error;
 
-    const { data } = db.storage.from("media").getPublicUrl(path);
+    const finalPath = uploadData?.path || path;
+    const { data } = db.storage.from("media").getPublicUrl(finalPath);
 
     return {
-      path,
+      path: finalPath,
       url: data.publicUrl
     };
   }
