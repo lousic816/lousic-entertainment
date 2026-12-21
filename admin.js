@@ -1,8 +1,8 @@
 
 (() => {
   const cfg = window.LOUSIC_CONFIG || {};
-  const ready = window.supabase && cfg.supabaseUrl && cfg.supabaseAnonKey &&
-    !cfg.supabaseAnonKey.includes("PASTE_");
+  const ready = window.supabase && cfg.appwriteEndpoint && cfg.appwriteProjectId &&
+    !cfg.appwriteProjectId.includes("PASTE_");
 
   const $ = id => document.getElementById(id);
 
@@ -39,14 +39,14 @@
     Number(value || 0).toLocaleString();
 
   if (!ready) {
-    say("login-message", "Set your Supabase anon/publishable key in config.js first.", true);
+    say("login-message", "Set your Appwrite project settings in config.js first.", true);
     $("login-form").addEventListener("submit", e => e.preventDefault());
     return;
   }
 
   const db = window.supabase.createClient(
-    cfg.supabaseUrl,
-    cfg.supabaseAnonKey
+    cfg.appwriteEndpoint,
+    cfg.appwriteProjectId
   );
 
   const mediaUrl = path => path
@@ -236,35 +236,6 @@
     if (file.size > max) throw new Error(isAudio ? "Audio file must be 30 MB or smaller." : "Image must be 8 MB or smaller.");
     const path = folder + "/" + crypto.randomUUID() + "-" + safeName(file.name);
     const contentType = file.type || (isAudio ? "application/octet-stream" : "image/jpeg");
-    if (file.size > 6 * 1024 * 1024 && window.tus && window.tus.Upload) {
-      const { data: { session } } = await db.auth.getSession();
-      if (!session?.access_token) throw new Error("Your admin session expired. Please sign in again.");
-      const projectRef = new URL(cfg.supabaseUrl).hostname.split(".")[0];
-      const endpoint = "https://" + projectRef + ".storage.supabase.co/storage/v1/upload/resumable";
-      await new Promise((resolve, reject) => {
-        const tusUpload = new window.tus.Upload(file, {
-          endpoint,
-          retryDelays: [0, 3000, 5000, 10000, 20000],
-          headers: { authorization: "Bearer " + session.access_token },
-          uploadDataDuringCreation: true,
-          removeFingerprintOnSuccess: true,
-          metadata: {
-            bucketName: "media",
-            objectName: path,
-            contentType,
-            cacheControl: "31536000"
-          },
-          chunkSize: 6 * 1024 * 1024,
-          onError: reject,
-          onProgress: (uploaded, total) => {
-            if (typeof onProgress === "function") onProgress(Math.round((uploaded / total) * 100));
-          },
-          onSuccess: resolve
-        });
-        tusUpload.start();
-      });
-      return path;
-    }
     const { error } = await db.storage.from("media").upload(path, file, {
       upsert: false,
       cacheControl: "31536000",
