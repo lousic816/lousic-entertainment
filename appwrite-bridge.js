@@ -117,7 +117,7 @@ const storageApi={
     getPublicUrl(path){const id=fileMap[path]||path;const bid=bucketFor(path||bucket);return {data:{publicUrl:cfg.appwriteEndpoint+"/storage/buckets/"+bid+"/files/"+id+"/view?project="+cfg.appwriteProjectId}};},
     async upload(path,file,opts={}){try{const bid=(/^audio\\//i.test(path)||String(file.type||"").startsWith("audio/"))?cfg.audioBucketId:cfg.imagesBucketId;const result=await storage.createFile({bucketId:bid,fileId:ID.unique(),file,permissions:['read("any")','update("user:dc7cb6ec-2ecd-4518-995b-47c46585a5b2")','delete("user:dc7cb6ec-2ecd-4518-995b-47c46585a5b2")']});fileMap[path]=result.$id;saveFileMap();return {data:{path},error:null};}catch(error){return {data:null,error};}},
     async download(path){try{const id=fileMap[path]||path;const bid=bucketFor(path||bucket);const response=await fetch(cfg.appwriteEndpoint+"/storage/buckets/"+bid+"/files/"+id+"/download?project="+cfg.appwriteProjectId,{credentials:"include"});if(!response.ok)throw new Error("File download failed.");return {data:await response.blob(),error:null};}catch(error){return {data:null,error};}},
-    async remove(paths){try{for(const path of paths){const id=fileMap[path]||path;await storage.deleteFile({bucketId:bucketFor(bucket),fileId:id});delete fileMap[path];}saveFileMap();return {data:paths,error:null};}catch(error){return {data:null,error};}}
+    async remove(paths){try{for(const path of paths){const id=fileMap[path]||path;await storage.deleteFile({bucketId:bucketFor(path),fileId:id});delete fileMap[path];}saveFileMap();return {data:paths,error:null};}catch(error){return {data:null,error};}}
   };},
   async createBucketFile(bucket,file){return storage.createFile({bucketId:bucket,fileId:ID.unique(),file});}
 };
