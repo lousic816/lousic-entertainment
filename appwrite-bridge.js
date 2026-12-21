@@ -141,7 +141,8 @@ async function fetchRows(table, filters, sorts, requestedLimit, requestedOffset)
   for (const s of sorts) {
     rows.sort((a,b) => {
       const av=a[s.key], bv=b[s.key];
-      const cmp = av == null ? (bv == null ? 0 : -1) : bv == null ? 1 : (typeof av === "number" && typeof bv === "number" ? av-bv : String(av).localeCompare(String(bv)));
+      const numericStrings=typeof av==="string"&&typeof bv==="string"&&/^\\d+$/.test(av)&&/^\\d+$/.test(bv);
+      const cmp = av == null ? (bv == null ? 0 : -1) : bv == null ? 1 : (typeof av === "number" && typeof bv === "number" || numericStrings ? Number(av)-Number(bv) : String(av).localeCompare(String(bv)));
       return s.asc ? cmp : -cmp;
     });
   }
@@ -230,7 +231,7 @@ class QueryBuilder {
           const result = await tables.updateRow({databaseId,tableId:tableName(table),rowId:row.id,data});
           changed.push(cleanSystem(result));
         }
-        return {data:this.returning ? (this.wantSingle ? (changed[0]||null) : changed) : null,error:null,count:changed.length};
+        return {data:this.returning ? (this.wantSingle || this.wantMaybeSingle ? (changed[0]||null) : changed) : null,error:null,count:changed.length};
       }
       if (this.action === "delete") {
         for (const row of found.rows) await tables.deleteRow({databaseId,tableId:tableName(table),rowId:row.id});
@@ -266,8 +267,8 @@ const auth = {
     try {
       const meta=options.data||{}, username=String(meta.username||email.split("@")[0]).trim().toLowerCase();
       const user=await account.create({userId:ID.unique(),email,password,name:meta.display_name||username||email.split("@")[0]});
-      await account.updatePrefs({prefs:meta});
       await account.createEmailPasswordSession({email,password});
+      await account.updatePrefs({prefs:meta});
       const uid=user.$id, timestamp=now();
       const perms=[Permission.read(Role.any()),Permission.update(Role.user(uid)),Permission.delete(Role.user(uid))];
       try {
