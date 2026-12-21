@@ -228,7 +228,7 @@
     const uploadedPaths = [];
 
     try {
-      let audioPath = `${folder}/${safeUploadName(audioFile.name)}`;
+      const audioPath = `${folder}/${safeUploadName(audioFile.name)}`;
 
       const { data: audioUpload, error: audioError } = await db.storage
         .from("music-submissions")
@@ -238,10 +238,11 @@
         });
 
       if (audioError) throw audioError;
-      audioPath = audioUpload?.path || audioPath;
+      const audioUrl = audioUpload?.path || db.storage.from("music-submissions").getPublicUrl(audioPath).data.publicUrl;
       uploadedPaths.push(audioPath);
 
       let coverPath = null;
+      let coverUrl = null;
 
       if (coverFile) {
         button.textContent = "Uploading artwork…";
@@ -255,7 +256,7 @@
           });
 
         if (coverError) throw coverError;
-        coverPath = coverUpload?.path || coverPath;
+        coverUrl = coverUpload?.path || db.storage.from("music-submissions").getPublicUrl(coverPath).data.publicUrl;
         uploadedPaths.push(coverPath);
       }
 
