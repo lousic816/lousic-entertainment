@@ -1,8 +1,8 @@
 (() => {
   "use strict";
   const cfg = window.LOUSIC_CONFIG || {};
-  if (!window.supabase || !cfg.supabaseUrl || !cfg.supabaseAnonKey) return;
-  const db = window.supabase.createClient(cfg.supabaseUrl, cfg.supabaseAnonKey);
+  if (!window.supabase || !cfg.appwriteEndpoint || !cfg.appwriteProjectId) return;
+  const db = window.supabase.createClient(cfg.appwriteEndpoint, cfg.appwriteProjectId);
   const $ = id => document.getElementById(id);
   const esc = value => String(value == null ? "" : value).replace(/[&<>"']/g, c => ({
     "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
@@ -28,7 +28,7 @@
   }
   function migrationMessage(error) {
     return missingMigration(error)
-      ? "Database setup needed: run platform-upgrades-migration.sql in your Supabase SQL Editor, then refresh this page."
+      ? "Database setup needed: run platform-upgrades-migration.sql in your Appwrite database, then refresh this page."
       : (error.message || "Could not load this feature.");
   }
   async function isAdmin() {
