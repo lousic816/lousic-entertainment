@@ -1,8 +1,8 @@
 
 (() => {
   const cfg = window.LOUSIC_CONFIG || {};
-  const ready = window.supabase && cfg.supabaseUrl && cfg.supabaseAnonKey &&
-    !cfg.supabaseAnonKey.includes("PASTE_");
+  const ready = window.supabase && cfg.appwriteEndpoint && cfg.appwriteProjectId &&
+    !cfg.appwriteProjectId.includes("PASTE_");
 
   const pageView = new URLSearchParams(location.search).get("view");
   if (pageView && !["music", "charts"].includes(pageView)) return;
@@ -66,15 +66,15 @@
   if (!ready) {
     if (musicEl) {
       musicEl.innerHTML =
-        '<p class="empty-state">Add your Supabase anon/publishable key in <strong>config.js</strong> to show published music.</p>';
+        '<p class="empty-state">Add your Appwrite project settings in <strong>config.js</strong> to show published music.</p>';
     }
 
     return;
   }
 
   const db = window.supabase.createClient(
-    cfg.supabaseUrl,
-    cfg.supabaseAnonKey
+    cfg.appwriteEndpoint,
+    cfg.appwriteProjectId
   );
 
   const media = path => {
