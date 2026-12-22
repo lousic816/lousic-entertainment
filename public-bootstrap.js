@@ -1,4 +1,30 @@
-import "./appwrite-bridge.js";
+// Start the Appwrite compatibility layer first and show a useful message if
+// the browser cannot load its SDK. Never leave every public section spinning.
+const showStartupError = (message) => {
+  console.error("Lousic startup error:", message);
+  const targets = ["music-list", "artists-list", "charts-list", "albums-list"];
+  for (const id of targets) {
+    const el = document.getElementById(id);
+    if (el) el.innerHTML = '<p class="empty-state">Lousic could not connect to its music service. Refresh the page and try again.</p>';
+  }
+  let notice = document.getElementById("lousic-startup-error");
+  if (!notice) {
+    notice = document.createElement("p");
+    notice.id = "lousic-startup-error";
+    notice.className = "empty-state";
+    notice.setAttribute("role", "alert");
+    const host = document.querySelector("main") || document.body;
+    host.prepend(notice);
+  }
+  notice.textContent = "The music service did not start. Please refresh the page. (" + String(message || "startup error").slice(0, 140) + ")";
+};
+
+try {
+  await import("./appwrite-bridge.js");
+} catch (error) {
+  showStartupError(error?.message || error);
+  throw error;
+}
 
 const scripts = [
   "listener-auth.js?v=10",
@@ -16,8 +42,6 @@ const scripts = [
   "pwa-install.js?v=2"
 ];
 
-// Download scripts together, but preserve their execution order. A slow
-// optional file must not prevent the music catalogue from starting.
 const loads = scripts.map(src => new Promise(resolve => {
   const script = document.createElement("script");
   script.src = src;
@@ -32,8 +56,5 @@ const failed = results.filter(result => !result.ok);
 if (failed.length) {
   console.error("Lousic scripts failed to load:", failed.map(x => x.src));
   const appFailed = failed.some(x => x.src.startsWith("app.js"));
-  if (appFailed) {
-    const music = document.getElementById("music-list");
-    if (music) music.innerHTML = '<p class="empty-state">Music could not start. Please refresh the page.</p>';
-  }
+  if (appFailed) showStartupError("app.js failed to load");
 }
