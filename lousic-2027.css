@@ -102,3 +102,33 @@ body.public-app-v4{background:var(--lx-bg)!important;color:var(--lx-text)!import
 .new-mobile-nav{display:none}
 @media(max-width:900px){.new-shell{grid-template-columns:76px minmax(0,1fr)}.new-sidebar{padding:20px 9px}.new-brand{justify-content:center;padding:0 0 25px}.new-brand span,.new-nav-label,.new-nav a:not(.active)::after,.new-nav a{font-size:0}.new-nav a{justify-content:center;padding:13px 8px}.new-nav a span{font-size:20px}.new-sidebar-bottom{display:none}.new-nav a.active{font-size:0}.new-hero{padding:35px 28px}.new-hero h1{font-size:54px}}
 @media(max-width:620px){.new-shell{display:block}.new-sidebar{display:none}.new-topbar{height:64px;padding:9px 12px;gap:8px}.new-mobile-brand{display:flex;align-items:center;gap:7px;background:none;border:0;color:white;font-weight:800;font-size:11px;letter-spacing:1px}.new-mobile-brand img{width:26px}.new-history{display:none}.new-search{height:40px;padding:0 12px}.new-search input{font-size:11px}.new-account{margin-left:0}.new-account button{width:34px;height:34px}.new-content{padding:14px 13px 145px}.new-hero{grid-template-columns:1fr;min-height:0;padding:28px 20px;border-radius:18px}.new-hero h1{font-size:47px}.new-hero-art{height:165px}.hero-art-disc{width:105px;height:105px;border-radius:27px}.hero-art-disc img{width:55px}.hero-orbit{width:150px;height:150px}.orbit-b{width:190px;height:110px}.hero-art-index{font-size:45px}.new-hero-meta{margin-top:27px;font-size:7px;gap:14px}.new-section{padding-top:43px}.new-section-head h2{font-size:27px}.new-section-head>span{display:none}.music-grid{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:10px!important}.new-artist-call,.new-support{grid-template-columns:1fr;gap:18px;margin-top:43px;padding:20px 14px}.new-form{grid-template-columns:1fr}.new-form .full{grid-column:auto}.new-footer{display:grid;gap:12px}.new-mobile-nav{position:fixed;z-index:90;left:0;right:0;bottom:0;display:flex;justify-content:space-around;padding:9px 3px calc(9px + env(safe-area-inset-bottom));background:rgba(8,13,24,.97);border-top:1px solid rgba(174,198,232,.13);backdrop-filter:blur(16px)}.new-mobile-nav a{display:grid;justify-items:center;gap:3px;color:#9db0ca;font-size:18px;font-weight:700}.new-mobile-nav small{font-size:8px}.platform-player{left:9px!important;right:9px!important;bottom:68px!important}.player-extra{display:none!important}}
+
+
+/* TEMPORARILY DISABLED: public downloads are not part of this release. */
+.download-button,.download-btn,.download-btn,.album-download-button,
+.player-download,.song-download,.download-action,[data-download],
+a[download],button[aria-label*="Download" i] { display:none!important; }
+
+/* New public music cards */
+.new-content .music-grid {display:grid;grid-template-columns:repeat(auto-fill,minmax(205px,1fr));gap:17px}
+.new-content .music-card,.new-content .album-card,.new-content .artist-tile {
+  min-width:0;overflow:hidden;border:1px solid rgba(139,174,221,.14);
+  border-radius:17px;background:linear-gradient(155deg,#14243b,#0d1728);
+  box-shadow:0 12px 32px rgba(0,0,0,.16);padding:13px;color:#eaf2ff
+}
+.new-content .music-card .cover,.new-content .album-card .album-cover {
+  overflow:hidden;border-radius:12px;aspect-ratio:1/1;background:#172b48
+}
+.new-content .music-card .cover img,.new-content .album-card img {width:100%;height:100%;object-fit:cover}
+.new-content .music-card .card-content h3,.new-content .album-card h3 {font:800 15px Manrope,sans-serif;color:#f3f7ff;margin:12px 0 4px}
+.new-content .music-card .muted,.new-content .album-card p {color:#9fb1ca;font-size:11px}
+.new-content .music-card .custom-player {display:flex;flex-wrap:wrap;gap:9px;margin-top:12px}
+.new-content .music-card .player-progress {width:100%;accent-color:#55a3ff}
+.new-content .music-card .song-action-row {display:flex;align-items:center;gap:8px}
+.new-content .music-card .player-play,.new-content .music-card .share-btn {
+  border:1px solid rgba(120,174,246,.25);border-radius:9px;background:#1c3c65;color:#fff;padding:9px 12px
+}
+.new-content .music-card .song-more-menu {margin-top:9px;color:#91b9ed;font-size:11px}
+.new-content .ranking-panel,.new-content .library-panel {border:1px solid rgba(139,174,221,.13);border-radius:16px;background:#0e1b2e;padding:16px;color:#dce9fa}
+.new-content .empty-state {color:#91a6c4}
+@media(max-width:620px){.new-content .music-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.new-content .music-card{padding:9px}.new-content .music-card .card-content h3{font-size:12px}}
