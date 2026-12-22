@@ -27,7 +27,7 @@ try {
     sdk.onerror = () => reject(new Error("Appwrite SDK download failed"));
     document.head.appendChild(sdk);
   });
-  await import("./appwrite-bridge.js?v=4");
+  await import("./appwrite-bridge.js?v=5");
 } catch (error) {
   showStartupError(error?.message || error);
   throw error;
