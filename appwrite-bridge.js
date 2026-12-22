@@ -1,7 +1,7 @@
 /* Lousic Appwrite compatibility bridge.
    Existing site modules keep their Supabase-style interface while all requests
    are sent to Appwrite TablesDB, Account and Storage. */
-import { Client, Account, TablesDB, Storage, ID, Query, Permission, Role } from "https://cdn.jsdelivr.net/npm/appwrite@17.0.0/+esm";
+import { Client, Account, TablesDB, Storage, ID, Query, Permission, Role } from "https://esm.sh/appwrite@17.0.0";
 
 const cfg = window.LOUSIC_CONFIG || {};
 if (!cfg.appwriteEndpoint || !cfg.appwriteProjectId || !cfg.appwriteDatabaseId) {
