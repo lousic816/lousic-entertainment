@@ -306,3 +306,44 @@ body.lousic-audio-app{padding:0 0 calc(148px + env(safe-area-inset-bottom))!impo
  .lousic-audio-app .music-card .download-button,.lousic-audio-app .music-card .share-button{font-size:9px!important;padding:0 3px!important}
  .lousic-audio-app .lx-player-settings{grid-template-columns:1fr!important}
 }
+
+
+/* LOUSIC DARK MODE — complete theme, while retaining Lousic blue accents */
+body.lousic-dark,body.lousic-dark .audio-app{background:#090f1b!important;color:#e8eef8!important}
+body.lousic-dark .audio-header{background:#101a2b!important;border-bottom:1px solid #22324a!important}
+body.lousic-dark .audio-brand,body.lousic-dark .audio-brand span,
+body.lousic-dark .audio-greeting h1,body.lousic-dark .audio-page-title h1,
+body.lousic-dark .audio-section-head h2{color:#eef4ff!important}
+body.lousic-dark .audio-region b{color:#dce8fa!important}
+body.lousic-dark .audio-search,body.lousic-dark .audio-submit,
+body.lousic-dark .ranking-panel,body.lousic-dark .library-panel,
+body.lousic-dark .audio-feed-panel{background:#111d30!important;color:#e8eef8!important;border-color:#263954!important}
+body.lousic-dark .audio-search input,body.lousic-dark .audio-submit input,
+body.lousic-dark .audio-submit select,body.lousic-dark .audio-submit textarea{background:#0b1423!important;color:#edf4ff!important;border-color:#30445f!important}
+body.lousic-dark .audio-search input::placeholder,body.lousic-dark .audio-submit input::placeholder,
+body.lousic-dark .audio-submit textarea::placeholder{color:#8798b1!important}
+body.lousic-dark .audio-section .music-card,body.lousic-dark #music-list .music-card,
+body.lousic-dark .artist-card,body.lousic-dark .album-card{background:#111d30!important;color:#edf4ff!important;border-color:#263954!important;box-shadow:0 6px 22px #0005!important}
+body.lousic-dark .music-card .card-content h3,body.lousic-dark .music-card .card-content h3 a,
+body.lousic-dark .audio-submit .new-form label{color:#edf4ff!important}
+body.lousic-dark .music-card .card-content>.muted,body.lousic-dark .audio-page-title p,
+body.lousic-dark .lx-player-artist,body.lousic-dark .lx-dialog p{color:#9aabc3!important}
+body.lousic-dark .audio-filter,body.lousic-dark .audio-chart-tabs span{background:#14233a!important;color:#c9d8ee!important;border-color:#30445f!important}
+body.lousic-dark .audio-filter.active,body.lousic-dark .audio-chart-tabs span.active{background:#1769df!important;color:#fff!important}
+body.lousic-dark .audio-bottom-nav{background:rgba(12,20,34,.98)!important;border-color:#263954!important;box-shadow:0 -5px 20px #0006!important}
+body.lousic-dark .audio-bottom-nav a{color:#91a3bd!important}
+body.lousic-dark .audio-bottom-nav a.active{color:#64a5ff!important}
+body.lousic-dark .platform-player.audio-player{background:rgba(16,27,45,.98)!important;border-color:#30445f!important;box-shadow:0 8px 30px #0009!important}
+body.lousic-dark .platform-player .player-title{color:#f0f5ff!important}
+body.lousic-dark .platform-player .player-artist{color:#9aabc3!important}
+body.lousic-dark .platform-player .player-center-controls button{background:#20324d!important;color:#d9e8ff!important}
+body.lousic-dark .lx-dialog{background:#111d30!important;color:#edf4ff!important;border:1px solid #2b405d!important}
+body.lousic-dark .lx-dialog h2,body.lousic-dark .lx-player-title{color:#f0f5ff!important}
+body.lousic-dark .lx-free-note{background:#142d4d!important;color:#cfe3ff!important}
+body.lousic-dark .lx-download-anyway{background:#1c2d45!important;color:#e3edfb!important;border-color:#344b68!important}
+body.lousic-dark .lx-player-controls button{background:#203653!important;color:#dceaff!important}
+body.lousic-dark .lx-player-settings select{background:#0b1423!important;color:#e8eef8!important;border-color:#30445f!important}
+body.lousic-dark .audio-footer{color:#9aabc3!important}
+.lousic-theme-toggle{display:inline-flex!important;align-items:center!important;justify-content:center!important;width:38px!important;height:38px!important;flex:0 0 38px!important;border:1px solid #cbdcf2!important;border-radius:50%!important;background:#edf4ff!important;color:#164e91!important;font-size:18px!important;cursor:pointer!important}
+body.lousic-dark .lousic-theme-toggle{background:#1c2d45!important;color:#f6d77a!important;border-color:#3a506d!important}
+@media(max-width:420px){.lousic-theme-toggle{width:34px!important;height:34px!important;flex-basis:34px!important}}
