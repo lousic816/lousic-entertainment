@@ -20,7 +20,7 @@ const showStartupError = (message) => {
 };
 
 try {
-  await import("./appwrite-bridge.js?v=2");
+  await import("./appwrite-bridge.js?v=3");
 } catch (error) {
   showStartupError(error?.message || error);
   throw error;
