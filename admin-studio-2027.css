@@ -32,7 +32,7 @@ body.admin-body{background:radial-gradient(ellipse at 80% 0%,rgba(39,111,211,.17
  .admin-body #dashboard{grid-template-columns:1fr}
  .admin-body #dashboard>.dashboard-top,.admin-body #dashboard>.admin-panel,.admin-body #dashboard>section,.admin-body #dashboard>.admin-columns{grid-column:1}
  .admin-body .admin-side-nav{position:static;grid-row:auto;grid-column:1;display:none!important}
- .admin-body .admin-side-nav.is-open{display:flex!important}
+ .admin-body .admin-side-nav.mobile-sections-open{display:flex!important}
  .admin-body #dashboard>.admin-sections-toggle{display:block;grid-column:1;padding:12px 15px;border:1px solid var(--studio-line);border-radius:10px;background:#142944;color:white}
 }
 @media(max-width:600px){
