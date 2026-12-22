@@ -20,7 +20,14 @@ const showStartupError = (message) => {
 };
 
 try {
-  await import("./appwrite-bridge.js?v=3");
+  await new Promise((resolve, reject) => {
+    const sdk = document.createElement("script");
+    sdk.src = "https://sdk.appwrite.io/web/30.1.0/sdk.min.js";
+    sdk.onload = resolve;
+    sdk.onerror = () => reject(new Error("Appwrite SDK download failed"));
+    document.head.appendChild(sdk);
+  });
+  await import("./appwrite-bridge.js?v=4");
 } catch (error) {
   showStartupError(error?.message || error);
   throw error;
