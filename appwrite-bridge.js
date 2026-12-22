@@ -1,7 +1,8 @@
 /* Lousic Appwrite compatibility bridge.
    Existing site modules keep their Supabase-style interface while all requests
    are sent to Appwrite TablesDB, Account and Storage. */
-import { Client, Account, TablesDB, Storage, ID, Query, Permission, Role } from "https://sdk.appwrite.io/web/20.0.0/index.js";
+const { Client, Account, TablesDB, Storage, ID, Query, Permission, Role } = window.Appwrite || {};
+if (!Client || !TablesDB) throw new Error("The Appwrite browser SDK did not load correctly.");
 
 const cfg = window.LOUSIC_CONFIG || {};
 if (!cfg.appwriteEndpoint || !cfg.appwriteProjectId || !cfg.appwriteDatabaseId) {
