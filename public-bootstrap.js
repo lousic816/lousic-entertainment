@@ -47,7 +47,7 @@ const scripts = [
   "audio-playback-engine.js?v=5",
   "problem-reports.js?v=2",
   "pwa-install.js?v=2",
-  "lousic-enhancements.js?v=1"
+  "lousic-enhancements.js?v=2"
 ];
 
 const loads = scripts.map(src => new Promise(resolve => {
