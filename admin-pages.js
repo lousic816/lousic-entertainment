@@ -36,7 +36,7 @@ function start(){
  ];
  const manage=Array.from(dash.children).find(el=>el.matches("section.admin-panel")&&el.querySelector("#manage-list"));
  const wrappers=new Map();
- for(const [id] of targets){const el=$(id);if(el){const target=id==="song-upload-panel"?(el.closest(":scope > .admin-columns")||el):el;wrappers.set(id,target)}}
+ for(const [id] of targets){const el=$(id);if(el){const target=id==="song-upload-panel"?(el.parentElement?.classList.contains("admin-columns")?el.parentElement:el):el;wrappers.set(id,target)}}
  if(manage)wrappers.set("manage-list",manage);
  const all=[...new Set([...wrappers.values()])];
  const setPage=()=>{
