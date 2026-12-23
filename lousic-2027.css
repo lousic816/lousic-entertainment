@@ -513,3 +513,54 @@ body.lousic-dark .lousic-theme-toggle{background:#1c2d45!important;color:#f6d77a
  .lousic-audio-app .audio-page-title p{color:#a6b7ce!important}
  .lousic-audio-app .audio-footer{color:#8296b2!important}
 }
+
+
+/* LOUSIC LISTENING HOME — Spotify-inspired product layout */
+.lousic-audio-app{--lx-blue:#2878ff;--lx-panel:#182334;--lx-panel-hover:#24354b;--lx-line:#2b3a50}
+.lousic-audio-app .audio-main{max-width:none!important}
+.lousic-audio-app .audio-greeting{margin:10px 0 24px!important}
+.lousic-audio-app .audio-greeting h1{font-size:clamp(30px,3.2vw,42px)!important;font-weight:850!important;letter-spacing:-1.8px!important}
+.lousic-audio-app .audio-eyebrow{display:none!important}
+.lousic-audio-app .audio-live-dot{background:#142b49!important;border:1px solid #244b7c!important;padding:8px 11px!important;border-radius:30px!important}
+.lousic-audio-app .audio-search{max-width:570px!important;margin:0 0 22px!important;background:#fff!important;border:0!important;border-radius:28px!important;height:46px!important}
+.lousic-audio-app .audio-filter-row{padding:0 0 22px!important}
+.lousic-audio-app .audio-promo{min-height:205px!important;border:0!important;border-radius:10px!important;background:linear-gradient(105deg,#183e70 0%,#102b50 58%,#101a2a 100%)!important;margin-bottom:34px!important;padding:30px 34px!important}
+.lousic-audio-app .audio-promo h2{font-size:clamp(27px,3vw,40px)!important;letter-spacing:-1.6px!important}
+.lousic-audio-app .audio-promo-mark{opacity:.22!important}
+.lousic-audio-app .audio-section{padding-top:30px!important}
+.lousic-audio-app .audio-section-head{margin-bottom:17px!important}
+.lousic-audio-app .audio-section-head h2{font-size:23px!important;font-weight:850!important;letter-spacing:-.7px!important}
+.lousic-audio-app .audio-section-head small{font-size:9px!important}
+.lousic-audio-app .music-grid{display:grid!important;grid-template-columns:repeat(auto-fill,minmax(155px,1fr))!important;gap:12px!important}
+.lousic-audio-app .music-card{background:transparent!important;border:0!important;border-radius:7px!important;padding:11px!important;transition:background .18s ease!important;box-shadow:none!important}
+.lousic-audio-app .music-card:hover{background:#172538!important;transform:none!important}
+.lousic-audio-app .music-card .cover{border-radius:5px!important;overflow:hidden!important;box-shadow:0 8px 18px #0005!important}
+.lousic-audio-app .music-card .cover img{aspect-ratio:1!important;object-fit:cover!important}
+.lousic-audio-app .music-card h3{font-size:13px!important;font-weight:800!important;color:#fff!important}
+.lousic-audio-app .music-card .muted{font-size:11px!important;color:#a3b0c2!important}
+.lousic-audio-app .artist-grid,.lousic-audio-app .album-grid{gap:14px!important}
+.lousic-audio-app .audio-page-title h1{font-size:38px!important;letter-spacing:-1.5px!important}
+.lousic-audio-app .audio-chart-tabs span{border-radius:24px!important}
+.lousic-audio-app .audio-bottom-nav a.active{color:#75b8ff!important}
+@media(min-width:761px){
+ .lousic-audio-app .audio-main{padding:27px clamp(28px,4vw,64px) 150px!important}
+ .lousic-audio-app .audio-header{padding:0 clamp(28px,4vw,64px)!important}
+ .lousic-audio-app .audio-header-actions{gap:20px!important}
+ .lousic-audio-app .audio-region{font-size:12px!important}
+ .lousic-audio-app .lx-sidebar{background:#080e18!important}
+ .lousic-audio-app .lx-side-nav a{min-height:46px!important;font-size:13px!important}
+ .lousic-audio-app .platform-player.audio-player{background:#111c2c!important;border:1px solid #344963!important;border-radius:10px!important}
+}
+@media(max-width:760px){
+ .lousic-audio-app .audio-header{height:56px!important;min-height:56px!important}
+ .lousic-audio-app .audio-main{padding:16px 14px 175px!important}
+ .lousic-audio-app .audio-greeting{margin:8px 0 18px!important}
+ .lousic-audio-app .audio-greeting h1{font-size:30px!important}
+ .lousic-audio-app .audio-promo{min-height:178px!important;padding:22px 19px!important;border-radius:10px!important;margin-bottom:23px!important}
+ .lousic-audio-app .audio-promo h2{font-size:27px!important}
+ .lousic-audio-app .audio-section{padding-top:26px!important}
+ .lousic-audio-app .audio-section-head h2{font-size:20px!important}
+ .lousic-audio-app #music-list.music-grid{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:9px!important}
+ .lousic-audio-app .music-card{padding:8px!important}
+ .lousic-audio-app .music-card .download-button,.lousic-audio-app .music-card .share-button{font-size:9px!important}
+}
