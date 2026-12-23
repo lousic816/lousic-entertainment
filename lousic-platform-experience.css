@@ -103,3 +103,12 @@ body.public-app-v4{background:#071426!important;color:#f7faff!important}
 .lx-followed-chip{padding:8px 12px;border:1px solid #35577f;border-radius:999px;background:#14365c;color:#dcecff;font-size:10px;font-weight:800}
 .lx-expand-player{flex:0 0 32px;margin-left:8px}
 @media(max-width:620px){.lx-expand-player{width:30px;height:30px;flex-basis:30px;margin-left:6px;font-size:14px}}
+
+/* Focused search state — collapse home shelves while the listener searches */
+body.lx-search-open .audio-search{width:min(920px,100%)!important;max-width:920px!important;min-height:54px!important;box-shadow:0 0 0 4px #398bff20!important}
+body.lx-search-open #home>.audio-filter-row,
+body.lx-search-open #home>.audio-promo,
+body.lx-search-open #home>.audio-section{display:none!important}
+body.lx-search-open .audio-search-hint{margin-top:2px!important}
+body.lx-search-open .lousic-live-search-results{min-height:35vh}
+@media(max-width:620px){body.lx-search-open .audio-search{width:100%!important;min-height:49px!important}}
