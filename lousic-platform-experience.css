@@ -112,3 +112,8 @@ body.lx-search-open #home>.audio-section{display:none!important}
 body.lx-search-open .audio-search-hint{margin-top:2px!important}
 body.lx-search-open .lousic-live-search-results{min-height:35vh}
 @media(max-width:620px){body.lx-search-open .audio-search{width:100%!important;min-height:49px!important}}
+
+/* Keep the compact player controls intentional after adding the expand control */
+.player-center-controls button[aria-label="Previous track"],
+.player-center-controls button[aria-label="Next track"]{display:none!important}
+.player-center-controls .lx-expand-player{display:inline-flex!important;align-items:center;justify-content:center}
