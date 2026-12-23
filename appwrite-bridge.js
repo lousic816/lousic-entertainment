@@ -213,8 +213,17 @@ class QueryBuilder {
           } else {
             const rowId = explicitId || newRowId(table);
             if (data.legacy_id == null && /^\d+$/.test(rowId)) data.legacy_id = Number(rowId);
-            const permissions = ["profiles","listener_profiles"].includes(table) ? [
-              Permission.read(Role.any()), Permission.update(Role.user(rowId)), Permission.delete(Role.user(rowId))
+            // Public catalogue rows must explicitly grant anonymous read access.
+            // Appwrite rows created without permissions can inherit a private owner-only
+            // ACL, which makes a newly uploaded song invisible to public visitors.
+            const permissions = table === "songs" || table === "albums" ? [
+              Permission.read(Role.any()),
+              Permission.update(Role.user(adminId)),
+              Permission.delete(Role.user(adminId))
+            ] : ["profiles","listener_profiles"].includes(table) ? [
+              Permission.read(Role.any()),
+              Permission.update(Role.user(rowId)),
+              Permission.delete(Role.user(rowId))
             ] : undefined;
             result = await tables.createRow({databaseId,tableId:tableName(table),rowId,data,permissions});
           }
