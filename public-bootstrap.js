@@ -43,11 +43,11 @@ const scripts = [
   "platform-player.js?v=3",
   "platform-extras.js?v=4",
   "public-experience-v4.js?v=3",
-  "streaming-suite.js?v=3",
+  "streaming-suite.js?v=4",
   "audio-playback-engine.js?v=5",
   "problem-reports.js?v=2",
   "pwa-install.js?v=2",
-  "lousic-enhancements.js?v=3",
+  "lousic-enhancements.js?v=4",
   "lousic-platform-shell.js?v=1",
   "lousic-search-experience.js?v=1"
 ];
