@@ -98,3 +98,8 @@ body.public-app-v4{background:#071426!important;color:#f7faff!important}
 .lx-library-row button,.lx-library-row a{border:1px solid #35577f;border-radius:999px;padding:7px 11px;background:#17365c;color:#fff;font-size:10px;text-decoration:none;cursor:pointer}
 .lx-library-row .lx-library-remove{width:29px;height:29px;padding:0;border-radius:50%;font-size:16px}
 @media(max-width:620px){.lx-library-row{gap:8px;padding:8px}.lx-library-row img,.lx-library-placeholder{width:38px;height:38px;flex-basis:38px}.lx-library-row button,.lx-library-row a{padding:7px 8px;font-size:9px}}
+
+.lx-followed-list{display:flex;flex-wrap:wrap;gap:7px}
+.lx-followed-chip{padding:8px 12px;border:1px solid #35577f;border-radius:999px;background:#14365c;color:#dcecff;font-size:10px;font-weight:800}
+.lx-expand-player{flex:0 0 32px;margin-left:8px}
+@media(max-width:620px){.lx-expand-player{width:30px;height:30px;flex-basis:30px;margin-left:6px;font-size:14px}}
