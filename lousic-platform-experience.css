@@ -117,3 +117,16 @@ body.lx-search-open .lousic-live-search-results{min-height:35vh}
 .player-center-controls button[aria-label="Previous track"],
 .player-center-controls button[aria-label="Next track"]{display:none!important}
 .player-center-controls .lx-expand-player{display:inline-flex!important;align-items:center;justify-content:center}
+
+/* Recently played shelf */
+.lx-recent-section{margin:26px 0 32px!important}
+.lx-recent-section .audio-section-head{align-items:center}
+.lx-clear-recent{border:1px solid #315783;border-radius:999px;background:#102744;color:#a9caff;padding:8px 12px;font-size:10px;font-weight:800;cursor:pointer}
+.lx-recent-row{display:flex;gap:10px;overflow-x:auto;padding:2px 2px 12px;scroll-snap-type:x mandatory}
+.lx-recent-item{display:flex;align-items:center;gap:10px;flex:0 0 230px;min-width:0;padding:9px;border:1px solid #294568;border-radius:10px;background:#10233d;color:#f5f9ff;text-align:left;scroll-snap-align:start;cursor:pointer}
+.lx-recent-item img,.lx-recent-art{width:46px;height:46px;flex:0 0 46px;border-radius:6px;object-fit:cover;background:#1b3c66;display:grid;place-items:center}
+.lx-recent-item>span:nth-child(2){display:grid;gap:4px;min-width:0;flex:1}
+.lx-recent-item strong,.lx-recent-item small{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.lx-recent-item strong{font-size:11px}.lx-recent-item small,.lx-recent-empty{color:#9bb4d5;font-size:9px}
+.lx-recent-item>b{color:#8fc2ff}
+.lx-recent-item:hover{background:#18385f;border-color:#4b91e8}
