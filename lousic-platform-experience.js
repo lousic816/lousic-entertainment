@@ -7,6 +7,8 @@ function mountShelves(){
     el.classList.add("lx-horizontal-shelf");
     el.closest(".audio-section")?.classList.add("lx-shelf-section");
     el.querySelectorAll(items).forEach(card=>card.classList.add("lx-shelf-card"));
+    const activeGenre=document.documentElement.dataset.lxActiveGenre;
+    if(activeGenre)el.querySelectorAll(".music-card").forEach(card=>{const genre=(card.querySelector(".song-genre")?.textContent||"").trim().toLowerCase();card.hidden=activeGenre!=="all music"&&!genre.includes(activeGenre)});
   });
 }
 function connectExpandedPlayer(){
@@ -74,7 +76,7 @@ function nav(){
 }
 function bindGenreFilters(){
  const chips=$(".audio-filter");if(!chips.length||document.documentElement.dataset.lxGenresBound)return;document.documentElement.dataset.lxGenresBound="1";
- const apply=chip=>{const value=chip.textContent.trim().toLowerCase();chips.forEach(item=>{const active=item===chip;item.classList.toggle("active",active);item.setAttribute("aria-pressed",String(active))});
+ const apply=chip=>{const value=chip.textContent.trim().toLowerCase();document.documentElement.dataset.lxActiveGenre=value;chips.forEach(item=>{const active=item===chip;item.classList.toggle("active",active);item.setAttribute("aria-pressed",String(active))});
   $("#music-list .music-card").forEach(card=>{const genre=(card.querySelector(".song-genre")?.textContent||"").trim().toLowerCase();card.hidden=value!=="all music"&&!genre.includes(value)});
  };
  chips.forEach(chip=>{chip.setAttribute("role","button");chip.tabIndex=0;chip.setAttribute("aria-pressed",String(chip.classList.contains("active")));chip.addEventListener("click",()=>apply(chip));chip.addEventListener("keydown",event=>{if(event.key==="Enter"||event.key===" "){event.preventDefault();apply(chip)}})});
