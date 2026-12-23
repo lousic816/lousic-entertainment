@@ -10,7 +10,7 @@ function mountShelves(){
   });
 }
 function connectExpandedPlayer(){
-  const dock=$("#platform-player"),extra=$(".player-extra",dock||document);
+  const dock=$("#platform-player"),extra=$(".player-center-controls",dock||document);
   if(!dock||!extra||extra.querySelector(".lx-expand-player"))return;
   const button=document.createElement("button");
   button.type="button";button.className="lx-expand-player";button.textContent="⤢";
@@ -49,9 +49,9 @@ function mountSaveActions(){
 }
 function renderLibrary(){
  const root=$("#library-list");if(!root)return;
- const songs=readStore(SAVED_SONGS),albums=readStore(SAVED_ALBUMS);
+ const songs=readStore(SAVED_SONGS),albums=readStore(SAVED_ALBUMS),follows=readStore("lousic-followed-artists-v1");
  const row=(x,type)=>'<article class="lx-library-row">'+(x.cover?'<img src="'+escapeText(x.cover)+'" alt="">':'<span class="lx-library-placeholder">♫</span>')+'<span><strong>'+escapeText(x.title)+'</strong><small>'+escapeText(x.artist)+'</small></span>'+(type==="song"?'<button type="button" data-library-play="'+escapeText(x.id)+'">Play</button>':'<a href="album.html?id='+encodeURIComponent(x.id)+'">Open</a>')+'<button type="button" class="lx-library-remove" data-remove-'+type+'="'+escapeText(x.id)+'" aria-label="Remove '+escapeText(x.title)+'">×</button></article>';
- root.innerHTML='<div class="lx-library-block"><h2>Liked songs</h2><div class="lx-library-list">'+(songs.length?songs.map(x=>row(x,"song")).join(""):'<p class="empty-state">Songs you save from the three-dot menu will appear here.</p>')+'</div></div><div class="lx-library-block"><h2>Saved albums &amp; EPs</h2><div class="lx-library-list">'+(albums.length?albums.map(x=>row(x,"album")).join(""):'<p class="empty-state">Save albums from their cards to keep them here.</p>')+'</div></div>';
+ root.innerHTML='<div class="lx-library-block"><h2>Followed artists</h2><div class="lx-followed-list">'+(follows.length?follows.map(n=>'<span class="lx-followed-chip">'+escapeText(n)+'</span>').join(''):'<p class="empty-state">Artists you follow will appear here.</p>')+'</div></div><div class="lx-library-block"><h2>Liked songs</h2><div class="lx-library-list">'+(songs.length?songs.map(x=>row(x,"song")).join(""):'<p class="empty-state">Songs you save from the three-dot menu will appear here.</p>')+'</div></div><div class="lx-library-block"><h2>Saved albums &amp; EPs</h2><div class="lx-library-list">'+(albums.length?albums.map(x=>row(x,"album")).join(""):'<p class="empty-state">Save albums from their cards to keep them here.</p>')+'</div></div>';
 }
 function bindLibrary(){
  if(document.documentElement.dataset.lxLibraryBound)return;document.documentElement.dataset.lxLibraryBound="1";
