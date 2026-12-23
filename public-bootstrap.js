@@ -39,7 +39,7 @@ const scripts = [
   "app.js?v=6",
   "albums.js?v=5",
   "public-features.js?v=5",
-  "artist-discovery-platform.js?v=4",
+  "artist-discovery-platform.js?v=5",
   "platform-player.js?v=4",
   "platform-extras.js?v=4",
   "public-experience-v4.js?v=3",
@@ -49,7 +49,7 @@ const scripts = [
   "pwa-install.js?v=2",
   "lousic-enhancements.js?v=4",
   "lousic-platform-shell.js?v=1",
-  "lousic-search-experience.js?v=2",
+  "lousic-search-experience.js?v=3",
   "lousic-streaming-experience.js?v=1",
   "lousic-platform-experience.js?v=2"
 ];
