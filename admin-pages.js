@@ -42,6 +42,8 @@ function start(){
  const setPage=()=>{
   const key=new URLSearchParams(location.search).get("page")||"home";
   const selected=pages[key]?key:"home",config=pages[selected];
+  const analytics=wrappers.get("analytics-panel");
+  if(analytics){if(selected==="home")home.append(analytics);else if(selected==="analytics")home.insertAdjacentElement("afterend",analytics)}
   top.querySelector("h1").textContent=config.title;
   const subtitle=top.querySelector(".muted");if(subtitle)subtitle.textContent=config.description;
   all.forEach(el=>{el.hidden=true});
@@ -49,21 +51,20 @@ function start(){
     const el=wrappers.get(id)||$(id);
     if(el)el.hidden=false;
   });
+  const communityPanel=$("community-comments-admin");
+  if(communityPanel)communityPanel.hidden=selected!=="community";
   // The overview is a real landing page with navigation shortcuts and live analytics.
   home.hidden=!config.cards;
   menu.querySelectorAll("[data-studio-page]").forEach(a=>a.classList.toggle("active",a.dataset.studioPage===selected));
   if(toggle)toggle.hidden=false;
   if(selected==="community"){
-    const show=()=>{const panel=$("community-comments-admin");if(panel)panel.hidden=false};
+    const show=()=>{const panel=$("community-comments-admin");if(panel)panel.hidden=new URLSearchParams(location.search).get("page")!=="community"};
     show();const observer=new MutationObserver(show);observer.observe(dash,{childList:true,subtree:true});setTimeout(()=>observer.disconnect(),5000);
   }
   if(selected!=="home")window.scrollTo({top:0,behavior:"smooth"});
  };
  home.innerHTML='<div class="studio-home-intro"><div><span class="studio-kicker">YOUR CONTROL ROOM</span><h2>Everything in one place.</h2><p>Choose a workspace to publish music, manage releases and understand your audience.</p></div><span class="studio-home-mark">816</span></div><div class="studio-quick-grid">'+nav.filter(x=>x[0]!=="home").map(([key,label,icon])=>'<a class="studio-quick-card" href="admin.html?page='+key+'"><span class="studio-quick-icon">'+icon+'</span><span><strong>'+label+'</strong><small>Open workspace</small></span><b>→</b></a>').join("")+'</div>';
  setPage();
- // The overview keeps analytics visible above the quick links.
- const analytics=wrappers.get("analytics-panel");
- if(analytics&&home.parentNode){home.insertAdjacentElement("afterend",analytics);home.append(analytics)}
  window.addEventListener("popstate",setPage);
 }
 function wait(){
