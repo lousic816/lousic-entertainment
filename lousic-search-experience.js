@@ -8,7 +8,7 @@ function init(){
  const esc=s=>String(s||"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
  const data=()=>[
   {type:"Songs",selector:"#music-list .music-card",title:c=>c.querySelector(".card-content h3")?.textContent?.trim()||"Song",sub:c=>c.querySelector(".card-content>.muted")?.textContent?.trim()||"Lousic release",image:c=>c.querySelector(".cover img")?.src||"",action:c=>c.querySelector(".player-play")?.click()},
-  {type:"Artists",selector:"#artist-discovery-grid .artist-card",title:c=>c.querySelector("h3,h2,strong")?.textContent?.trim()||c.textContent.trim().split("\n")[0],sub:()=>"Artist profile",image:c=>c.querySelector("img")?.src||"",action:c=>c.click()},
+  {type:"Artists",selector:"#artist-discovery-grid .artist-tile,#artist-discovery-grid .artist-card",title:c=>c.querySelector("h3,h2,strong")?.textContent?.trim()||c.textContent.trim().split("\n")[0],sub:()=>"Artist profile",image:c=>c.querySelector("img")?.src||"",action:c=>c.click()},
   {type:"Albums & EPs",selector:"#albums-list .album-card",title:c=>c.querySelector("h3,h2,strong")?.textContent?.trim()||c.textContent.trim().split("\n")[0],sub:()=>"Album or EP",image:c=>c.querySelector("img")?.src||"",action:c=>c.click()}
  ];
  function render(){
