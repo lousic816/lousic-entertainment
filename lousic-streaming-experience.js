@@ -17,7 +17,7 @@ function mount(){
   row.innerHTML=unique.length?unique.map((x,i)=>'<button type="button" class="lx-recent-item" data-recent-id="'+esc(x.id)+'">'+(x.cover?'<img src="'+esc(x.cover)+'" alt="" loading="lazy">':'<span class="lx-recent-art">♫</span>')+'<span><strong>'+esc(x.title)+'</strong><small>'+esc(x.artist)+'</small></span><b aria-hidden="true">▶</b></button>').join(""):'<p class="lx-recent-empty">Songs you play will appear here.</p>';
  }
  section.addEventListener("click",e=>{
-  if(e.target.closest(".lx-clear-recent")){try{localStorage.setItem(KEY,"[]")}catch{}render();return}
+  if(e.target.closest(".lx-clear-recent")){try{localStorage.setItem(KEY,"[]")}catch{}window.dispatchEvent(new CustomEvent("lousic:clear-history"));render();return}
   const b=e.target.closest("[data-recent-id]");if(!b)return;
   const card=document.getElementById("song-"+CSS.escape(b.dataset.recentId));
   const play=card?.querySelector(".player-play");if(play)play.click();
