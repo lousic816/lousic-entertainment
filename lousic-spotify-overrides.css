@@ -125,3 +125,72 @@ body.lousic-audio-app{margin:0;background:var(--lx-bg)!important;color:var(--lx-
 .lousic-audio-app .lousic-search-result strong{overflow:hidden;font-size:12px;text-overflow:ellipsis;white-space:nowrap}
 .lousic-audio-app .lousic-search-result small{color:#91a3bd;font-size:10px}
 .lousic-audio-app .lousic-search-result>b{margin-left:auto;color:#83b8ff;font-size:18px}
+
+
+/* LOUSIC BLUE + WHITE VISUAL SYSTEM — keep the streaming-app layout, use original Lousic identity */
+:root{
+ --lx-bg:#f4f8ff;--lx-panel:#ffffff;--lx-panel-hover:#edf4ff;
+ --lx-blue:#1769df;--lx-text:#142b4d;--lx-muted:#657b99;--lx-line:#dce7f5;
+}
+body.lousic-audio-app{background:#f4f8ff!important;color:#142b4d!important}
+.lousic-audio-app .audio-app{background:#f4f8ff!important}
+.lousic-audio-app .lx-sidebar{background:#fff!important;border-right:1px solid #dce7f5!important;box-shadow:5px 0 24px rgba(26,75,135,.035)}
+.lousic-audio-app .lx-side-brand{color:#123765!important}
+.lousic-audio-app .lx-side-brand small{color:#6f8db4!important}
+.lousic-audio-app .lx-side-label{color:#8296b2!important}
+.lousic-audio-app .lx-side-nav a{color:#526b8c!important}
+.lousic-audio-app .lx-side-nav a b{color:#1769df!important}
+.lousic-audio-app .lx-side-nav a:hover,.lousic-audio-app .lx-side-nav a.active{background:#eaf2ff!important;color:#1459b5!important}
+.lousic-audio-app .lx-side-nav a.active{box-shadow:inset 3px 0 #1769df!important}
+.lousic-audio-app .lx-side-bottom{color:#59779f!important}
+.lousic-audio-app .lx-side-bottom small{color:#8a9db7!important}
+.lousic-audio-app .audio-header{background:rgba(255,255,255,.96)!important;border-bottom:1px solid #dce7f5!important;box-shadow:0 5px 20px rgba(22,69,125,.035)}
+.lousic-audio-app .audio-brand span{color:#123765!important}
+.lousic-audio-app .audio-brand small{color:#6484ad!important}
+.lousic-audio-app .audio-region{color:#52749f!important}
+.lousic-audio-app .audio-main{background:radial-gradient(ellipse at 75% 0,rgba(23,105,223,.075),transparent 35%),#f4f8ff!important}
+.lousic-audio-app .audio-greeting h1,.lousic-audio-app .audio-page-title h1{color:#142b4d!important}
+.lousic-audio-app .audio-eyebrow,.lousic-audio-app .audio-section-head small,.lousic-audio-app .audio-page-title small{color:#1769df!important}
+.lousic-audio-app .audio-live-dot{color:#1769df!important}
+.lousic-audio-app .audio-search{background:#fff!important;border-color:#d5e2f3!important;box-shadow:0 5px 18px rgba(28,78,139,.05)}
+.lousic-audio-app .audio-search input{color:#142b4d!important}
+.lousic-audio-app .audio-search input::placeholder{color:#8799b2!important}
+.lousic-audio-app .audio-filter{background:#fff!important;border-color:#dce7f5!important;color:#526b8c!important}
+.lousic-audio-app .audio-filter.active{background:#1769df!important;border-color:#1769df!important;color:#fff!important}
+.lousic-audio-app .audio-promo{border-color:#c6dcfa!important;background:radial-gradient(circle at 83% 45%,rgba(75,151,255,.22),transparent 34%),linear-gradient(110deg,#e6f1ff,#f7fbff 76%)!important;box-shadow:0 12px 35px rgba(31,91,163,.07)}
+.lousic-audio-app .audio-promo small{color:#1769df!important}
+.lousic-audio-app .audio-promo h2{color:#15365f!important}
+.lousic-audio-app .audio-promo h2 em{color:#1769df!important}
+.lousic-audio-app .audio-promo p{color:#587394!important}
+.lousic-audio-app .audio-promo a{color:#145fca!important}
+.lousic-audio-app .audio-section-head h2,.lousic-audio-app .audio-section-note{color:#18385f!important}
+.lousic-audio-app .audio-section-head>a{color:#1769df!important}
+.lousic-audio-app .music-card,.lousic-audio-app .artist-card,.lousic-audio-app .album-card,.lousic-audio-app .ranking-panel,.lousic-audio-app .library-panel,.lousic-audio-app .audio-feed-panel{background:#fff!important;border-color:#e0e9f5!important;box-shadow:0 7px 24px rgba(24,67,119,.055)!important;color:#173354!important}
+.lousic-audio-app .music-card h3,.lousic-audio-app .artist-card h3,.lousic-audio-app .album-card h3,.lousic-audio-app .audio-feed-panel h2{color:#173354!important}
+.lousic-audio-app .music-card .muted,.lousic-audio-app .artist-card .muted,.lousic-audio-app .album-card .muted,.lousic-audio-app .audio-feed-panel p{color:#6d819d!important}
+.lousic-audio-app .music-card .download-button,.lousic-audio-app .music-card .download-btn,.lousic-audio-app .music-card .share-button{border-color:#cfe0f6!important;background:#edf5ff!important;color:#155dbb!important}
+.lousic-audio-app .audio-chart-tabs span{color:#587394!important}
+.lousic-audio-app .audio-chart-tabs span.active{color:#1769df!important;border-color:#1769df!important}
+.lousic-audio-app .audio-search-hint,.lousic-audio-app .empty-state{color:#7286a1!important}
+.lousic-audio-app .lousic-search-group h2{color:#173354!important}
+.lousic-audio-app .lousic-search-result{background:#fff!important;border-color:#e0e9f5!important;color:#173354!important}
+.lousic-audio-app .lousic-search-result:hover{background:#edf5ff!important;border-color:#bcd5f6!important}
+.lousic-audio-app .lousic-search-result small{color:#7186a1!important}
+.lousic-audio-app .lousic-search-result>b{color:#1769df!important}
+.lousic-audio-app .lousic-search-placeholder{background:#e8f2ff!important;color:#1769df!important}
+.lousic-audio-app .platform-player.audio-player{border:1px solid #d6e3f4!important;background:rgba(255,255,255,.97)!important;box-shadow:0 12px 40px rgba(24,65,116,.16)!important}
+.lousic-audio-app .player-title{color:#173354!important}
+.lousic-audio-app .player-artist,.lousic-audio-app .player-extra{color:#7186a1!important}
+.lousic-audio-app .player-center-controls button{color:#31577f!important}
+.lousic-audio-app .player-center-controls .player-master-toggle{background:#1769df!important;color:#fff!important}
+.lousic-audio-app .player-master-progress{color:#7186a1!important}
+.lousic-audio-app .player-master-progress input{accent-color:#1769df!important}
+.lousic-audio-app .audio-footer{color:#7186a1!important;border-color:#dce7f5!important}
+.lousic-audio-app .audio-footer a{color:#1769df!important}
+@media(max-width:760px){
+ .lousic-audio-app .audio-header{background:rgba(255,255,255,.97)!important}
+ .lousic-audio-app .audio-bottom-nav{border-top:1px solid #dce7f5!important;background:rgba(255,255,255,.98)!important;box-shadow:0 -5px 24px rgba(24,65,116,.06)}
+ .lousic-audio-app .audio-bottom-nav a{color:#8193ad!important}
+ .lousic-audio-app .audio-bottom-nav a.active{color:#1769df!important}
+ .lousic-audio-app .platform-player.audio-player{background:rgba(255,255,255,.98)!important}
+}
