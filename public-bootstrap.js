@@ -50,7 +50,8 @@ const scripts = [
   "lousic-enhancements.js?v=4",
   "lousic-platform-shell.js?v=1",
   "lousic-search-experience.js?v=1",
-  "lousic-streaming-experience.js?v=1"
+  "lousic-streaming-experience.js?v=1",
+  "lousic-platform-experience.js?v=1"
 ];
 
 const loads = scripts.map(src => new Promise(resolve => {
