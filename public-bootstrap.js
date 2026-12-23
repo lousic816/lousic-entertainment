@@ -48,7 +48,8 @@ const scripts = [
   "problem-reports.js?v=2",
   "pwa-install.js?v=2",
   "lousic-enhancements.js?v=3",
-  "lousic-platform-shell.js?v=1"
+  "lousic-platform-shell.js?v=1",
+  "lousic-search-experience.js?v=1"
 ];
 
 const loads = scripts.map(src => new Promise(resolve => {
