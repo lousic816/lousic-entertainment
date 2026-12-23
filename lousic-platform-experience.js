@@ -55,6 +55,7 @@ function renderLibrary(){
 }
 function bindLibrary(){
  if(document.documentElement.dataset.lxLibraryBound)return;document.documentElement.dataset.lxLibraryBound="1";
+ window.addEventListener("lousic:follow-changed",renderLibrary);
  document.addEventListener("click",e=>{
   const song=e.target.closest("[data-save-song]");
   if(song){const id=song.dataset.saveSong,items=readStore(SAVED_SONGS),exists=items.some(x=>x.id===id);const next=exists?items.filter(x=>x.id!==id):[{id,title:song.dataset.title,artist:song.dataset.artist,cover:song.dataset.cover},...items];writeStore(SAVED_SONGS,next);song.textContent=exists?"♡ Save to Your Library":"♥ Remove from Your Library";song.setAttribute("aria-pressed",String(!exists));renderLibrary();return}
@@ -71,8 +72,16 @@ function nav(){
  const update=()=>{const key=(location.hash||"#home").slice(1);const active=key==="search-panel"?"search":key;$$("a[data-page]",side).forEach(a=>a.classList.toggle("active",a.dataset.page===active))};
  window.addEventListener("hashchange",update);update();
 }
+function bindGenreFilters(){
+ const chips=$(".audio-filter");if(!chips.length||document.documentElement.dataset.lxGenresBound)return;document.documentElement.dataset.lxGenresBound="1";
+ const apply=chip=>{const value=chip.textContent.trim().toLowerCase();chips.forEach(item=>{const active=item===chip;item.classList.toggle("active",active);item.setAttribute("aria-pressed",String(active))});
+  $("#music-list .music-card").forEach(card=>{const genre=(card.querySelector(".song-genre")?.textContent||"").trim().toLowerCase();card.hidden=value!=="all music"&&!genre.includes(value)});
+ };
+ chips.forEach(chip=>{chip.setAttribute("role","button");chip.tabIndex=0;chip.setAttribute("aria-pressed",String(chip.classList.contains("active")));chip.addEventListener("click",()=>apply(chip));chip.addEventListener("keydown",event=>{if(event.key==="Enter"||event.key===" "){event.preventDefault();apply(chip)}})});
+ const active=chips.find(chip=>chip.classList.contains("active"))||chips[0];apply(active);
+}
 function boot(){
- mountShelves();mountSaveActions();bindLibrary();connectExpandedPlayer();nav();
+ bindGenreFilters();mountShelves();mountSaveActions();bindLibrary();connectExpandedPlayer();nav();
  const y=$("#year");if(y)y.textContent=new Date().getFullYear();
  const search=$("#platform-search-input");
  if(search){search.addEventListener("focus",()=>{location.hash="search-panel"},{once:true})}
