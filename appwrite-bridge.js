@@ -61,9 +61,11 @@ const cleanData = (table, input) => {
     if (!row.updated_at) row.updated_at = now();
   }
   if (table === "songs") {
+    if (!row.created_at) row.created_at = now();
     if (row.stream_count == null) row.stream_count = 0;
     if (row.download_count == null) row.download_count = 0;
   }
+  if (table === "albums" && !row.created_at) row.created_at = now();
   return row;
 };
 const newRowId = table => {
