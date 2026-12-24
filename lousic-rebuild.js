@@ -1,5 +1,5 @@
 (() => {
-const db=window.supabase, $=id=>document.getElementById(id), state={songs:[],albums:[],artists:[],current:null,index:-1,queue:[],liked:new Set(JSON.parse(localStorage.getItem("lousic-liked")||"[]")),saved:JSON.parse(localStorage.getItem("lousic-saved")||"[]"),user:null,signup:false};
+const db=window.supabase?.createClient?.(), $=id=>document.getElementById(id), state={songs:[],albums:[],artists:[],current:null,index:-1,queue:[],liked:new Set(JSON.parse(localStorage.getItem("lousic-liked")||"[]")),saved:JSON.parse(localStorage.getItem("lousic-saved")||"[]"),user:null,signup:false};
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const cover=s=>s.cover_url||s.image_url||s.cover_path||"";
 const fileUrl=u=>{if(!u)return "";if(/^https?:/i.test(u))return u;return db.storage.from("lousic_images").getPublicUrl(u).data.publicUrl};
