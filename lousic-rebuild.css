@@ -2,3 +2,40 @@
 @media(max-width:1100px){.card-grid{grid-template-columns:repeat(4,minmax(0,1fr))}.hero-art{transform:scale(.85);margin-right:0}.content-scroll{padding:28px}.genre-grid{grid-template-columns:repeat(3,1fr)}}
 @media(max-width:760px){.app-shell{padding:0 0 148px}.sidebar{display:none}.main-area{border:0;border-radius:0;min-height:100vh}.topbar{height:64px;padding:0 15px;gap:12px}.history-controls{display:none}.search-box{height:40px}.top-actions{gap:6px}.icon-button{display:none}.login-button{padding:9px 14px;font-size:12px}.content-scroll{padding:18px 16px 35px}.hero{padding:27px 23px;min-height:300px}.hero h1{font-size:46px}.hero-art{position:absolute;right:-110px;bottom:-60px;opacity:.28;transform:scale(.8)}.hero-copy{max-width:90%}.hero p{font-size:12px}.section-heading{margin:32px 0 15px}.section-heading h2{font-size:21px}.card-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:11px}.music-card{padding:9px}.genre-grid{grid-template-columns:repeat(2,1fr)}.genre-grid button{padding:16px 8px}.player{left:8px;right:8px;bottom:67px;height:67px;padding:0 11px;grid-template-columns:1fr auto}.mini-cover{width:42px;height:42px}.now-meta b{font-size:11px}.now-meta span{font-size:9px}.player-center{width:145px}.player-controls{gap:11px}.player-controls button{font-size:14px}.player-controls .play-button{width:32px;height:32px}.progress-row{margin-top:4px;gap:5px}.player-extra{display:none}.like-button{font-size:18px}.mobile-nav{position:fixed;z-index:9;display:flex;left:8px;right:8px;bottom:8px;height:53px;background:#0b2142;border:1px solid var(--line);border-radius:13px;justify-content:space-around;align-items:center}.mobile-nav a{display:grid;justify-items:center;gap:2px;font-size:19px}.mobile-nav small{font-size:9px}.page-heading h1{font-size:34px}.track-row{grid-template-columns:20px 38px minmax(0,1fr) 32px;gap:8px;padding:7px 3px}.track-row img,.track-placeholder{width:38px;height:38px}.track-row time{display:none}.track-row button{font-size:17px}.artist-hero{align-items:flex-start}.artist-hero img{width:105px;height:105px}.artist-hero h1{font-size:27px}.auth-modal{padding:26px 20px}}
 @media(min-width:761px) and (max-width:980px){.app-shell{padding-left:220px}.sidebar{width:192px}.brand{font-size:19px}.card-grid{grid-template-columns:repeat(3,minmax(0,1fr))}.hero-art{width:220px}.hero{padding:30px}.player{grid-template-columns:1fr 1fr .5fr}}
+
+
+/* Mobile-first corrections: compact controls and safe-area spacing on Android/iOS. */
+@media(max-width:760px){
+  body{min-width:320px;overflow-x:hidden}
+  .app-shell{padding-bottom:calc(145px + env(safe-area-inset-bottom))}
+  .content-scroll{padding-bottom:calc(30px + env(safe-area-inset-bottom))}
+  .topbar{padding-left:12px;padding-right:12px}
+  .search-box{min-width:0;flex:1}
+  .search-box input{min-width:0;width:100%;font-size:13px}
+  .top-actions{flex:none}
+  .hero{overflow:hidden}
+  .card-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .music-card{min-width:0;overflow:hidden}
+  .music-card h3,.music-card p{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .player{bottom:calc(66px + env(safe-area-inset-bottom));height:64px;left:6px;right:6px;padding:0 8px;gap:7px;grid-template-columns:minmax(0,1fr) auto;min-width:0}
+  .now-playing{min-width:0;gap:8px}
+  .mini-cover{width:40px;height:40px}
+  .now-meta{min-width:0;max-width:calc(100vw - 220px)}
+  .now-meta b{font-size:10px}
+  .now-meta span{font-size:9px}
+  .like-button{font-size:17px;padding:3px}
+  .player-center{width:118px;min-width:118px}
+  .player-controls{gap:9px}
+  .player-controls .play-button{width:31px;height:31px}
+  .progress-row{gap:4px;font-size:8px}
+  .mobile-nav{bottom:calc(6px + env(safe-area-inset-bottom));left:6px;right:6px}
+  .toast{bottom:calc(140px + env(safe-area-inset-bottom));max-width:calc(100vw - 30px);text-align:center}
+}
+@media(max-width:380px){
+  .player{grid-template-columns:minmax(0,1fr) 108px}
+  .player-center{width:108px;min-width:108px}
+  .now-meta{max-width:calc(100vw - 205px)}
+  .like-button{display:none}
+  .hero h1{font-size:40px}
+  .content-scroll{padding-left:12px;padding-right:12px}
+}
