@@ -141,3 +141,27 @@ body.admin-body{background:radial-gradient(ellipse at 80% 0%,#123a68 0%,transpar
  .admin-body #login-panel>.eyebrow{margin-top:25px}
  .admin-body #login-panel>.small-link{margin-bottom:26px}
 }
+
+
+/* Lousic distribution-style credits workspace */
+.credit-workspace{display:grid;gap:14px;margin:18px 0}
+.credit-group{padding:17px;border:1px solid #244a70;border-radius:16px;background:linear-gradient(145deg,#0c2139,#091a2e)}
+.credit-group-head{display:flex;align-items:center;gap:12px;margin-bottom:14px}
+.credit-group-head>span{display:grid;place-items:center;width:32px;height:32px;border-radius:10px;background:#153c65;color:#8ec5ff;font-size:11px;font-weight:900}
+.credit-group-head div{display:grid;gap:3px;flex:1}
+.credit-group-head b{color:#f2f7ff;font-size:14px}
+.credit-group-head small{color:#91aaca;font-size:11px;line-height:1.45}
+.credit-group-head em{font-style:normal;color:#8fc4ff;font-size:10px;font-weight:800}
+.credit-readonly{padding:12px 14px;border:1px solid #315779;border-radius:10px;background:#07172a;color:#dcecff;font-weight:700}
+.credit-entry-row{display:flex;gap:9px;align-items:center}
+.credit-entry-row input,.credit-grid input{min-width:0;width:100%;min-height:46px;padding:0 13px;border:1px solid #315779!important;border-radius:10px!important;background:#07172a!important;color:#f5f9ff!important}
+.credit-entry-row button{flex:0 0 auto;min-height:44px}
+.credit-chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.credit-chip{display:inline-flex;align-items:center;gap:9px;padding:7px 9px 7px 12px;border:1px solid #35638e;border-radius:999px;background:#12365a;color:#e7f3ff;font-size:12px}
+.credit-chip button{width:22px;height:22px;border:0;border-radius:50%;background:#24527d;color:#fff;font-size:17px;line-height:1;cursor:pointer}
+.credit-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;padding:17px;border:1px solid #244a70;border-radius:16px;background:#0b2037}
+.credit-grid label{display:grid;gap:7px;color:#d9eaff;font-size:11px;font-weight:750}
+.credit-footnote{margin:0;color:#8da9c7;font-size:11px;line-height:1.5}
+@media(max-width:600px){.credit-grid{grid-template-columns:1fr}.credit-group{padding:13px}.credit-entry-row{align-items:stretch}.credit-entry-row button{padding-inline:13px}}
+/* Prevent the legacy featured-artist textarea from rendering as a white panel. */
+#song-form .featured-artist-field textarea#featured-artists-text{display:none!important}
