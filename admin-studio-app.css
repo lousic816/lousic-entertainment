@@ -69,3 +69,6 @@ body.admin-body{background:radial-gradient(ellipse at 80% 0%,#123a68 0%,transpar
 .studio-data-note>span{color:#69b5ff;font-size:12px}.studio-data-note p{margin:0;color:#9fb8d3;font-size:11px;line-height:1.55}.studio-data-note strong{color:#e4f1ff}
 @media(max-width:1050px){.studio-action-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:560px){.studio-launchpad{padding:15px}.studio-launchpad-head{display:block}.studio-platform-tag{display:inline-block;margin-top:10px}.studio-action-grid{grid-template-columns:1fr}.studio-action-card{min-height:145px}}
+/* Prevent the legacy dashboard from flashing before the Studio shell is mounted. */
+#dashboard:not([data-studio-built="2"]){visibility:hidden!important;}
+#dashboard[data-studio-built="2"]{visibility:visible!important;}
