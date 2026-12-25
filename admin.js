@@ -40,145 +40,29 @@
 
   if (!ready) {
     say("login-message", "Set your Appwrite project settings in config.js first.", true);
-    $("login-form").addEventListener("submit", e => e.preventDefault());
-    return;
-  }
-
-  const db = window.supabase.createClient(
-    cfg.appwriteEndpoint,
-    cfg.appwriteProjectId
-  );
-
-  const mediaUrl = path => path
-    ? db.storage.from("media").getPublicUrl(path).data.publicUrl
-    : null;
-
-  let busy = false;
-  let featuredArtistProfiles = null;
-
-  async function getFeaturedArtistProfiles() {
-    if (featuredArtistProfiles) return featuredArtistProfiles;
-    const { data, error } = await db.from("artist_profiles")
-      .select("id,artist_name").eq("active", true).order("artist_name");
-    if (error) throw error;
-    featuredArtistProfiles = data || [];
-    return featuredArtistProfiles;
-  }
-
-  async function loadFeaturedArtistOptions() {
-    const picker = $("featured-artists-picker");
-    if (!picker) return;
+    $("login-form").addEventListener("submit", async e => {
+    e.preventDefault();
+    const submit = $("login-form").querySelector('button[type="submit"]');
+    submit.disabled = true;
+    showAdminLoading("Signing in securely…");
+    say("login-message", "Signing in…");
     try {
-      const profiles = await getFeaturedArtistProfiles();
-      picker.innerHTML = profiles.length ? profiles.map(profile => `
-        <label class="featured-artist-option">
-          <input type="checkbox" name="featured-artist" value="${escapeHtml(profile.id)}">
-          <span>${escapeHtml(profile.artist_name)}</span>
-        </label>
-      `).join("") : '<p class="muted">No active artist profiles yet.</p>';
-    } catch (error) {
-      picker.textContent = "Artist profiles could not be loaded: " + (error.message || "Unknown error");
-    }
-  }
-
-  function splitArtistCredits(value) {
-    return String(value || "")
-      .split(/\s+(?:x|ft\.?|feat\.?|featuring)\s+/i)
-      .map(name => name.trim().replace(/^[,.;]+|[,.;]+$/g, "").trim())
-      .filter(Boolean);
-  }
-
-  async function saveFeaturedArtistLinks(songId, title, artist, manualFeaturedText = "") {
-    let profiles = await getFeaturedArtistProfiles();
-    const selected = [...document.querySelectorAll('input[name="featured-artist"]:checked')]
-      .map(input => Number(input.value)).filter(Number.isFinite);
-
-    // Artist credits can use X, FT, FEAT or FEATURING.
-    // The optional textbox accepts comma-, semicolon- or line-separated names.
-    const manualNames = String(manualFeaturedText || "")
-      .split(/[,;\n]+/)
-      .flatMap(name => splitArtistCredits(name));
-    const creditNames = [...new Set([
-      ...splitArtistCredits(artist),
-      ...manualNames
-    ].map(name => name.trim()).filter(Boolean))];
-    const knownNames = new Set(profiles.map(profile =>
-      String(profile.artist_name || "").trim().toLocaleLowerCase()
-    ));
-    const missingNames = creditNames.filter(name => !knownNames.has(name.toLocaleLowerCase()));
-
-    if (missingNames.length) {
-      const { error: profileError } = await db.from("artist_profiles").upsert(
-        missingNames.map(artist_name => ({ artist_name, active: true })),
-        { onConflict: "artist_name" }
-      );
-      if (profileError) throw profileError;
-      featuredArtistProfiles = null;
-      profiles = await getFeaturedArtistProfiles();
-    }
-
-    const creditKeys = new Set(creditNames.map(name => name.toLocaleLowerCase()));
-    const detected = profiles
-      .filter(profile => creditKeys.has(String(profile.artist_name || "").trim().toLocaleLowerCase()))
-      .map(profile => Number(profile.id))
-      .filter(Number.isFinite);
-    const ids = [...new Set([...selected, ...detected])];
-    if (!ids.length) return 0;
-    const rows = ids.map(artist_profile_id => ({ artist_profile_id, song_id: songId }));
-    const { error } = await db.from("artist_profile_songs")
-      .upsert(rows, { onConflict: "artist_profile_id,song_id", ignoreDuplicates: true });
-    if (error) throw error;
-    return ids.length;
-  }
-
-  async function checkSession() {
-    const { data: { session } } = await db.auth.getSession();
-
-    if (session) {
-      const { data: allowed, error } = await db.rpc("is_lousic_admin");
-
-      if (error || !allowed) {
-        await db.auth.signOut();
-        $("login-panel").hidden = false;
-        $("dashboard").hidden = true;
-        $("login-form").hidden = false;
-        $("admin-otp-panel").hidden = true;
-        say("login-message", "This account is not authorised as an administrator.", true);
+      const { error } = await db.auth.signInWithPassword({
+        email: $("email").value.trim(),
+        password: $("password").value
+      });
+      if (error) {
+        say("login-message", error.message, true);
+        hideAdminLoading();
         return;
       }
-
-      $("login-panel").hidden = true;
-      $("dashboard").hidden = false;
-
-      await Promise.all([
-        loadManage(),
-        loadAnalytics(),
-        loadVerifiedArtists(),
-        loadFeaturedArtistOptions()
-      ]);
-    } else {
-      $("login-panel").hidden = false;
-      $("dashboard").hidden = true;
-      $("login-form").hidden = false;
-      $("admin-otp-panel").hidden = true;
+      await checkSession();
+    } catch (error) {
+      say("login-message", error.message || "Sign-in failed. Please try again.", true);
+      hideAdminLoading();
+    } finally {
+      submit.disabled = false;
     }
-  }
-
-  $("login-form").addEventListener("submit", async e => {
-    e.preventDefault();
-    say("login-message", "Signing in…");
-
-    const { error } = await db.auth.signInWithPassword({
-      email: $("email").value.trim(),
-      password: $("password").value
-    });
-
-    if (error) {
-      say("login-message", error.message, true);
-      return;
-    }
-
-    await checkSession();
   });
 
   let adminOtpUserId = null;
