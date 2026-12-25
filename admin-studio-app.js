@@ -133,6 +133,7 @@
     const legacy=document.getElementById("featured-artists-text");
     if(legacy){
       legacy.hidden=true;
+      const legacyLabel=legacy.closest("label");if(legacyLabel)legacyLabel.hidden=true;
       const field=legacy.closest(".featured-artist-field");
       const entry=document.createElement("div");entry.className="featured-entry";
       entry.innerHTML='<label class="featured-entry-label">Featured artist name<input type="text" maxlength="100" placeholder="Enter one artist name" autocomplete="off"></label><button type="button" class="button button-outline featured-add">Add artist</button><div class="featured-chips" aria-live="polite"></div><small class="muted">Each name is added separately. Select existing artist profiles below when available.</small>';
