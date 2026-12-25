@@ -142,70 +142,67 @@
     return ids.length;
   }
 
+  let sessionCheckPromise = null;
   async function checkSession() {
-    const { data: { session } } = await db.auth.getSession();
-
-    if (session) {
-      const { data: allowed, error } = await db.rpc("is_lousic_admin");
-
-      if (error || !allowed) {
-        await db.auth.signOut();
+    if (sessionCheckPromise) return sessionCheckPromise;
+    sessionCheckPromise = (async () => {
+      const { data: { session } } = await db.auth.getSession();
+      if (session) {
+        const { data: allowed, error } = await db.rpc("is_lousic_admin");
+        if (error || !allowed) {
+          await db.auth.signOut();
+          $("login-panel").hidden = false;
+          $("dashboard").hidden = true;
+          $("login-form").hidden = false;
+          $("admin-otp-panel").hidden = true;
+          say("login-message", "This account is not authorised as an administrator.", true);
+          return;
+        }
+        $("login-panel").hidden = true;
+        $("dashboard").hidden = false;
+        Promise.allSettled([loadManage(),loadAnalytics(),loadVerifiedArtists(),loadFeaturedArtistOptions()]).then(results => {
+          const failed = results.filter(x => x.status === "rejected");
+          if (failed.length) {
+            console.error("Some admin panels did not finish loading:", failed);
+            say("login-message", "Studio is open, but some panels could not load. You can still use the other sections.", true);
+          }
+        });
+      } else {
         $("login-panel").hidden = false;
         $("dashboard").hidden = true;
         $("login-form").hidden = false;
         $("admin-otp-panel").hidden = true;
-        say("login-message", "This account is not authorised as an administrator.", true);
-        return;
       }
-
-      $("login-panel").hidden = true;
-      $("dashboard").hidden = false;
-
-      // Do not keep the sign-in screen covered while secondary dashboard queries run.
-      Promise.allSettled([
-        loadManage(),
-        loadAnalytics(),
-        loadVerifiedArtists(),
-        loadFeaturedArtistOptions()
-      ]).then(panelLoads => {
-        const failedPanels = panelLoads.filter(result => result.status === "rejected");
-        if (failedPanels.length) {
-          console.error("Some admin panels did not finish loading:", failedPanels);
-          say("login-message", "Studio is open, but some panels could not load. You can still use the other sections.", true);
-        }
-      });
-    } else {
-      $("login-panel").hidden = false;
-      $("dashboard").hidden = true;
-      $("login-form").hidden = false;
-      $("admin-otp-panel").hidden = true;
-    }
+    })();
+    try { return await sessionCheckPromise; } finally { sessionCheckPromise = null; }
   }
 
   $("login-form").addEventListener("submit", async e => {
     e.preventDefault();
-    showAdminLoading("Signing in securely…");
-    say("login-message", "Signing in…");
-
-    const { error } = await db.auth.signInWithPassword({
-      email: $("email").value.trim(),
-      password: $("password").value
-    });
-
-    if (error) {
-      say("login-message", error.message, true);
-      hideAdminLoading();
-      return;
-    }
-
-    showAdminLoading("Loading your music and Studio tools…");
+    const button = $("login-form").querySelector('button[type="submit"]');
+    if (button?.disabled) return;
+    if (button) button.disabled = true;
+    showAdminLoading("Checking your administrator session…");
+    say("login-message", "Checking sign-in…");
     try {
+      const current = await db.auth.getSession();
+      if (current.error) throw current.error;
+      if (!current.data?.session) {
+        const { error } = await db.auth.signInWithPassword({
+          email: $("email").value.trim(),
+          password: $("password").value
+        });
+        if (error) throw error;
+      }
+      showAdminLoading("Verifying administrator access…");
       await checkSession();
-    } catch (loadError) {
-      console.error("Admin session setup failed:", loadError);
-      say("login-message", "You are signed in, but the Studio could not finish loading. Please refresh the page.", true);
+      if (!$("dashboard").hidden) say("login-message", "Studio ready.");
+    } catch (error) {
+      console.error("Admin sign-in failed:", error);
+      say("login-message", error.message || "Sign-in failed. Please try again.", true);
     } finally {
       hideAdminLoading();
+      if (button) button.disabled = false;
     }
   });
 
