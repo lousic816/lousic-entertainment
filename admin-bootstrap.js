@@ -9,7 +9,7 @@ try {
     sdk.onerror = () => reject(new Error("Appwrite SDK download failed"));
     document.head.appendChild(sdk);
   });
-  await import("./appwrite-bridge.js?v=6");
+  await import("./appwrite-bridge.js?v=8");
 } catch (error) {
   console.error("Lousic admin startup error:", error);
   const message = document.getElementById("login-message");
