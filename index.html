@@ -6,7 +6,7 @@
 <title>Lousic Entertainment — Your sound, your world</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="lousic-rebuild.css?v=3">
+<link rel="stylesheet" href="lousic-rebuild.css?v=4">
 <link rel="stylesheet" href="full-player.css?v=1">
 <script src="https://sdk.appwrite.io/web/30.1.0/sdk.min.js"></script><script src="config.js"></script><script src="appwrite-bridge.js?v=7"></script>
 <script defer src="lousic-rebuild.js?v=9"></script>
@@ -24,6 +24,13 @@
 <section class="view" id="view-artists"><div class="page-heading"><span class="eyebrow">MEET THE CREATORS</span><h1>Artists</h1></div><div class="card-grid" id="artists-grid"><div class="empty-state">Artist profiles will appear here as they are published.</div></div></section>
 <section class="view" id="view-charts"><div class="page-heading"><span class="eyebrow">THE LOUSIC COUNTDOWN</span><h1>Top tracks</h1><p>The songs making noise right now.</p></div><div class="track-list" id="charts-list"></div></section>
 <section class="view" id="view-artist"><button class="back-link" data-view="home">← Back</button><div id="artist-detail"></div></section><section class="view" id="view-album"><button class="back-link" data-view="home">← Back</button><div id="album-detail"></div></section>
+<section class="social-follow" aria-label="Follow Lousic Entertainment">
+<div><span class="eyebrow">STAY CONNECTED</span><h2>Follow Lousic</h2><p>New music, updates and everything happening at Lousic Entertainment.</p></div>
+<div class="social-follow-links">
+<a href="https://youtube.com/@lousic816?si=1Z3MaPpmMTsK9HBC" target="_blank" rel="noopener noreferrer" aria-label="Lousic on YouTube"><span class="social-icon">▶</span><span>YouTube</span><span class="social-arrow">↗</span></a>
+<a href="https://www.facebook.com/share/1Jj4nYbdRb/" target="_blank" rel="noopener noreferrer" aria-label="Lousic on Facebook"><span class="social-icon">f</span><span>Facebook</span><span class="social-arrow">↗</span></a>
+<a href="https://www.instagram.com/lousic.entertainment816?gwpx=eTc1ZnlmeXB1Y3Jw" target="_blank" rel="noopener noreferrer" aria-label="Lousic on Instagram"><span class="social-icon">◎</span><span>Instagram</span><span class="social-arrow">↗</span></a>
+</div></section>
 </div></main></div>
 <nav class="mobile-nav"><a href="#home" data-view="home" class="active">⌂<small>Home</small></a><a href="#search" data-view="search">⌕<small>Search</small></a><a href="#library" data-view="library">▤<small>Library</small></a></nav>
 <footer class="player" id="player"><div class="now-playing"><div class="mini-cover" id="player-cover">L</div><div class="now-meta"><b id="player-title">Choose a track</b><span id="player-artist">Your next favourite is waiting</span></div><button class="like-button" id="player-like" aria-label="Like song">♡</button></div><div class="player-center"><div class="player-controls"><button id="player-prev" aria-label="Previous track">↶</button><button class="play-button" id="player-toggle" aria-label="Play">▶</button><button id="player-next" aria-label="Next track">↷</button></div><div class="progress-row"><span id="current-time">0:00</span><input id="progress" type="range" min="0" max="100" value="0"><span id="duration">0:00</span></div></div><div class="player-extra"><button id="queue-toggle" title="Queue">☷</button><button id="share-track" title="Share">↗</button></div><audio id="audio" preload="metadata"></audio></footer>
