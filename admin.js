@@ -49,6 +49,17 @@
     cfg.appwriteProjectId
   );
 
+  const loadingCss=document.createElement("style");
+  loadingCss.textContent="#lousic-admin-loading{position:fixed;inset:0;z-index:99999;display:none;place-items:center;background:radial-gradient(ellipse at 50% 25%,#123d70,#06152b 72%);color:#f4f8ff}#lousic-admin-loading.visible{display:grid}#lousic-admin-loading .card{padding:28px 34px;text-align:center;border:1px solid #28517b;border-radius:20px;background:#0a2039}#lousic-admin-loading .spinner{width:46px;height:46px;margin:0 auto 16px;border:3px solid #244b73;border-top-color:#80bdff;border-radius:50%;animation:lousic-spin .8s linear infinite}@keyframes lousic-spin{to{transform:rotate(360deg)}}";
+  document.head.appendChild(loadingCss);
+  const loadingLayer=document.createElement("div");
+  loadingLayer.id="lousic-admin-loading";
+  loadingLayer.innerHTML='<div class="card"><div class="spinner"></div><strong>Preparing your Studio</strong><p id="lousic-admin-loading-copy">Signing in securely…</p></div>';
+  document.body.appendChild(loadingLayer);
+  const showAdminLoading=message=>{document.getElementById("lousic-admin-loading-copy").textContent=message;loadingLayer.classList.add("visible");};
+  const hideAdminLoading=()=>loadingLayer.classList.remove("visible");
+
+
   const mediaUrl = path => path
     ? db.storage.from("media").getPublicUrl(path).data.publicUrl
     : null;
@@ -166,6 +177,7 @@
 
   $("login-form").addEventListener("submit", async e => {
     e.preventDefault();
+    showAdminLoading("Signing in securely…");
     say("login-message", "Signing in…");
 
     const { error } = await db.auth.signInWithPassword({
@@ -175,10 +187,14 @@
 
     if (error) {
       say("login-message", error.message, true);
+      hideAdminLoading();
       return;
     }
 
+    showAdminLoading("Loading your music and Studio tools…");
     await checkSession();
+    await new Promise(resolve => setTimeout(resolve, 450));
+    hideAdminLoading();
   });
 
   let adminOtpUserId = null;
