@@ -44,16 +44,30 @@
   });
 
   const links=[...nav.querySelectorAll('a[href^="#"]')];
+  const activateWorkspace=(target,activeLink)=>{
+    if(!target)return;
+    const page=[...content.children].find(child=>child===target||child.contains(target));
+    if(page) [...content.children].forEach(child=>{child.hidden=child!==page;});
+    links.forEach(item=>item.classList.toggle("active",item===activeLink));
+    target.scrollIntoView({behavior:"smooth",block:"start"});
+    sidebar.classList.remove("studio-sidebar-open");
+    if(toggle){toggle.setAttribute("aria-expanded","false");toggle.querySelector("span").textContent="Open workspace navigation";}
+  };
   links.forEach(link=>{
     const target=document.getElementById(decodeURIComponent(link.getAttribute("href").slice(1)));
     if(!target)return;
     link.addEventListener("click",event=>{
       event.preventDefault();
-      target.scrollIntoView({behavior:"smooth",block:"start"});
-      links.forEach(item=>item.classList.toggle("active",item===link));
-      sidebar.classList.remove("studio-sidebar-open");
-      if(toggle){toggle.setAttribute("aria-expanded","false");toggle.querySelector("span").textContent="Open workspace navigation";}
+      const workspace=target.id==="manage-list"?(target.closest(".admin-panel")||target):target;
+      activateWorkspace(workspace,link);
     });
+  });
+  const overviewLink=links.find(link=>link.getAttribute("href")==="#analytics-panel");
+  activateWorkspace(document.getElementById("analytics-panel"),overviewLink);
+  document.addEventListener("click",event=>{
+    if(event.target.closest(".edit-btn")){
+      window.setTimeout(()=>activateWorkspace(document.getElementById("edit-song-panel"),null),0);
+    }
   });
   if(toggle){
     toggle.classList.add("studio-mobile-sections-toggle");
