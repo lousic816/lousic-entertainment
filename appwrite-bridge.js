@@ -259,32 +259,63 @@ class QueryBuilder {
 const toUser = user => user ? ({...user,id:user.$id,user_metadata:user.prefs||{}}) : null;
 const authListeners = new Set();
 async function currentSession() {
+  // account.get() is the authoritative session check. Do not report "signed out"
+  // merely because the optional session metadata request fails or is delayed.
+  let user;
+  try { user = await account.get(); }
+  catch { return null; }
+  let expiresAt = null;
   try {
-    const [user,session] = await Promise.all([account.get(),account.getSession({sessionId:"current"})]);
-    return {user:toUser(user),access_token:"appwrite-session",token_type:"Bearer",expires_at:session.expire};
-  } catch { return null; }
+    const session = await account.getSession({sessionId:"current"});
+    expiresAt = session?.expire || null;
+  } catch (error) {
+    console.warn("Appwrite session metadata unavailable; account session is still active.", error);
+  }
+  return {user:toUser(user),access_token:"appwrite-session",token_type:"Bearer",expires_at:expiresAt};
 }
 async function notify(event) {
   const session = await currentSession();
   for (const fn of authListeners) { try { fn(event,session); } catch {} }
 }
+// Serialize session-changing operations. Appwrite permits only one current
+// browser session; overlapping clicks/auth listeners can otherwise race and
+// produce "Creation of a session is prohibited when a session is active."
+let authMutationQueue = Promise.resolve();
+function withAuthMutation(task) {
+  const result = authMutationQueue.then(task, task);
+  authMutationQueue = result.catch(() => {});
+  return result;
+}
 const auth = {
   async getSession(){ const session=await currentSession(); return {data:{session},error:null}; },
   async getUser(){ try { return {data:{user:toUser(await account.get())},error:null}; } catch(error) { return {data:{user:null},error}; } },
   async signInWithPassword({email,password}) {
-    try {
-      const active = await currentSession();
-      if (active) {
-        if (String(active.user?.email || "").toLowerCase() === String(email || "").trim().toLowerCase()) {
-          return {data:{session:active,user:active.user},error:null};
+    return withAuthMutation(async () => {
+      try {
+        const active = await currentSession();
+        if (active) {
+          if (String(active.user?.email || "").toLowerCase() === String(email || "").trim().toLowerCase()) {
+            return {data:{session:active,user:active.user},error:null};
+          }
+          return {data:{session:null,user:null},error:new Error("Another account is already signed in on this browser. Sign out first, then try again.")};
         }
-        return {data:{session:null,user:null},error:new Error("A different listener account is already signed in on this browser. Sign out of that account first, then sign in again.")};
-      }
-      await account.createEmailPasswordSession({email,password});
-      const session=await currentSession();
-      await notify("SIGNED_IN");
-      return {data:{session,user:session?.user||null},error:null};
-    } catch(error){ return {data:{session:null,user:null},error}; }
+        try {
+          await account.createEmailPasswordSession({email,password});
+        } catch (createError) {
+          // A concurrent sign-in may have completed between the session check
+          // and Appwrite's create call. Accept it only if it is the same account.
+          const racedSession = await currentSession();
+          if (racedSession && String(racedSession.user?.email || "").toLowerCase() === String(email || "").trim().toLowerCase()) {
+            return {data:{session:racedSession,user:racedSession.user},error:null};
+          }
+          throw createError;
+        }
+        const session=await currentSession();
+        if (!session) throw new Error("Appwrite accepted the sign-in but did not return an active session. Refresh and try again.");
+        await notify("SIGNED_IN");
+        return {data:{session,user:session.user||null},error:null};
+      } catch(error){ return {data:{session:null,user:null},error}; }
+    });
   },
   async signInWithOtp({email}) {
     try { const token=await account.createEmailToken({userId:ID.unique(),email}); return {data:{userId:token.userId,tokenId:token.$id},error:null}; }
@@ -318,7 +349,7 @@ const auth = {
       return {data:{user:toUser(user),session},error:null};
     } catch(error){ return {data:{user:null,session:null},error}; }
   },
-  async signOut(){ try { await account.deleteSession({sessionId:"current"}); await notify("SIGNED_OUT"); return {error:null}; } catch(error){ return {error}; } },
+  async signOut(){ return withAuthMutation(async () => { try { await account.deleteSession({sessionId:"current"}); await notify("SIGNED_OUT"); return {error:null}; } catch(error){ if (error?.code === 401 || error?.type === "user_unauthorized") return {error:null}; return {error}; } }); },
   onAuthStateChange(fn){ authListeners.add(fn); currentSession().then(session=>fn("INITIAL_SESSION",session)); return {data:{subscription:{unsubscribe:()=>authListeners.delete(fn)}}}; },
   async updateUser(input={}) {
     try {
