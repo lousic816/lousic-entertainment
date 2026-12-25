@@ -161,17 +161,19 @@
       $("login-panel").hidden = true;
       $("dashboard").hidden = false;
 
-      const panelLoads = await Promise.allSettled([
+      // Do not keep the sign-in screen covered while secondary dashboard queries run.
+      Promise.allSettled([
         loadManage(),
         loadAnalytics(),
         loadVerifiedArtists(),
         loadFeaturedArtistOptions()
-      ]);
-      const failedPanels = panelLoads.filter(result => result.status === "rejected");
-      if (failedPanels.length) {
-        console.error("Some admin panels did not finish loading:", failedPanels);
-        say("login-message", "Studio is open, but some panels could not load. You can still use the other sections; refresh those panels when ready.", true);
-      }
+      ]).then(panelLoads => {
+        const failedPanels = panelLoads.filter(result => result.status === "rejected");
+        if (failedPanels.length) {
+          console.error("Some admin panels did not finish loading:", failedPanels);
+          say("login-message", "Studio is open, but some panels could not load. You can still use the other sections.", true);
+        }
+      });
     } else {
       $("login-panel").hidden = false;
       $("dashboard").hidden = true;
@@ -507,30 +509,33 @@
       if (!savedSong?.id) throw new Error("The database did not return a song ID. Check the Published songs list before trying again.");
       inserted = true;
 
-      let notice = payload.scheduled_publish_at
+      const notice = payload.scheduled_publish_at
         ? "Song uploaded and scheduled successfully."
         : "Song uploaded and published successfully.";
-      try {
-        const linkedCount = await saveFeaturedArtistLinks(savedSong.id, payload.title, payload.artist, $("featured-artists-text")?.value || "");
-        if (linkedCount) notice += " Linked to " + linkedCount + " featured artist profile(s).";
-      } catch (linkError) {
-        console.error("Featured artist linking failed:", linkError);
-        notice += " The song is saved, but featured artist links need attention: " + (linkError.message || "linking failed.");
-      }
 
       form.reset();
-      say("song-message", "✓ " + notice);
-      button.textContent = "Published ✓";
+      say("song-message", "✓ " + notice + " Finishing artist credits and refreshing your dashboard…");
+      button.textContent = "Publish another song";
 
-      // The database save is complete: return control immediately. Refresh secondary
-      // panels in the background so a slow analytics query cannot hold the upload button.
+      // Once Appwrite confirms the song record, release the form immediately.
+      // Artist linking and dashboard refreshes are follow-up tasks, not part of saving.
       busy = false;
       button.disabled = false;
-      button.textContent = "Publish another song";
       window.dispatchEvent(new CustomEvent("lousic:song-saved", { detail: { id: savedSong.id } }));
-      Promise.allSettled([loadManage(), loadAnalytics()]).then(results => {
-        results.filter(result => result.status === "rejected")
-          .forEach(result => console.warn("Song saved; a secondary panel refresh failed:", result.reason));
+      Promise.allSettled([
+        saveFeaturedArtistLinks(savedSong.id, payload.title, payload.artist, $("featured-artists-text")?.value || ""),
+        loadManage(),
+        loadAnalytics()
+      ]).then(results => {
+        const creditResult = results[0];
+        if (creditResult.status === "rejected") {
+          console.warn("Song saved; featured artist linking failed:", creditResult.reason);
+          say("song-message", "✓ " + notice + " Artist links need attention: " + (creditResult.reason?.message || "linking failed."));
+        } else if (creditResult.value) {
+          say("song-message", "✓ " + notice + " Linked " + creditResult.value + " artist profile(s).");
+        }
+        results.slice(1).filter(result => result.status === "rejected")
+          .forEach(result => console.warn("Song saved; dashboard refresh failed:", result.reason));
       });
     } catch (err) {
       if (!inserted && (audioPath || coverPath)) {
