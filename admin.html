@@ -163,14 +163,34 @@
         <h2>Upload music</h2>
         <form id="song-form" class="form-stack">
           <label>Song title<input id="song-title" required maxlength="100"></label>
-          <label>Artist<input id="song-artist" required maxlength="100"></label>
-          <div class="featured-artist-field">
-            <span class="form-label">Featured artists</span>
-            <p class="muted">Type featured artist names below, separated by commas. You can also use X, FT or FEAT in the artist credit.</p>
-            <label>Featured artist names
-              <textarea id="featured-artists-text" rows="2" maxlength="300" placeholder="e.g. Em El, Crispy Malawi, Krazie G"></textarea>
-            </label>
-
+          <div class="artist-credits-field">
+            <div class="artist-credit-block primary-artist-block">
+              <span class="form-label">Primary artist</span>
+              <p class="muted">Enter the main performing artist. This is the first artist shown on the release.</p>
+              <input id="song-artist" required maxlength="100" placeholder="Primary artist name">
+            </div>
+            <div class="artist-credit-block">
+              <span class="form-label">Secondary artists</span>
+              <p class="muted">Add another main artist only if this is a joint release.</p>
+              <div class="credit-entry-row"><input data-credit-input="secondary" maxlength="100" placeholder="Secondary artist name"><button type="button" class="button button-outline" data-credit-add="secondary">Add artist</button></div>
+              <div class="credit-chips" data-credit-list="secondary"></div>
+            </div>
+            <div class="artist-credit-block">
+              <span class="form-label">Featured artists</span>
+              <p class="muted">Add each guest artist separately. No comma-separated names or artist picker.</p>
+              <div class="credit-entry-row"><input data-credit-input="featured" maxlength="100" placeholder="Featured artist name"><button type="button" class="button button-outline" data-credit-add="featured">Add artist</button></div>
+              <div class="credit-chips" data-credit-list="featured"></div>
+            </div>
+            <div class="credit-grid">
+              <label>Producer<input data-credit-single="producer" maxlength="160" placeholder="Producer name"></label>
+              <label>Songwriter<input data-credit-single="songwriter" maxlength="160" placeholder="Songwriter name"></label>
+              <label>Composer<input data-credit-single="composer" maxlength="160" placeholder="Composer name"></label>
+              <label>Music publisher<input data-credit-single="publisher" maxlength="160" placeholder="Publisher name"></label>
+              <label>Record label<input data-credit-single="label" maxlength="160" placeholder="Label name"></label>
+              <label>Copyright owner (C)<input data-credit-single="copyright_c" maxlength="160" placeholder="Name or company"></label>
+              <label>Phonogram owner (P)<input data-credit-single="copyright_p" maxlength="160" placeholder="Name or company"></label>
+            </div>
+            <textarea id="featured-artists-text" hidden aria-hidden="true"></textarea>
           </div>
           <label>Music genre
             <select id="song-genre">
