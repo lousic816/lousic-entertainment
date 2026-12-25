@@ -237,12 +237,36 @@
     say("login-message", "");
   });
 
-  $("logout-btn").addEventListener("click", async () => {
-    await db.auth.signOut();
+  let adminExitStarted = false;
+  async function signOutAdmin() {
+    if (adminExitStarted) return;
+    adminExitStarted = true;
+    try { await db.auth.signOut(); }
+    catch (error) { console.warn("Admin sign-out:", error); }
     $("dashboard").hidden = true;
     $("login-panel").hidden = false;
     $("login-form").hidden = false;
     $("admin-otp-panel").hidden = true;
+  }
+
+  $("logout-btn").addEventListener("click", signOutAdmin);
+
+  // Leaving the admin page through its public-site link signs out before navigation.
+  document.querySelectorAll('a[href="index.html"], a[href="./index.html"]').forEach(link => {
+    link.addEventListener("click", async event => {
+      event.preventDefault();
+      const destination = link.href;
+      await signOutAdmin();
+      window.location.assign(destination);
+    });
+  });
+
+  // Best-effort cleanup if the tab/window is closed or navigated away directly.
+  window.addEventListener("pagehide", () => {
+    if (!adminExitStarted) {
+      adminExitStarted = true;
+      db.auth.signOut().catch(error => console.warn("Admin exit sign-out:", error));
+    }
   });
 
   $("admin-password-form").addEventListener("submit", async e => {
