@@ -210,6 +210,9 @@
         roleWrap.querySelectorAll("[data-credit-single]").forEach(input=>input.value="");
         refreshPrimary();syncFeatured();
       });
+      // Remove the legacy artist-profile checkbox picker completely. It is
+      // replaced by the individual secondary/featured artist entry controls.
+      field.querySelectorAll(".featured-artist-picker-details, #featured-artists-picker").forEach(node=>node.remove());
       if(oldPicker)oldPicker.remove();
       window.lousicCollectReleaseCredits=()=>{
         const single={};
