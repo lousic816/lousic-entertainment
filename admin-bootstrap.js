@@ -23,9 +23,9 @@ try {
 const scripts = [
   "admin.js?v=3","admin-pages.js?v=4","admin-community.js?v=3.1","admin-features.js?v=2",
   "admin-platform-upgrades.js","admin-performance-insights.js","admin-content-manager.js?v=20261221-appwrite",
-  "admin-albums.js?v=2","admin-release-subscribers.js","admin-theme.js",
+  "admin-albums.js?v=3","admin-release-subscribers.js","admin-theme.js",
   "admin-command-center.js?v=3","problem-reports.js","admin-search.js","admin-organization.js",
-  "pwa-install.js","mobile-navigation.js?v=2","admin-studio-app.js?v=2"
+  "pwa-install.js","mobile-navigation.js?v=2","admin-studio-app.js?v=3"
 ];
 for (const src of scripts) {
   await new Promise((resolve, reject) => {
