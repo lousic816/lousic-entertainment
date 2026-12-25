@@ -72,3 +72,72 @@ body.admin-body{background:radial-gradient(ellipse at 80% 0%,#123a68 0%,transpar
 /* Prevent the legacy dashboard from flashing before the Studio shell is mounted. */
 #dashboard:not([data-studio-built="2"]){visibility:hidden!important;}
 #dashboard[data-studio-built="2"]{visibility:visible!important;}
+
+
+/* Lousic Studio sign-in — independent from the authenticated dashboard */
+.admin-body #login-panel.admin-auth-panel{
+  display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);
+  gap:0;align-items:stretch;width:min(900px,100% - 32px);max-width:900px;
+  margin:clamp(28px,7vh,76px) auto 60px;padding:0;overflow:hidden;
+  border:1px solid #28517b;border-radius:24px;
+  background:#0a1d34!important;color:#f3f8ff!important;
+  box-shadow:0 28px 80px #02091499!important
+}
+.admin-body #login-panel .admin-auth-visual{
+  position:relative;display:flex;flex-direction:column;justify-content:flex-end;
+  min-height:530px;padding:34px;overflow:hidden;
+  background:radial-gradient(ellipse at 55% 28%,#287bd0 0%,transparent 42%),linear-gradient(150deg,#123f70,#07182d 78%)
+}
+.admin-body #login-panel .admin-auth-visual:before,
+.admin-body #login-panel .admin-auth-visual:after{
+  content:"";position:absolute;border:1px solid #80bfff33;border-radius:50%;
+  width:360px;height:360px;top:34px;left:50%;transform:translateX(-50%)
+}
+.admin-body #login-panel .admin-auth-visual:after{width:270px;height:270px;top:79px}
+.admin-body #login-panel .auth-lamp{position:absolute;top:105px;left:50%;width:170px;height:170px;transform:translateX(-50%);border-radius:50%;background:radial-gradient(circle,#8fcaff55 0%,#3b91ed22 40%,transparent 70%);display:grid;place-items:center}
+.admin-body #login-panel .auth-lamp i{display:block;width:76px;height:76px;border:2px solid #b9ddff;border-radius:22px;transform:rotate(45deg);box-shadow:0 0 45px #56aaff88}
+.admin-body #login-panel .auth-lamp b,.admin-body #login-panel .auth-lamp em{position:absolute;width:42px;height:42px;border:2px solid #7dbaff;border-radius:50%}
+.admin-body #login-panel .auth-lamp em{width:12px;height:12px;background:#d9efff;border:0;box-shadow:0 0 22px #8bcaff}
+.admin-body #login-panel .auth-code{position:relative;z-index:1;padding:22px;border:1px solid #ffffff25;border-radius:17px;background:#06172dbb;backdrop-filter:blur(10px)}
+.admin-body #login-panel .auth-code span{color:#8fc4ff;font-size:9px;font-weight:850;letter-spacing:.18em}
+.admin-body #login-panel .auth-code strong{display:block;margin:12px 0 5px;color:#fff;font-size:clamp(26px,3vw,36px);letter-spacing:-.05em}
+.admin-body #login-panel .auth-code small{color:#a8c5e4;font-size:10px;letter-spacing:.13em}
+.admin-body #login-panel .auth-code-lines{display:flex;gap:6px;margin-top:22px}
+.admin-body #login-panel .auth-code-lines i{height:4px;flex:1;border-radius:9px;background:#2d80d3}
+.admin-body #login-panel .auth-code-lines i:nth-child(2){background:#66b4ff}
+.admin-body #login-panel .auth-code-lines i:nth-child(3){background:#1d5790}
+.admin-body #login-panel>.eyebrow,
+.admin-body #login-panel>h1,
+.admin-body #login-panel>p,
+.admin-body #login-panel>#login-form,
+.admin-body #login-panel>#admin-otp-panel,
+.admin-body #login-panel>.small-link{grid-column:2;margin-left:clamp(22px,4vw,44px);margin-right:clamp(22px,4vw,44px)}
+.admin-body #login-panel>.eyebrow{margin-top:48px;margin-bottom:8px;color:#8fc4ff;font-size:10px;font-weight:850;letter-spacing:.18em}
+.admin-body #login-panel>h1{margin-top:0;margin-bottom:8px;color:#fff;font-size:clamp(28px,3vw,38px);letter-spacing:-.045em}
+.admin-body #login-panel>p.muted{margin-top:0;margin-bottom:24px;color:#a5bad2;font-size:13px;line-height:1.6}
+.admin-body #login-panel .form-stack{gap:16px}
+.admin-body #login-panel .form-stack label{color:#dceaff;font-size:12px;font-weight:700}
+.admin-body #login-panel .form-stack input{width:100%;min-height:49px;margin-top:8px;padding:0 14px;border:1px solid #315779!important;border-radius:11px!important;background:#06172b!important;color:#fff!important}
+.admin-body #login-panel .form-stack input:focus{outline:2px solid #4d9df2;outline-offset:2px}
+.admin-body #login-panel .form-stack button{width:100%;min-height:48px;border-radius:11px}
+.admin-body #login-panel .form-stack button[type=submit]{background:linear-gradient(110deg,#75baff,#287be0)!important;color:#06172b!important;font-weight:850}
+.admin-body #login-panel .form-stack button:not([type=submit]){border:1px solid #315779;background:#102b49;color:#d9eaff}
+.admin-body #login-panel #login-message{grid-column:2;margin-top:12px;margin-bottom:0;min-height:20px}
+.admin-body #login-panel>.small-link{margin-top:18px;margin-bottom:40px;color:#8fc4ff}
+.admin-body #login-panel #admin-otp-panel[hidden]{display:none!important}
+@media(max-width:680px){
+ .admin-body #login-panel.admin-auth-panel{grid-template-columns:1fr;width:calc(100% - 24px);margin:20px auto 40px;border-radius:19px}
+ .admin-body #login-panel .admin-auth-visual{min-height:220px;padding:18px}
+ .admin-body #login-panel .auth-lamp{top:4px;width:130px;height:130px}
+ .admin-body #login-panel .auth-lamp i{width:54px;height:54px}
+ .admin-body #login-panel .admin-auth-visual:before{width:220px;height:220px;top:-35px}
+ .admin-body #login-panel .admin-auth-visual:after{width:165px;height:165px;top:-8px}
+ .admin-body #login-panel .auth-code{padding:13px}
+ .admin-body #login-panel .auth-code strong{font-size:23px;margin:5px 0}
+ .admin-body #login-panel .auth-code-lines{margin-top:10px}
+ .admin-body #login-panel>.eyebrow,.admin-body #login-panel>h1,.admin-body #login-panel>p,
+ .admin-body #login-panel>#login-form,.admin-body #login-panel>#admin-otp-panel,
+ .admin-body #login-panel>.small-link{grid-column:1;margin-left:20px;margin-right:20px}
+ .admin-body #login-panel>.eyebrow{margin-top:25px}
+ .admin-body #login-panel>.small-link{margin-bottom:26px}
+}
