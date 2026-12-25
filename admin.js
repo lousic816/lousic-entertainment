@@ -161,12 +161,17 @@
       $("login-panel").hidden = true;
       $("dashboard").hidden = false;
 
-      await Promise.all([
+      const panelLoads = await Promise.allSettled([
         loadManage(),
         loadAnalytics(),
         loadVerifiedArtists(),
         loadFeaturedArtistOptions()
       ]);
+      const failedPanels = panelLoads.filter(result => result.status === "rejected");
+      if (failedPanels.length) {
+        console.error("Some admin panels did not finish loading:", failedPanels);
+        say("login-message", "Studio is open, but some panels could not load. You can still use the other sections; refresh those panels when ready.", true);
+      }
     } else {
       $("login-panel").hidden = false;
       $("dashboard").hidden = true;
@@ -192,9 +197,14 @@
     }
 
     showAdminLoading("Loading your music and Studio tools…");
-    await checkSession();
-    await new Promise(resolve => setTimeout(resolve, 450));
-    hideAdminLoading();
+    try {
+      await checkSession();
+    } catch (loadError) {
+      console.error("Admin session setup failed:", loadError);
+      say("login-message", "You are signed in, but the Studio could not finish loading. Please refresh the page.", true);
+    } finally {
+      hideAdminLoading();
+    }
   });
 
   let adminOtpUserId = null;
@@ -512,10 +522,16 @@
       say("song-message", "✓ " + notice);
       button.textContent = "Published ✓";
 
-      // Refresh secondary panels independently. A refresh failure must not turn a saved upload into a false failure.
-      try { await loadManage(); } catch (refreshError) { console.warn("Song saved; manage list refresh failed:", refreshError); }
-      try { await loadAnalytics(); } catch (refreshError) { console.warn("Song saved; analytics refresh failed:", refreshError); }
+      // The database save is complete: return control immediately. Refresh secondary
+      // panels in the background so a slow analytics query cannot hold the upload button.
+      busy = false;
+      button.disabled = false;
+      button.textContent = "Publish another song";
       window.dispatchEvent(new CustomEvent("lousic:song-saved", { detail: { id: savedSong.id } }));
+      Promise.allSettled([loadManage(), loadAnalytics()]).then(results => {
+        results.filter(result => result.status === "rejected")
+          .forEach(result => console.warn("Song saved; a secondary panel refresh failed:", result.reason));
+      });
     } catch (err) {
       if (!inserted && (audioPath || coverPath)) {
         const paths = [audioPath, coverPath].filter(Boolean);
