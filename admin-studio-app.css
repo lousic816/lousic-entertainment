@@ -165,3 +165,16 @@ body.admin-body{background:radial-gradient(ellipse at 80% 0%,#123a68 0%,transpar
 @media(max-width:600px){.credit-grid{grid-template-columns:1fr}.credit-group{padding:13px}.credit-entry-row{align-items:stretch}.credit-entry-row button{padding-inline:13px}}
 /* Prevent the legacy featured-artist textarea from rendering as a white panel. */
 #song-form .featured-artist-field textarea#featured-artists-text{display:none!important}
+
+
+/* Hide the legacy artist checkbox picker even if another script recreates it. */
+#song-form .featured-artist-field .featured-artist-picker-details,
+#song-form .featured-artist-field #featured-artists-picker{display:none!important}
+#song-form .credit-workspace,
+#song-form .credit-workspace .credit-group,
+#song-form .credit-workspace .credit-grid{background:#0a1b31!important;color:#f3f8ff!important}
+#song-form .credit-workspace .credit-group-head b,
+#song-form .credit-workspace .credit-group-head small,
+#song-form .credit-workspace .credit-footnote{color:#f3f8ff!important}
+#song-form .credit-workspace input{background:#06172c!important;color:#fff!important;border-color:#315779!important}
+#song-form .credit-workspace input::placeholder{color:#91aaca!important;opacity:1}
