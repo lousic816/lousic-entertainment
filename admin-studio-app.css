@@ -1,0 +1,59 @@
+/* Lousic Studio — structural workspace redesign */
+.admin-body{background:#071426!important;color:#eef5ff!important}
+.admin-body .site-header{background:#081a31!important;border-bottom:1px solid #18385c!important}
+.admin-body .admin-wrap{width:min(1600px,100% - 32px);max-width:none;margin:22px auto 64px}
+.studio-dashboard{display:block}
+.studio-dashboard>.dashboard-top{display:flex;align-items:center;justify-content:space-between;gap:18px;padding:22px 26px;margin:0 0 18px;border:1px solid #1c3d63;border-radius:20px;background:linear-gradient(120deg,#102d50,#0a1c34 72%)}
+.studio-dashboard>.dashboard-top h1{font-size:clamp(25px,4vw,38px);letter-spacing:-.04em;margin:4px 0}
+.studio-dashboard .studio-layout{display:grid;grid-template-columns:250px minmax(0,1fr);gap:20px;align-items:start}
+.studio-sidebar{position:sticky;top:16px;min-width:0;padding:18px 12px;border:1px solid #1c3d63;border-radius:20px;background:#0a1c32;max-height:calc(100vh - 32px);overflow:auto}
+.studio-brand{display:flex;align-items:center;gap:11px;padding:5px 9px 20px;border-bottom:1px solid #1b3858;color:#fff;letter-spacing:.12em}
+.studio-brand-mark{display:grid;place-items:center;width:40px;height:40px;border-radius:13px;background:#1768d5;color:white;font-size:23px;font-weight:900}
+.studio-brand small{display:block;color:#8ebcff;font-size:10px;letter-spacing:.2em;margin-top:3px}
+.studio-side-label,.admin-side-nav .nav-caption{display:block;padding:18px 10px 8px;color:#7092b7;font-size:10px;font-weight:800;letter-spacing:.16em}
+.studio-sidebar .admin-side-nav{display:flex;flex-direction:column;gap:4px;margin:0;padding:0;border:0;background:transparent}
+.studio-sidebar .admin-side-nav a{display:flex;align-items:center;min-height:42px;padding:10px 12px;border-radius:11px;color:#b9cce2;text-decoration:none;font-size:13px;font-weight:650;transition:background .18s,color .18s}
+.studio-sidebar .admin-side-nav a:hover,.studio-sidebar .admin-side-nav a.active{background:#153b67;color:#fff}
+.studio-sidebar .admin-side-nav a.active{box-shadow:inset 3px 0 #48a0ff}
+.studio-main{min-width:0}
+.studio-content{display:grid;gap:18px;min-width:0}
+.studio-content>.admin-columns{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px;align-items:start}
+.studio-content .admin-panel{min-width:0;border:1px solid #1b3b5e!important;border-radius:18px!important;background:#0c2039!important;color:#eef5ff!important;box-shadow:0 12px 32px #020b1730}
+.studio-content .admin-panel .admin-panel{background:#102946!important}
+.studio-content .muted,.studio-content small.muted{color:#9cb2cb!important}
+.studio-section-heading{margin:0 0 16px;padding-bottom:12px;border-bottom:1px solid #1c3b5c;color:#8dbbfa;font-size:11px;font-weight:850;letter-spacing:.15em;text-transform:uppercase}
+.studio-content input,.studio-content textarea,.studio-content select{background:#07182c!important;border:1px solid #28486a!important;color:#f4f8ff!important;border-radius:10px!important;min-height:44px}
+.studio-content input:focus,.studio-content textarea:focus,.studio-content select:focus{outline:2px solid #398cf0;outline-offset:1px}
+.studio-content .button-primary{background:#176bd8!important;border-color:#398cf0!important;color:white!important}
+.studio-content .button-outline,.studio-content .button{border-radius:10px}
+.studio-content .message{display:block;min-height:22px;margin-top:12px;padding:8px 10px;border-radius:9px}
+.studio-content .message:not(:empty){background:#102d4b}
+.studio-content .message.error{background:#421f2b!important;color:#ffd6df!important}
+.studio-upload-status{font-weight:650}
+.studio-content .studio-uploading{opacity:.98}
+.studio-content button:disabled{opacity:.65;cursor:progress}
+.studio-content #manage-list,.studio-content #admin-albums-list{overflow-x:auto}
+.studio-content table{width:100%;border-collapse:collapse}
+.studio-mobile-sections-toggle{display:none}
+.studio-sidebar .studio-has-update:after{content:"NEW";margin-left:auto;color:#a9d0ff;font-size:9px}
+@media(max-width:900px){
+ .admin-body .admin-wrap{width:calc(100% - 20px);margin:12px auto 40px}
+ .studio-dashboard>.dashboard-top{padding:18px;border-radius:16px}
+ .studio-dashboard .studio-layout{grid-template-columns:1fr;gap:12px}
+ .studio-sidebar{position:static;max-height:none;padding:10px;border-radius:15px}
+ .studio-brand{padding:4px 7px 10px}
+ .studio-side-label{display:none}
+ .studio-sidebar .admin-side-nav{display:flex;flex-direction:row;overflow-x:auto;gap:6px;padding-top:8px}
+ .studio-sidebar .admin-side-nav .nav-caption{display:none}
+ .studio-sidebar .admin-side-nav a{flex:0 0 auto;min-height:38px;white-space:nowrap;padding:8px 11px;background:#102b49}
+ .studio-content>.admin-columns{grid-template-columns:1fr}
+ .studio-content .admin-panel{padding:16px!important}
+}
+@media(max-width:560px){
+ .studio-dashboard>.dashboard-top{align-items:flex-start;flex-direction:column}
+ .studio-dashboard>.dashboard-top #logout-btn{width:100%}
+ .studio-brand-mark{width:34px;height:34px}
+ .studio-sidebar .admin-side-nav a{font-size:12px}
+ .studio-content .form-stack{gap:12px}
+ .studio-content input[type=file]{max-width:100%;font-size:12px}
+}
