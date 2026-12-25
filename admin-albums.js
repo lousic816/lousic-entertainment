@@ -269,8 +269,8 @@
     const releaseDate = $("album-release-date").value || null;
     const coverFile = $("album-cover").files[0];
 
-    if (!title || !artist || !selectedFiles.length || !coverFile) {
-      say("Enter the project details, choose a cover and select your tracks.", true);
+    if (!title || !artist || !selectedFiles.length) {
+      say("Enter the project details and select your tracks.", true);
       return;
     }
 
@@ -293,8 +293,8 @@
       }
     }
 
-    if (!coverFile.type.startsWith("image/") ||
-        coverFile.size > 8 * 1024 * 1024) {
+    if (coverFile && (!coverFile.type.startsWith("image/") ||
+        coverFile.size > 8 * 1024 * 1024)) {
       say("Choose a valid cover image no larger than 8 MB.", true);
       return;
     }
@@ -319,11 +319,14 @@
     try {
       say("Creating your project…");
 
-      const coverPath =
-        `albums/${crypto.randomUUID()}-${safeName(coverFile.name)}`;
+      const coverPath = coverFile
+        ? `albums/${crypto.randomUUID()}-${safeName(coverFile.name)}`
+        : new URL("icons/lousic.svg", window.location.href).href;
 
-      await uploadFile(coverFile, coverPath);
-      uploadedPaths.push(coverPath);
+      if (coverFile) {
+        await uploadFile(coverFile, coverPath);
+        uploadedPaths.push(coverPath);
+      }
 
       const { data: album, error: albumError } = await db
         .from("albums")
