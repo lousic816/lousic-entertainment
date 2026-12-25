@@ -1,9 +1,8 @@
 (() => {
   "use strict";
   const dashboard = document.getElementById("dashboard");
-  if (!dashboard || dashboard.dataset.studioBuilt === "1") return;
-  dashboard.dataset.studioBuilt = "1";
-
+  if (!dashboard || dashboard.dataset.studioBuilt === "2") return;
+  dashboard.dataset.studioBuilt = "2";
   const topbar = dashboard.querySelector(":scope > .dashboard-top");
   const nav = dashboard.querySelector("#admin-sections-menu");
   const toggle = dashboard.querySelector(".admin-sections-toggle");
@@ -14,7 +13,7 @@
   layout.className = "studio-layout";
   const sidebar = document.createElement("aside");
   sidebar.className = "studio-sidebar";
-  sidebar.innerHTML = '<div class="studio-brand"><span class="studio-brand-mark">L</span><span><b>LOUSIC</b><small>STUDIO</small></span></div><div class="studio-side-label">WORKSPACE</div>';
+  sidebar.innerHTML = '<div class="studio-brand"><span class="studio-brand-mark">L</span><span><b>LOUSIC</b><small>ARTIST & RELEASE CONTROL</small></span></div><div class="studio-side-label">CONTROL ROOM</div>';
   const main = document.createElement("div");
   main.className = "studio-main";
   const content = document.createElement("div");
@@ -23,78 +22,141 @@
   main.appendChild(topbar);
   main.appendChild(content);
   layout.append(sidebar, main);
-
   const children = [...dashboard.children];
   dashboard.insertBefore(layout, toggle || null);
-  for (const node of children) {
-    if (node === topbar || node === nav || node === toggle || node === layout) continue;
-    content.appendChild(node);
-  }
-  if (toggle) {
-    toggle.classList.add("studio-mobile-sections-toggle");
-    toggle.addEventListener("click", () => {
-      const open = sidebar.classList.toggle("studio-sidebar-open");
-      toggle.setAttribute("aria-expanded", String(open));
-      toggle.querySelector("span").textContent = open ? "Close sections" : "Dashboard sections";
-    });
-  }
-
-  const links = [...nav.querySelectorAll('a[href^="#"]')];
-  links.forEach(link => {
-    const id = decodeURIComponent(link.getAttribute("href").slice(1));
-    const target = document.getElementById(id);
-    if (!target) return;
-    link.addEventListener("click", event => {
-      event.preventDefault();
-      target.scrollIntoView({ behavior: "smooth", block: "start" });
-      links.forEach(item => item.classList.toggle("active", item === link));
-      sidebar.classList.remove("studio-sidebar-open");
-      if (toggle) {
-        toggle.setAttribute("aria-expanded", "false");
-        toggle.querySelector("span").textContent = "Dashboard sections";
-      }
-    });
+  children.forEach(node => {
+    if (node !== topbar && node !== nav && node !== toggle && node !== layout) content.appendChild(node);
   });
-
-  const uploadForm = document.getElementById("song-form");
-  if (uploadForm) {
-    const message = document.getElementById("song-message");
-    if (message) {
-      message.setAttribute("aria-live", "polite");
-      message.classList.add("studio-upload-status");
-    }
-    uploadForm.addEventListener("submit", () => {
-      uploadForm.classList.add("studio-uploading");
-      if (message) message.textContent = "Preparing your release…";
-    });
-    uploadForm.addEventListener("reset", () => uploadForm.classList.remove("studio-uploading"));
-  }
 
   const sectionTitles = {
-    "analytics-panel":"Overview & analytics",
-    "song-upload-panel":"Upload music",
-    "albums-admin-panel":"Albums & EPs",
-    "submissions-panel":"Artist submissions",
-    "releases-panel":"Upcoming releases",
-    "verified-artists-panel":"Artist management",
-    "homepage-manager":"Homepage settings",
-    "problem-reports-panel":"Visitor reports",
-    "release-subscribers-panel":"Subscribers",
-    "admin-password-panel":"Account security",
-    "edit-song-panel":"Edit song"
+    "analytics-panel":"Overview & analytics","song-upload-panel":"Release uploader",
+    "albums-admin-panel":"Albums & EPs","submissions-panel":"Artist submissions",
+    "releases-panel":"Upcoming releases","verified-artists-panel":"Artist management",
+    "homepage-manager":"Homepage settings","problem-reports-panel":"Visitor reports",
+    "release-subscribers-panel":"Subscribers","admin-password-panel":"Account security",
+    "edit-song-panel":"Edit release"
   };
   Object.entries(sectionTitles).forEach(([id,title]) => {
-    const section = document.getElementById(id);
-    if (section && !section.querySelector(".studio-section-heading")) {
-      const heading = document.createElement("div");
-      heading.className = "studio-section-heading";
-      heading.textContent = title;
-      section.insertBefore(heading, section.firstChild);
+    const section=document.getElementById(id);
+    if(section&&!section.querySelector(".studio-section-heading")){
+      const h=document.createElement("div");h.className="studio-section-heading";h.textContent=title;section.insertBefore(h,section.firstChild);
     }
   });
 
-  window.addEventListener("lousic:song-saved", () => {
-    const link = nav.querySelector('a[href="#manage-list"]');
-    if (link) link.classList.add("studio-has-update");
+  const links=[...nav.querySelectorAll('a[href^="#"]')];
+  links.forEach(link=>{
+    const target=document.getElementById(decodeURIComponent(link.getAttribute("href").slice(1)));
+    if(!target)return;
+    link.addEventListener("click",event=>{
+      event.preventDefault();
+      target.scrollIntoView({behavior:"smooth",block:"start"});
+      links.forEach(item=>item.classList.toggle("active",item===link));
+      sidebar.classList.remove("studio-sidebar-open");
+      if(toggle){toggle.setAttribute("aria-expanded","false");toggle.querySelector("span").textContent="Open workspace navigation";}
+    });
+  });
+  if(toggle){
+    toggle.classList.add("studio-mobile-sections-toggle");
+    toggle.querySelector("span").textContent="Open workspace navigation";
+    toggle.addEventListener("click",()=>{
+      const open=sidebar.classList.toggle("studio-sidebar-open");
+      toggle.setAttribute("aria-expanded",String(open));
+      toggle.querySelector("span").textContent=open?"Close navigation":"Open workspace navigation";
+    });
+  }
+
+  // Turn the existing, working single-song form into a guided multi-step release flow.
+  const form=document.getElementById("song-form");
+  if(form&&!form.dataset.wizardBuilt){
+    form.dataset.wizardBuilt="1";
+    const labels=[...form.children].filter(node=>node.tagName==="LABEL"||node.classList.contains("featured-artist-field"));
+    const groups=[
+      {title:"01 · Release identity",hint:"Start with the song's identity.",ids:["song-title","song-artist","song-genre"]},
+      {title:"02 · Artist credits",hint:"Add every featured artist separately.",ids:["featured-artists-text"]},
+      {title:"03 · Audio & artwork",hint:"Choose the master audio and cover image.",ids:["song-audio","song-cover"]},
+      {title:"04 · Release details",hint:"Add optional lyrics, links or a publishing time.",ids:["song-lyrics","song-publish-at","song-spotify","song-youtube","song-audiomack"]}
+    ];
+    const steps=groups.map((group,index)=>{
+      const panel=document.createElement("section");panel.className="release-step";panel.dataset.step=String(index);
+      panel.innerHTML='<div class="release-step-heading"><span>'+group.title+'</span><p>'+group.hint+'</p></div>';
+      form.insertBefore(panel,form.querySelector('button[type="submit"]'));
+      return panel;
+    });
+    const assigned=new Set();
+    labels.forEach(node=>{
+      const ids=[...node.querySelectorAll("[id]")].map(el=>el.id);
+      const stepIndex=groups.findIndex(group=>group.ids.some(id=>ids.includes(id)) || (node.classList.contains("featured-artist-field")&&group.ids.includes("featured-artists-text")));
+      if(stepIndex>=0){steps[stepIndex].appendChild(node);ids.forEach(id=>assigned.add(id));}
+    });
+    const progress=document.createElement("div");progress.className="release-wizard-progress";
+    progress.innerHTML='<div class="release-progress-copy"><b>Release setup</b><span class="release-progress-count">Step 1 of 4</span></div><div class="release-progress-track"><i></i></div><div class="release-progress-tabs">'+groups.map((g,i)=>'<span data-tab="'+i+'">'+g.title.split(" · ")[1]+'</span>').join("")+'</div>';
+    form.insertBefore(progress,form.firstChild);
+    const actions=document.createElement("div");actions.className="release-wizard-actions";
+    actions.innerHTML='<button type="button" class="button button-outline" data-wizard-back disabled>Back</button><button type="button" class="button button-primary" data-wizard-next>Continue</button>';
+    form.insertBefore(actions,form.querySelector('button[type="submit"]'));
+    const submit=form.querySelector('button[type="submit"]');
+    submit.textContent="Publish release";
+    let current=0;
+    const showStep=()=>{
+      steps.forEach((step,i)=>step.hidden=i!==current);
+      progress.querySelector(".release-progress-count").textContent="Step "+(current+1)+" of "+steps.length;
+      progress.querySelector(".release-progress-track i").style.width=((current+1)/steps.length*100)+"%";
+      progress.querySelectorAll("[data-tab]").forEach((tab,i)=>tab.classList.toggle("active",i===current));
+      actions.querySelector("[data-wizard-back]").disabled=current===0;
+      actions.querySelector("[data-wizard-next]").hidden=current===steps.length-1;
+      submit.hidden=current!==steps.length-1;
+    };
+    const validate=()=>{
+      const required=[...steps[current].querySelectorAll("input[required],select[required],textarea[required]")];
+      for(const field of required){if(!field.reportValidity())return false;}
+      return true;
+    };
+    actions.querySelector("[data-wizard-back]").addEventListener("click",()=>{if(current>0){current--;showStep();}});
+    actions.querySelector("[data-wizard-next]").addEventListener("click",()=>{if(!validate())return;if(current<steps.length-1){current++;showStep();steps[current].querySelector("input,select,textarea")?.focus({preventScroll:true});}});
+    showStep();
+    form.addEventListener("reset",()=>{current=0;showStep();});
+    // Keep the existing database handler compatible, while giving every featured artist its own entry.
+    const legacy=document.getElementById("featured-artists-text");
+    if(legacy){
+      legacy.hidden=true;
+      const field=legacy.closest(".featured-artist-field");
+      const entry=document.createElement("div");entry.className="featured-entry";
+      entry.innerHTML='<label class="featured-entry-label">Featured artist name<input type="text" maxlength="100" placeholder="Enter one artist name" autocomplete="off"></label><button type="button" class="button button-outline featured-add">Add artist</button><div class="featured-chips" aria-live="polite"></div><small class="muted">Each name is added separately. Select existing artist profiles below when available.</small>';
+      field.insertBefore(entry,legacy);
+      const names=[];
+      const input=entry.querySelector("input");
+      const chips=entry.querySelector(".featured-chips");
+      const sync=()=>{
+        chips.innerHTML="";
+        names.forEach((name,index)=>{
+          const chip=document.createElement("span");chip.className="featured-chip";
+          const text=document.createElement("span");text.textContent=name;
+          const remove=document.createElement("button");remove.type="button";remove.textContent="×";remove.setAttribute("aria-label","Remove "+name);
+          remove.addEventListener("click",()=>{names.splice(index,1);sync();});
+          chip.append(text,remove);chips.appendChild(chip);
+        });
+        legacy.value=names.join(", ");
+      };
+      const add=()=>{
+        const value=input.value.trim();
+        if(!value)return;
+        if(names.some(name=>name.toLowerCase()===value.toLowerCase())){input.value="";return;}
+        names.push(value);input.value="";sync();input.focus();
+      };
+      entry.querySelector(".featured-add").addEventListener("click",add);
+      input.addEventListener("keydown",event=>{if(event.key==="Enter"){event.preventDefault();add();}});
+      form.addEventListener("reset",()=>{names.splice(0);sync();});
+    }
+  }
+
+  const uploadForm=document.getElementById("song-form");
+  if(uploadForm){
+    const status=document.getElementById("song-message");
+    if(status){status.setAttribute("aria-live","polite");status.classList.add("studio-upload-status");}
+    uploadForm.addEventListener("submit",()=>{uploadForm.classList.add("studio-uploading");if(status)status.textContent="Uploading your release securely…";});
+    uploadForm.addEventListener("reset",()=>uploadForm.classList.remove("studio-uploading"));
+  }
+  window.addEventListener("lousic:song-saved",()=>{
+    const link=nav.querySelector('a[href="#manage-list"]');if(link)link.classList.add("studio-has-update");
   });
 })();
