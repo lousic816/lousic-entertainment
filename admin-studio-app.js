@@ -2,11 +2,11 @@
   "use strict";
   const dashboard = document.getElementById("dashboard");
   if (!dashboard || dashboard.dataset.studioBuilt === "2") return;
-  dashboard.dataset.studioBuilt = "2";
   const topbar = dashboard.querySelector(":scope > .dashboard-top");
   const nav = dashboard.querySelector("#admin-sections-menu");
   const toggle = dashboard.querySelector(".admin-sections-toggle");
   if (!topbar || !nav) return;
+  dashboard.dataset.studioBuilt = "2";
 
   dashboard.classList.add("studio-dashboard");
   const layout = document.createElement("div");
@@ -210,7 +210,7 @@
         roleWrap.querySelectorAll("[data-credit-single]").forEach(input=>input.value="");
         refreshPrimary();syncFeatured();
       });
-      if(oldPicker)field.appendChild(oldPicker);
+      if(oldPicker)oldPicker.remove();
       window.lousicCollectReleaseCredits=()=>{
         const single={};
         roleWrap.querySelectorAll("[data-credit-single]").forEach(input=>{single[input.dataset.creditSingle]=input.value.trim();});
