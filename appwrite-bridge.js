@@ -322,16 +322,19 @@ const auth = {
     catch(error){ return {data:null,error}; }
   },
   async verifyOtp({userId,tokenId,secret}) {
-    try {
-      const active = await currentSession();
-      if (active) return {data:{session:null,user:null},error:new Error("A listener account is already signed in on this browser. Sign out first before verifying a code for another account.")};
-      await account.createSession({userId,secret});
-      const session=await currentSession();
-      await notify("SIGNED_IN");
-      return {data:{session,user:session?.user||null},error:null};
-    } catch(error){ return {data:{session:null,user:null},error}; }
+    return withAuthMutation(async () => {
+      try {
+        const active = await currentSession();
+        if (active) return {data:{session:null,user:null},error:new Error("An account is already signed in on this browser. Sign out first before verifying another account.")};
+        await account.createSession({userId,secret});
+        const session=await currentSession();
+        await notify("SIGNED_IN");
+        return {data:{session,user:session?.user||null},error:null};
+      } catch(error){ return {data:{session:null,user:null},error}; }
+    });
   },
   async signUp({email,password,options={}}) {
+    return withAuthMutation(async () => {
     try {
       const active = await currentSession();
       if (active) return {data:{user:null,session:null},error:new Error("You are already signed in. Sign out first before creating another listener account.")};
@@ -348,6 +351,7 @@ const auth = {
       const session=await currentSession(); await notify("SIGNED_IN");
       return {data:{user:toUser(user),session},error:null};
     } catch(error){ return {data:{user:null,session:null},error}; }
+    });
   },
   async signOut(){ return withAuthMutation(async () => { try { await account.deleteSession({sessionId:"current"}); await notify("SIGNED_OUT"); return {error:null}; } catch(error){ if (error?.code === 401 || error?.type === "user_unauthorized") return {error:null}; return {error}; } }); },
   onAuthStateChange(fn){ authListeners.add(fn); currentSession().then(session=>fn("INITIAL_SESSION",session)); return {data:{subscription:{unsubscribe:()=>authListeners.delete(fn)}}}; },
