@@ -152,38 +152,75 @@
     actions.querySelector("[data-wizard-next]").addEventListener("click",()=>{if(!validate())return;if(current<steps.length-1){current++;showStep();steps[current].querySelector("input,select,textarea")?.focus({preventScroll:true});}});
     showStep();
     form.addEventListener("reset",()=>{current=0;showStep();});
-    // Keep the existing database handler compatible, while giving every featured artist its own entry.
+    // Structured distribution-style credits. Keep the old field only as a hidden
+    // compatibility bridge for the existing artist-profile linker.
     const legacy=document.getElementById("featured-artists-text");
     if(legacy){
       legacy.hidden=true;
-      const legacyLabel=legacy.closest("label");if(legacyLabel)legacyLabel.hidden=true;
+      const oldLabel=legacy.closest("label");if(oldLabel)oldLabel.hidden=true;
       const field=legacy.closest(".featured-artist-field");
-      const entry=document.createElement("div");entry.className="featured-entry";
-      entry.innerHTML='<label class="featured-entry-label">Featured artist name<input type="text" maxlength="100" placeholder="Enter one artist name" autocomplete="off"></label><button type="button" class="button button-outline featured-add">Add artist</button><div class="featured-chips" aria-live="polite"></div><small class="muted">Each name is added separately. Select existing artist profiles below when available.</small>';
-      field.insertBefore(entry,legacy);
-      const names=[];
-      const input=entry.querySelector("input");
-      const chips=entry.querySelector(".featured-chips");
-      const sync=()=>{
-        chips.innerHTML="";
-        names.forEach((name,index)=>{
-          const chip=document.createElement("span");chip.className="featured-chip";
-          const text=document.createElement("span");text.textContent=name;
+      const oldPicker=field.querySelector(".featured-artist-picker-details");
+      const intro=field.querySelector(":scope > p");
+      if(intro)intro.remove();
+      const roleWrap=document.createElement("div");roleWrap.className="credit-workspace";
+      roleWrap.innerHTML=
+        '<div class="credit-group"><div class="credit-group-head"><span>01</span><div><b>Primary artist</b><small>Main artist already entered in Release identity.</small></div><em>Required</em></div><div class="credit-readonly" data-primary-credit></div></div>'+
+        '<div class="credit-group"><div class="credit-group-head"><span>02</span><div><b>Secondary artists</b><small>Additional main performers, each entered separately.</small></div></div><div class="credit-entry-row"><input data-credit-input="secondary" placeholder="Add a secondary artist" maxlength="100"><button type="button" class="button button-outline" data-credit-add="secondary">Add</button></div><div class="credit-chips" data-credit-list="secondary"></div></div>'+
+        '<div class="credit-group"><div class="credit-group-head"><span>03</span><div><b>Featured artists</b><small>Guest performers on this release.</small></div></div><div class="credit-entry-row"><input data-credit-input="featured" placeholder="Add a featured artist" maxlength="100"><button type="button" class="button button-outline" data-credit-add="featured">Add</button></div><div class="credit-chips" data-credit-list="featured"></div></div>'+
+        '<div class="credit-grid">'+
+        '<label>Producer<input data-credit-single="producer" maxlength="160" placeholder="Producer name"></label>'+
+        '<label>Songwriter<input data-credit-single="songwriter" maxlength="160" placeholder="Songwriter name"></label>'+
+        '<label>Composer<input data-credit-single="composer" maxlength="160" placeholder="Composer name"></label>'+
+        '<label>Music publisher<input data-credit-single="publisher" maxlength="160" placeholder="Publisher name"></label>'+
+        '<label>Record label<input data-credit-single="label" maxlength="160" placeholder="Label name"></label>'+
+        '<label>Copyright owner (C)<input data-credit-single="copyright_c" maxlength="160" placeholder="Name or company"></label>'+
+        '<label>Phonogram owner (P)<input data-credit-single="copyright_p" maxlength="160" placeholder="Name or company"></label>'+
+        '</div><p class="credit-footnote">Credits are saved with the release. Add only accurate names and rights information.</p>';
+      field.insertBefore(roleWrap,legacy);
+      const lists={secondary:[],featured:[]};
+      const renderList=(role)=>{
+        const target=roleWrap.querySelector('[data-credit-list="'+role+'"]');
+        target.replaceChildren();
+        lists[role].forEach((name,index)=>{
+          const chip=document.createElement("span");chip.className="credit-chip";
+          const label=document.createElement("span");label.textContent=name;
           const remove=document.createElement("button");remove.type="button";remove.textContent="×";remove.setAttribute("aria-label","Remove "+name);
-          remove.addEventListener("click",()=>{names.splice(index,1);sync();});
-          chip.append(text,remove);chips.appendChild(chip);
+          remove.addEventListener("click",()=>{lists[role].splice(index,1);renderList(role);syncFeatured();});
+          chip.append(label,remove);target.append(chip);
         });
-        legacy.value=names.join(", ");
       };
-      const add=()=>{
-        const value=input.value.trim();
-        if(!value)return;
-        if(names.some(name=>name.toLowerCase()===value.toLowerCase())){input.value="";return;}
-        names.push(value);input.value="";sync();input.focus();
+      const syncFeatured=()=>{legacy.value=lists.featured.join(", ");};
+      ["secondary","featured"].forEach(role=>{
+        const input=roleWrap.querySelector('[data-credit-input="'+role+'"]');
+        const add=()=>{
+          const value=input.value.trim();
+          if(!value)return;
+          if(!lists[role].some(name=>name.toLowerCase()===value.toLowerCase()))lists[role].push(value);
+          input.value="";renderList(role);syncFeatured();input.focus();
+        };
+        roleWrap.querySelector('[data-credit-add="'+role+'"]').addEventListener("click",add);
+        input.addEventListener("keydown",event=>{if(event.key==="Enter"){event.preventDefault();add();}});
+      });
+      const primary=roleWrap.querySelector("[data-primary-credit]");
+      const mainArtist=document.getElementById("song-artist");
+      const refreshPrimary=()=>{primary.textContent=mainArtist.value.trim()||"Enter the main artist in Release identity";};
+      mainArtist.addEventListener("input",refreshPrimary);refreshPrimary();
+      form.addEventListener("reset",()=>{
+        Object.keys(lists).forEach(role=>{lists[role].splice(0);renderList(role);});
+        roleWrap.querySelectorAll("[data-credit-single]").forEach(input=>input.value="");
+        refreshPrimary();syncFeatured();
+      });
+      if(oldPicker)field.appendChild(oldPicker);
+      window.lousicCollectReleaseCredits=()=>{
+        const single={};
+        roleWrap.querySelectorAll("[data-credit-single]").forEach(input=>{single[input.dataset.creditSingle]=input.value.trim();});
+        return {
+          primary_artist:mainArtist.value.trim(),
+          secondary_artists:[...lists.secondary],
+          featured_artists:[...lists.featured],
+          ...single
+        };
       };
-      entry.querySelector(".featured-add").addEventListener("click",add);
-      input.addEventListener("keydown",event=>{if(event.key==="Enter"){event.preventDefault();add();}});
-      form.addEventListener("reset",()=>{names.splice(0);sync();});
     }
   }
 
