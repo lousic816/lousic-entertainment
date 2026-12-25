@@ -272,19 +272,38 @@ const auth = {
   async getSession(){ const session=await currentSession(); return {data:{session},error:null}; },
   async getUser(){ try { return {data:{user:toUser(await account.get())},error:null}; } catch(error) { return {data:{user:null},error}; } },
   async signInWithPassword({email,password}) {
-    try { await account.createEmailPasswordSession({email,password}); const session=await currentSession(); await notify("SIGNED_IN"); return {data:{session,user:session?.user||null},error:null}; }
-    catch(error){ return {data:{session:null,user:null},error}; }
+    try {
+      const active = await currentSession();
+      if (active) {
+        if (String(active.user?.email || "").toLowerCase() === String(email || "").trim().toLowerCase()) {
+          return {data:{session:active,user:active.user},error:null};
+        }
+        return {data:{session:null,user:null},error:new Error("A different listener account is already signed in on this browser. Sign out of that account first, then sign in again.")};
+      }
+      await account.createEmailPasswordSession({email,password});
+      const session=await currentSession();
+      await notify("SIGNED_IN");
+      return {data:{session,user:session?.user||null},error:null};
+    } catch(error){ return {data:{session:null,user:null},error}; }
   },
   async signInWithOtp({email}) {
     try { const token=await account.createEmailToken({userId:ID.unique(),email}); return {data:{userId:token.userId,tokenId:token.$id},error:null}; }
     catch(error){ return {data:null,error}; }
   },
   async verifyOtp({userId,tokenId,secret}) {
-    try { await account.createSession({userId,secret}); const session=await currentSession(); await notify("SIGNED_IN"); return {data:{session,user:session?.user||null},error:null}; }
-    catch(error){ return {data:{session:null,user:null},error}; }
+    try {
+      const active = await currentSession();
+      if (active) return {data:{session:null,user:null},error:new Error("A listener account is already signed in on this browser. Sign out first before verifying a code for another account.")};
+      await account.createSession({userId,secret});
+      const session=await currentSession();
+      await notify("SIGNED_IN");
+      return {data:{session,user:session?.user||null},error:null};
+    } catch(error){ return {data:{session:null,user:null},error}; }
   },
   async signUp({email,password,options={}}) {
     try {
+      const active = await currentSession();
+      if (active) return {data:{user:null,session:null},error:new Error("You are already signed in. Sign out first before creating another listener account.")};
       const meta=options.data||{}, username=String(meta.username||email.split("@")[0]).trim().toLowerCase();
       const user=await account.create({userId:ID.unique(),email,password,name:meta.display_name||username||email.split("@")[0]});
       await account.createEmailPasswordSession({email,password});
