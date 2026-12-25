@@ -441,7 +441,7 @@
         genre: $("song-genre").value.trim() || null,
         lyrics: $("song-lyrics").value.trim() || null,
         audio_url: mediaUrl(audioPath),
-        cover_url: mediaUrl(coverPath),
+        cover_url: mediaUrl(coverPath) || new URL("icons/lousic.svg", window.location.href).href,
         spotify: validUrl(links[0]),
         youtube: validUrl(links[1]),
         audiomack: validUrl(links[2]),
