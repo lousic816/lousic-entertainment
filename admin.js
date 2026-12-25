@@ -438,6 +438,8 @@
       const payload = {
         title: $("song-title").value.trim(),
         artist: $("song-artist").value.trim(),
+        featured_artists: (window.lousicCollectReleaseCredits?.().featured_artists || []).join(", ") || null,
+        credits_json: JSON.stringify(window.lousicCollectReleaseCredits?.() || { primary_artist: $("song-artist").value.trim() }),
         genre: $("song-genre").value.trim() || null,
         lyrics: $("song-lyrics").value.trim() || null,
         audio_url: mediaUrl(audioPath),
