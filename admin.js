@@ -407,57 +407,90 @@
     }
   });
 
-  // UPLOAD NEW SONG
+  // UPLOAD NEW SONG — keep the form mounted and distinguish save success from refresh errors.
   $("song-form").addEventListener("submit", async e => {
     e.preventDefault();
     if (busy) return;
     busy = true;
-    const button = $("song-form").querySelector('button[type="submit"]');
+    const form = $("song-form");
+    const button = form.querySelector('button[type="submit"]');
+    const originalLabel = button.textContent;
     button.disabled = true;
+    button.textContent = "Uploading…";
     let audioPath = null, coverPath = null, inserted = false;
     try {
       const audioFile = $("song-audio").files[0];
       const coverFile = $("song-cover").files[0];
       if (!audioFile) throw new Error("Please choose an audio file before publishing.");
       if (!$("song-title").value.trim() || !$("song-artist").value.trim()) throw new Error("Enter both the song title and artist name.");
-      say("song-message", "Uploading audio and artwork…");
+
+      say("song-message", "Step 1 of 3 · Uploading audio and artwork…");
       const uploadResults = await Promise.allSettled([
-        upload(audioFile, "audio", percent => say("song-message", "Uploading audio… " + percent + "%"))
-          .then(path => { audioPath = path; return path; }),
-        coverFile
-          ? upload(coverFile, "covers").then(path => { coverPath = path; return path; })
-          : Promise.resolve(null)
+        upload(audioFile, "audio").then(path => { audioPath = path; return path; }),
+        coverFile ? upload(coverFile, "covers").then(path => { coverPath = path; return path; }) : Promise.resolve(null)
       ]);
       const failedUpload = uploadResults.find(result => result.status === "rejected");
       if (failedUpload) throw failedUpload.reason;
+
       const links = [$("song-spotify").value.trim(), $("song-youtube").value.trim(), $("song-audiomack").value.trim()];
       if (links.some(v => v && !validUrl(v))) throw new Error("One of your streaming links is not a valid http/https URL.");
       const publishAt = $("song-publish-at").value;
-      const payload = { title: $("song-title").value.trim(), artist: $("song-artist").value.trim(), genre: $("song-genre").value.trim() || null, lyrics: $("song-lyrics").value.trim() || null, audio_url: mediaUrl(audioPath), cover_url: mediaUrl(coverPath), spotify: validUrl(links[0]), youtube: validUrl(links[1]), audiomack: validUrl(links[2]), published: !publishAt, scheduled_publish_at: publishAt ? new Date(publishAt).toISOString() : null };
-      say("song-message", "Saving song details…");
-      const { data: savedSong, error } = await db.from("songs")
-        .insert(payload).select("id").single();
+      const payload = {
+        title: $("song-title").value.trim(),
+        artist: $("song-artist").value.trim(),
+        genre: $("song-genre").value.trim() || null,
+        lyrics: $("song-lyrics").value.trim() || null,
+        audio_url: mediaUrl(audioPath),
+        cover_url: mediaUrl(coverPath),
+        spotify: validUrl(links[0]),
+        youtube: validUrl(links[1]),
+        audiomack: validUrl(links[2]),
+        published: !publishAt,
+        scheduled_publish_at: publishAt ? new Date(publishAt).toISOString() : null
+      };
+
+      say("song-message", "Step 2 of 3 · Saving the song to your music library…");
+      const { data: savedSong, error } = await db.from("songs").insert(payload).select("id").single();
       if (error) throw error;
+      if (!savedSong?.id) throw new Error("The database did not return a song ID. Check the Published songs list before trying again.");
       inserted = true;
+
+      let notice = payload.scheduled_publish_at
+        ? "Song uploaded and scheduled successfully."
+        : "Song uploaded and published successfully.";
       try {
-        const linkedCount = await saveFeaturedArtistLinks(savedSong.id, payload.title, payload.artist, document.getElementById("featured-artists-text")?.value || "");
-        say("song-message", payload.scheduled_publish_at
-          ? "Song uploaded and scheduled successfully." + (linkedCount ? " Linked to " + linkedCount + " featured artist profile(s)." : "")
-          : "Song uploaded and published successfully." + (linkedCount ? " Linked to " + linkedCount + " featured artist profile(s)." : ""));
+        const linkedCount = await saveFeaturedArtistLinks(savedSong.id, payload.title, payload.artist, $("featured-artists-text")?.value || "");
+        if (linkedCount) notice += " Linked to " + linkedCount + " featured artist profile(s).";
       } catch (linkError) {
         console.error("Featured artist linking failed:", linkError);
-        say("song-message", "Song uploaded, but featured artist links could not be saved: " + (linkError.message || "Please edit the artist links and retry."), true);
+        notice += " The song is saved, but featured artist links need attention: " + (linkError.message || "linking failed.");
       }
-      $("song-form").reset();
-      await Promise.all([loadManage(), loadAnalytics()]);
+
+      form.reset();
+      say("song-message", "✓ " + notice);
+      button.textContent = "Published ✓";
+
+      // Refresh secondary panels independently. A refresh failure must not turn a saved upload into a false failure.
+      try { await loadManage(); } catch (refreshError) { console.warn("Song saved; manage list refresh failed:", refreshError); }
+      try { await loadAnalytics(); } catch (refreshError) { console.warn("Song saved; analytics refresh failed:", refreshError); }
+      window.dispatchEvent(new CustomEvent("lousic:song-saved", { detail: { id: savedSong.id } }));
     } catch (err) {
       if (!inserted && (audioPath || coverPath)) {
         const paths = [audioPath, coverPath].filter(Boolean);
-        const { error: cleanupError } = await db.storage.from("media").remove(paths);
-        if (cleanupError) console.warn("Upload cleanup failed:", cleanupError.message);
+        try {
+          const { error: cleanupError } = await db.storage.from("media").remove(paths);
+          if (cleanupError) console.warn("Upload cleanup failed:", cleanupError.message);
+        } catch (cleanupError) { console.warn("Upload cleanup failed:", cleanupError); }
       }
-      say("song-message", err.message || "Upload failed. Please try again.", true);
-    } finally { busy = false; button.disabled = false; }
+      console.error("Lousic song upload failed:", err);
+      say("song-message", "Upload not completed: " + (err.message || "Please try again."), true);
+      button.textContent = "Try again";
+    } finally {
+      busy = false;
+      button.disabled = false;
+      if (!inserted) button.textContent = originalLabel;
+      else button.textContent = "Publish another song";
+    }
   });
 
   // LOAD SONGS
