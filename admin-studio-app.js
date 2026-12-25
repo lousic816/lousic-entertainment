@@ -13,7 +13,7 @@
   layout.className = "studio-layout";
   const sidebar = document.createElement("aside");
   sidebar.className = "studio-sidebar";
-  sidebar.innerHTML = '<div class="studio-brand"><span class="studio-brand-mark">L</span><span><b>LOUSIC</b><small>ARTIST & RELEASE CONTROL</small></span></div><div class="studio-side-label">CONTROL ROOM</div>';
+  sidebar.innerHTML = '<div class="studio-brand"><img class="studio-brand-logo" src="icons/lousic.svg" alt=""><span><b>LOUSIC</b><small>ARTIST & RELEASE CONTROL</small></span></div><div class="studio-side-label">CONTROL ROOM</div>';
   const main = document.createElement("div");
   main.className = "studio-main";
   const content = document.createElement("div");
@@ -43,6 +43,22 @@
     }
   });
 
+  // Distribution-inspired launchpad built from real Lousic workspaces.
+  const overview=document.getElementById("analytics-panel");
+  if(overview&&!overview.querySelector(".studio-launchpad")){
+    const launchpad=document.createElement("section");
+    launchpad.className="studio-launchpad";
+    launchpad.innerHTML =
+      '<div class="studio-launchpad-head"><div><span class="studio-kicker">LOUSIC RELEASE DESK</span><h3>What would you like to work on?</h3><p>Start a release, organise your catalogue or review incoming music.</p></div><span class="studio-platform-tag">LOUSIC PLATFORM</span></div>' +
+      '<div class="studio-action-grid">' +
+      '<button type="button" class="studio-action-card" data-open-workspace="song-upload-panel"><span class="studio-action-icon">＋</span><strong>Release a single</strong><small>Upload one track with its artwork, credits and release details.</small><b>Start single <i>→</i></b></button>' +
+      '<button type="button" class="studio-action-card" data-open-workspace="albums-admin-panel"><span class="studio-action-icon">▤</span><strong>Create an EP or album</strong><small>Build a multi-track project and arrange its tracklist.</small><b>Build project <i>→</i></b></button>' +
+      '<button type="button" class="studio-action-card" data-open-workspace="manage-list"><span class="studio-action-icon">♫</span><strong>Manage catalogue</strong><small>Find and manage music already published on Lousic.</small><b>Open catalogue <i>→</i></b></button>' +
+      '<button type="button" class="studio-action-card" data-open-workspace="submissions-panel"><span class="studio-action-icon">↗</span><strong>Review submissions</strong><small>Check demos and music sent in by artists.</small><b>Review music <i>→</i></b></button>' +
+      '</div><div class="studio-data-note"><span>●</span><p><strong>Platform scope</strong> These tools manage releases on Lousic Entertainment. External store delivery and royalty payouts are not connected, so no store-delivery or earnings figures are being claimed here.</p></div>';
+    const heading=overview.querySelector(".studio-section-heading");
+    if(heading) heading.after(launchpad); else overview.prepend(launchpad);
+  }
   const links=[...nav.querySelectorAll('a[href^="#"]')];
   const activateWorkspace=(target,activeLink)=>{
     if(!target)return;
@@ -61,6 +77,13 @@
       const workspace=target.id==="manage-list"?(target.closest(".admin-panel")||target):target;
       activateWorkspace(workspace,link);
     });
+  });
+  dashboard.addEventListener("click",event=>{
+    const action=event.target.closest("[data-open-workspace]");
+    if(!action)return;
+    const id=action.dataset.openWorkspace;
+    const link=links.find(item=>item.getAttribute("href")==="#"+id);
+    if(link)link.click();
   });
   const overviewLink=links.find(link=>link.getAttribute("href")==="#analytics-panel");
   activateWorkspace(document.getElementById("analytics-panel"),overviewLink);
