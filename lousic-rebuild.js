@@ -22,7 +22,7 @@ async function countQualifiedStream(song,playedSeconds){
  const id=String(song.id);if(state.countedStreams.has(id))return;state.countedStreams.add(id);
  try{
   const functions=new window.Appwrite.Functions(window.LOUSIC_APPWRITE.client);
-  const execution=await functions.createExecution({functionId:"lousic-song-share",body:JSON.stringify({song_id:id,session_id:state.streamSessionId,played_seconds:playedSeconds}),async:false,method:"POST",xpath:"/stream"});
+  const execution=await functions.createExecution({functionId:"lousic-song-share",body:JSON.stringify({song_id:id,session_id:state.streamSessionId,played_seconds:playedSeconds,duration_seconds:Math.floor($("audio").duration)}),async:false,method:"POST",xpath:"/stream"});
   const result=JSON.parse(execution.responseBody||"{}");
   if(execution.responseStatusCode>=400||!result.success)throw new Error(result.error||"Stream counter rejected the request.");
   song.stream_count=Number(result.stream_count)||0;renderHome();renderCharts();
