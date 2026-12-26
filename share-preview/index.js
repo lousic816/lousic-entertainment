@@ -41,8 +41,10 @@ export default async ({ req, res, log, error }) => {
       const id = String(body.song_id || "").trim();
       const sessionId = String(body.session_id || "").slice(0, 100);
       const playedSeconds = Number(body.played_seconds || 0);
-      if (!/^[a-zA-Z0-9_-]{1,64}$/.test(id) || !sessionId || playedSeconds < 30) {
-        return res.json({ success: false, error: "A valid song, session and 30 seconds of playback are required." }, 400);
+      const durationSeconds = Number(body.duration_seconds || 0);
+      const requiredSeconds = durationSeconds > 0 ? Math.min(30, durationSeconds * 0.5) : 30;
+      if (!/^[a-zA-Z0-9_-]{1,64}$/.test(id) || !sessionId || playedSeconds < requiredSeconds) {
+        return res.json({ success: false, error: "The track has not reached its stream-count threshold." }, 400);
       }
       const apiKey = req.headers["x-appwrite-key"];
       if (!apiKey) return res.json({ success: false, error: "Function authorization is unavailable." }, 500);
