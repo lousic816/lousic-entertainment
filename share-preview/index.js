@@ -1,3 +1,5 @@
+import { randomUUID } from "node:crypto";
+
 export default async ({ req, res, log, error }) => {
   const songId = String((req.query && req.query.song) || "").trim();
   const siteUrl = "https://lousic816.github.io/lousic-entertainment/";
@@ -32,6 +34,46 @@ export default async ({ req, res, log, error }) => {
 <body><main class="card"><img class="art" src="${safeImage}" alt=""><h1>${safeTitle}</h1><p class="muted">${safeDescription}</p><a class="btn" href="${safeDestination}">Listen on Lousic Entertainment</a></main></body></html>`;
     return res.send(html, status, { "Content-Type": "text/html; charset=utf-8", "Cache-Control": "public, max-age=300, s-maxage=300" });
   };
+
+  if (req.method === "POST" && req.path === "/stream") {
+    try {
+      const body = req.bodyJson && typeof req.bodyJson === "object" ? req.bodyJson : JSON.parse(req.body || "{}");
+      const id = String(body.song_id || "").trim();
+      const sessionId = String(body.session_id || "").slice(0, 100);
+      const playedSeconds = Number(body.played_seconds || 0);
+      if (!/^[a-zA-Z0-9_-]{1,64}$/.test(id) || !sessionId || playedSeconds < 30) {
+        return res.json({ success: false, error: "A valid song, session and 30 seconds of playback are required." }, 400);
+      }
+      const apiKey = req.headers["x-appwrite-key"];
+      if (!apiKey) return res.json({ success: false, error: "Function authorization is unavailable." }, 500);
+      const endpoint = process.env.APPWRITE_FUNCTION_API_ENDPOINT || "https://fra.cloud.appwrite.io/v1";
+      const headers = { "X-Appwrite-Project": "6b290898000fb1a817c8", "X-Appwrite-Key": apiKey, "Content-Type": "application/json" };
+      const rowUrl = endpoint + "/tablesdb/lousic_db/tables/";
+      const songResponse = await fetch(rowUrl + "songs/rows/" + encodeURIComponent(id), { headers });
+      if (!songResponse.ok) return res.json({ success: false, error: "Song not found." }, 404);
+      const song = await songResponse.json();
+      if (!(song.published === true || song.published === 1 || String(song.published).toLowerCase() === "true")) {
+        return res.json({ success: false, error: "Song is not published." }, 404);
+      }
+      const nextCount = Number(song.stream_count || 0) + 1;
+      const updateResponse = await fetch(rowUrl + "songs/rows/" + encodeURIComponent(id), {
+        method: "PATCH", headers, body: JSON.stringify({ data: { stream_count: nextCount } })
+      });
+      if (!updateResponse.ok) {
+        log("Stream counter update failed: " + await updateResponse.text());
+        return res.json({ success: false, error: "Could not update the stream counter." }, 502);
+      }
+      const eventResponse = await fetch(rowUrl + "stream_events/rows", {
+        method: "POST", headers,
+        body: JSON.stringify({ rowId: randomUUID(), data: { song_id: id, user_id: null, session_id: sessionId, played_at: new Date().toISOString() } })
+      });
+      if (!eventResponse.ok) log("Stream event insert failed: " + await eventResponse.text());
+      return res.json({ success: true, stream_count: nextCount }, 200);
+    } catch (err) {
+      error(err);
+      return res.json({ success: false, error: "Stream tracking failed." }, 500);
+    }
+  }
 
   if (!songId || !/^[a-zA-Z0-9_-]{1,64}$/.test(songId)) {
     return page(400, "Listen on Lousic Entertainment", "Discover music from Lousic Entertainment.", fallbackImage, siteUrl);
