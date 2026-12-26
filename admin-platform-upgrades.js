@@ -26,44 +26,50 @@
     const streamsEl = $("artist-stream-chart");
     const songsEl = $("song-performance-chart");
     if (!streamsEl || !songsEl) return;
-    const [songResult, sessionResult] = await Promise.all([
-      db.from("songs").select("id,title,artist,stream_count,download_count,published"),
-      db.auth.getSession()
-    ]);
-    if (sessionResult.error || !sessionResult.data.session) return;
-    const access = await db.rpc("is_lousic_admin");
-    if (access.error || access.data !== true) return;
-    if (songResult.error) {
-      streamsEl.textContent = songResult.error.message;
-      songsEl.textContent = "Analytics unavailable.";
-      return;
+    streamsEl.textContent = "Loading artist performance…";
+    songsEl.textContent = "Loading song performance…";
+    try {
+      const [songResult, sessionResult] = await Promise.all([
+        db.from("songs").select("id,title,artist,stream_count,download_count,published"),
+        db.auth.getSession()
+      ]);
+      if (sessionResult.error || !sessionResult.data.session) {
+        streamsEl.textContent = "Sign in as admin to view analytics.";
+        songsEl.textContent = "Admin access required.";
+        return;
+      }
+      const access = await db.rpc("is_lousic_admin");
+      if (access.error || access.data !== true) {
+        streamsEl.textContent = "Admin access required.";
+        songsEl.textContent = "Admin access required.";
+        return;
+      }
+      if (songResult.error) throw songResult.error;
+      const songs = (songResult.data || []).filter(song => song.published === true || song.published === 1 || String(song.published).toLowerCase() === "true");
+      const artistMap = new Map();
+      songs.forEach(song => {
+        const name = song.artist || "Unknown artist";
+        const row = artistMap.get(name) || { streams: 0, downloads: 0, songs: 0 };
+        row.streams += Number(song.stream_count || 0);
+        row.downloads += Number(song.download_count || 0);
+        row.songs += 1;
+        artistMap.set(name, row);
+      });
+      const artists = [...artistMap.entries()].sort((a,b) => b[1].streams-a[1].streams).slice(0,8);
+      const maxArtist = Math.max(1, ...artists.map(item => item[1].streams));
+      streamsEl.innerHTML = artists.length ? artists.map(([name,data]) =>
+        '<div class="chart-row"><div class="chart-label"><strong>' + esc(name) + '</strong><small>' + data.songs + ' songs · ' + data.streams.toLocaleString() + ' streams</small></div><div class="chart-track"><span style="width:' + Math.max(data.streams ? 2 : 0, data.streams / maxArtist * 100) + '%"></span></div></div>'
+      ).join("") : '<p class="muted">No published songs to chart yet.</p>';
+      const topSongs = [...songs].sort((a,b) => Number(b.stream_count||0)-Number(a.stream_count||0)).slice(0,8);
+      const maxValue = Math.max(1, ...topSongs.flatMap(song => [Number(song.stream_count||0),Number(song.download_count||0)]));
+      songsEl.innerHTML = topSongs.length ? topSongs.map(song =>
+        '<div class="chart-row"><div class="chart-label"><strong>' + esc(song.title) + '</strong><small>' + esc(song.artist) + ' · ' + Number(song.stream_count||0).toLocaleString() + ' streams · ' + Number(song.download_count||0).toLocaleString() + ' downloads</small></div><div class="chart-dual"><span class="chart-streams" style="width:' + Math.max(1,Number(song.stream_count||0)/maxValue*100) + '%"></span><span class="chart-downloads" style="width:' + Math.max(1,Number(song.download_count||0)/maxValue*100) + '%"></span></div></div>'
+      ).join("") : '<p class="muted">No published songs to chart yet.</p>';
+    } catch (error) {
+      console.error("Lousic performance charts failed:", error);
+      streamsEl.textContent = "Artist performance could not load: " + (error?.message || "Unknown error");
+      songsEl.textContent = "Song performance could not load: " + (error?.message || "Unknown error");
     }
-    const songs = (songResult.data || []).filter(song => song.published === true);
-    const artistMap = new Map();
-    songs.forEach(song => {
-      const name = song.artist || "Unknown artist";
-      const row = artistMap.get(name) || { streams: 0, downloads: 0, songs: 0 };
-      row.streams += Number(song.stream_count || 0);
-      row.downloads += Number(song.download_count || 0);
-      row.songs += 1;
-      artistMap.set(name, row);
-    });
-    const artists = [...artistMap.entries()].sort((a,b) => b[1].streams-a[1].streams).slice(0,8);
-    const maxArtist = Math.max(1, ...artists.map(item => item[1].streams));
-    streamsEl.innerHTML = artists.length ? artists.map(([name, data]) =>
-      '<div class="chart-row"><div class="chart-label"><strong>' + esc(name) + '</strong><small>' + data.songs + ' songs · ' + data.streams.toLocaleString() + ' streams</small></div><div class="chart-track"><span style="width:' + Math.max(2, data.streams / maxArtist * 100) + '%"></span></div></div>'
-    ).join("") : '<p class="muted">No published songs to chart yet.</p>';
-
-    const topSongs = [...songs].sort((a,b) =>
-      (Number(b.stream_count||0)+Number(b.download_count||0)) -
-      (Number(a.stream_count||0)+Number(a.download_count||0))
-    ).slice(0,8);
-    const maxValue = Math.max(1, ...topSongs.flatMap(song => [
-      Number(song.stream_count||0), Number(song.download_count||0)
-    ]));
-    songsEl.innerHTML = topSongs.length ? topSongs.map(song =>
-      '<div class="chart-row"><div class="chart-label"><strong>' + esc(song.title) + '</strong><small>' + esc(song.artist) + ' · ' + Number(song.stream_count||0).toLocaleString() + ' streams · ' + Number(song.download_count||0).toLocaleString() + ' downloads</small></div><div class="chart-dual"><span class="chart-streams" style="width:' + Math.max(1, Number(song.stream_count||0) / maxValue * 100) + '%"></span><span class="chart-downloads" style="width:' + Math.max(1, Number(song.download_count||0) / maxValue * 100) + '%"></span></div></div>'
-    ).join("") : '<p class="muted">No published songs to chart yet.</p>';
   }
 
   function setupSubmissionFilters() {
