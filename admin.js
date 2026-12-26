@@ -343,65 +343,35 @@
   // ANALYTICS DASHBOARD
   async function loadAnalytics() {
     say("analytics-message", "Loading analytics…");
-
-    const songsResult = await db.from("songs")
-      .select("id,title,artist,stream_count,download_count,published");
-    if (songsResult.error) {
-      say("analytics-message", songsResult.error.message || "Could not load analytics.", true);
-      return;
+    try {
+      const songsResult = await db.from("songs")
+        .select("id,title,artist,stream_count,download_count,published");
+      if (songsResult.error) throw songsResult.error;
+      const songs = songsResult.data || [];
+      const publishedSongs = songs.filter(song => song.published === true || song.published === 1 || String(song.published).toLowerCase() === "true");
+      const ratingsResult = await db.from("song_ratings").select("rating");
+      const ratingRows = ratingsResult.error ? [] : (ratingsResult.data || []);
+      const ratingAverage = ratingRows.length ? ratingRows.reduce((sum, row) => sum + Number(row.rating || 0), 0) / ratingRows.length : 0;
+      $("analytics-rating").textContent = ratingRows.length ? ratingAverage.toFixed(1) + "/5" : "—";
+      $("analytics-rating-count").textContent = ratingRows.length.toLocaleString() + (ratingRows.length === 1 ? " rating" : " ratings");
+      const totalStreams = publishedSongs.reduce((sum, song) => sum + Number(song.stream_count || 0), 0);
+      const totalDownloads = publishedSongs.reduce((sum, song) => sum + Number(song.download_count || 0), 0);
+      $("analytics-streams").textContent = numberFormat(totalStreams);
+      $("analytics-downloads").textContent = numberFormat(totalDownloads);
+      $("analytics-songs").textContent = numberFormat(publishedSongs.length);
+      const topStreams = [...publishedSongs].sort((a,b) => Number(b.stream_count || 0) - Number(a.stream_count || 0)).slice(0,5);
+      $("analytics-top-streams").innerHTML = topStreams.length ? topStreams.map((song,index) => `
+        <div class="manage-row"><span><b>${index+1}. ${escapeHtml(song.title)}</b><br><small>${escapeHtml(song.artist)}</small></span><b>${numberFormat(song.stream_count)}</b></div>
+      `).join("") : '<p class="muted">No songs published yet.</p>';
+      const topDownloads = [...publishedSongs].sort((a,b) => Number(b.download_count || 0) - Number(a.download_count || 0)).slice(0,5);
+      $("analytics-top-downloads").innerHTML = topDownloads.length ? topDownloads.map((song,index) => `
+        <div class="manage-row"><span><b>${index+1}. ${escapeHtml(song.title)}</b><br><small>${escapeHtml(song.artist)}</small></span><b>${numberFormat(song.download_count)}</b></div>
+      `).join("") : '<p class="muted">No songs published yet.</p>';
+      say("analytics-message", ratingsResult.error ? "Analytics updated; ratings are temporarily unavailable." : "Analytics updated successfully.");
+    } catch (error) {
+      console.error("Lousic main analytics failed:", error);
+      say("analytics-message", error?.message || "Could not load analytics. Please refresh and try again.", true);
     }
-    const songs = songsResult.data || [];
-    const publishedSongs = songs.filter(song => song.published === true);
-    const ratingsResult = await db.from("song_ratings").select("rating");
-    const ratingRows = ratingsResult.error ? [] : (ratingsResult.data || []);
-    const ratingAverage = ratingRows.length ? ratingRows.reduce((sum, row) => sum + Number(row.rating || 0), 0) / ratingRows.length : 0;
-    $("analytics-rating").textContent = ratingRows.length ? ratingAverage.toFixed(1) + "/5" : "—";
-    $("analytics-rating-count").textContent = ratingRows.length.toLocaleString() + (ratingRows.length === 1 ? " rating" : " ratings");
-    const totalStreams = publishedSongs.reduce((sum, song) => sum + Number(song.stream_count || 0), 0);
-    const totalDownloads = publishedSongs.reduce((sum, song) => sum + Number(song.download_count || 0), 0);
-    $("analytics-streams").textContent = numberFormat(totalStreams);
-    $("analytics-downloads").textContent = numberFormat(totalDownloads);
-    $("analytics-songs").textContent = numberFormat(publishedSongs.length);
-
-    const topStreams = [...publishedSongs]
-      .sort((a, b) =>
-        Number(b.stream_count || 0) - Number(a.stream_count || 0)
-      )
-      .slice(0, 5);
-
-    $("analytics-top-streams").innerHTML = topStreams.length
-      ? topStreams.map((song, index) => `
-          <div class="manage-row">
-            <span>
-              <b>${index + 1}. ${escapeHtml(song.title)}</b>
-              <br>
-              <small>${escapeHtml(song.artist)}</small>
-            </span>
-            <b>${numberFormat(song.stream_count)}</b>
-          </div>
-        `).join("")
-      : '<p class="muted">No songs published yet.</p>';
-
-    const topDownloads = [...publishedSongs]
-      .sort((a, b) =>
-        Number(b.download_count || 0) - Number(a.download_count || 0)
-      )
-      .slice(0, 5);
-
-    $("analytics-top-downloads").innerHTML = topDownloads.length
-      ? topDownloads.map((song, index) => `
-          <div class="manage-row">
-            <span>
-              <b>${index + 1}. ${escapeHtml(song.title)}</b>
-              <br>
-              <small>${escapeHtml(song.artist)}</small>
-            </span>
-            <b>${numberFormat(song.download_count)}</b>
-          </div>
-        `).join("")
-      : '<p class="muted">No songs published yet.</p>';
-
-    say("analytics-message", "Analytics updated successfully.");
   }
 
   // VERIFIED ARTISTS
