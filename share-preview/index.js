@@ -2,6 +2,7 @@ export default async ({ req, res, log, error }) => {
   const songId = String((req.query && req.query.song) || "").trim();
   const siteUrl = "https://lousic816.github.io/lousic-entertainment/";
   const fallbackImage = siteUrl + "assets/lousic-logo.png";
+  const shareUrl = "https://lousic-song-share.fra.appwrite.run/?song=" + encodeURIComponent(songId);
   const esc = (value) => String(value ?? "").replace(/[&<>"']/g, (ch) => ({
     "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
   })[ch]);
