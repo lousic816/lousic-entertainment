@@ -21,12 +21,12 @@ export default async ({ req, res, log, error }) => {
 <meta property="og:image" content="${safeImage}">
 <meta property="og:image:secure_url" content="${safeImage}">
 <meta property="og:image:alt" content="${safeTitle} artwork">
-<meta property="og:url" content="${esc(req.url || "")}">
+<meta property="og:url" content="${esc(songId ? shareUrl : siteUrl)}">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="${safeTitle}">
 <meta name="twitter:description" content="${safeDescription}">
 <meta name="twitter:image" content="${safeImage}">
-<meta http-equiv="refresh" content="0;url=${safeDestination}">
+
 <style>body{margin:0;background:#071326;color:#fff;font:16px Arial,sans-serif;display:grid;min-height:100vh;place-items:center}.card{text-align:center;padding:28px;max-width:420px}.art{width:min(72vw,280px);aspect-ratio:1;object-fit:cover;border-radius:18px;box-shadow:0 16px 50px #0008}h1{font-size:24px;margin:20px 0 6px}.muted{color:#a9bad2}.btn{display:inline-block;margin-top:22px;padding:13px 22px;border-radius:30px;background:#2478e8;color:#fff;text-decoration:none;font-weight:700}</style></head>
 <body><main class="card"><img class="art" src="${safeImage}" alt=""><h1>${safeTitle}</h1><p class="muted">${safeDescription}</p><a class="btn" href="${safeDestination}">Listen on Lousic Entertainment</a></main></body></html>`;
     return res.send(html, status, { "Content-Type": "text/html; charset=utf-8", "Cache-Control": "public, max-age=300, s-maxage=300" });
@@ -38,7 +38,7 @@ export default async ({ req, res, log, error }) => {
 
   try {
     const endpoint = "https://fra.cloud.appwrite.io/v1";
-    const response = await fetch(endpoint + "/databases/lousic_db/tables/songs/rows/" + encodeURIComponent(songId), {
+    const response = await fetch(endpoint + "/tablesdb/lousic_db/tables/songs/rows/" + encodeURIComponent(songId), {
       headers: { "X-Appwrite-Project": "6b290898000fb1a817c8" }
     });
     if (!response.ok) {
