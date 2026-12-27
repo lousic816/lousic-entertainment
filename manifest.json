@@ -1,9 +1,9 @@
 {
-  "id": "./",
+  "id": "/lousic-entertainment/?app=public",
   "name": "Lousic Entertainment",
   "short_name": "Lousic",
   "description": "Discover and stream music on Lousic Entertainment.",
-  "start_url": "./",
+  "start_url": "./?app=public",
   "scope": "./",
   "display": "standalone",
   "display_override": [
