@@ -15,7 +15,7 @@
   const songRow = (song, index) => '<div class="track-row"><span class="track-number">' + String(index + 1).padStart(2,"0") + '</span>' +
     (song.cover_url ? '<img src="' + esc(song.cover_url) + '" alt="">' : '<div class="track-placeholder"></div>') +
     '<div class="track-info"><b>' + esc(song.title || "Untitled") + '</b><span>' + esc(song.artist || "Unknown artist") + '</span></div>' +
-    '<button type="button" data-album-play="' + esc(song.id) + '">▶</button></div>';
+    '<button type="button" data-play="' + esc(song.id) + '">▶</button></div>';
   const share = album => {
     const id = String(album.id);
     const url = location.origin + location.pathname + "#album-" + encodeURIComponent(id);
@@ -60,10 +60,7 @@
     const shareButton = event.target.closest("[data-share-album]");
     if (shareButton) { const album = albums.find(item => String(item.id) === shareButton.dataset.shareAlbum); if (album) share(album); }
     const playButton = event.target.closest("[data-album-play]");
-    if (playButton) {
-      const song = songs.find(item => String(item.id) === playButton.dataset.albumPlay);
-      if (song) document.dispatchEvent(new CustomEvent("lousic-play-song",{detail:song}));
-    }
+    
   });
   (async () => {
     try {
