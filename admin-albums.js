@@ -189,6 +189,7 @@
             </div>
 
             <div class="link-row">
+              <button type="button" class="button button-outline" data-share-album-admin="${escapeHtml(album.id)}">Share</button>
               <button
                 type="button"
                 class="button button-outline"
@@ -637,6 +638,19 @@
   }
 
   $("admin-albums-list").addEventListener("click", async event => {
+    const shareButton = event.target.closest("[data-share-album-admin]");
+    if (shareButton) {
+      const albumId = shareButton.dataset.shareAlbumAdmin;
+      const { data: album, error } = await db.from("albums").select("id,title,artist,release_type").eq("id", albumId).single();
+      if (error) { say(error.message || "Could not prepare album link.", true); return; }
+      const url = new URL("index.html", window.location.href);
+      url.hash = "album-" + encodeURIComponent(album.id);
+      const message = [album.title, album.artist, String(album.release_type || "album").toUpperCase(), "Listen on Lousic Entertainment"].join("\\n");
+      if (navigator.share) navigator.share({title: album.title + " — Lousic Entertainment", text: message, url: url.href}).catch(() => {});
+      else if (navigator.clipboard?.writeText) navigator.clipboard.writeText(message + "\\n" + url.href).then(() => say("Album link copied.")).catch(() => say("Could not copy album link.", true));
+      else say(url.href);
+      return;
+    }
     const editButton = event.target.closest("[data-edit-album]");
 
     if (editButton) {
