@@ -10,7 +10,7 @@
     const value = album.cover_url || album.cover_path || album.image_url || "";
     if (!value) return "";
     if (/^https?:/i.test(value)) return value;
-    return db.storage.from("lousic_images").getPublicUrl(value).data.publicUrl || "";
+    return value;
   };
   const songRow = (song, index) => '<div class="track-row"><span class="track-number">' + String(index + 1).padStart(2,"0") + '</span>' +
     (song.cover_url ? '<img src="' + esc(song.cover_url) + '" alt="">' : '<div class="track-placeholder"></div>') +
