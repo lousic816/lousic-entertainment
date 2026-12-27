@@ -59,8 +59,6 @@
     if (openButton) { const album = albums.find(item => String(item.id) === openButton.dataset.openAlbum); if (album) open(album); }
     const shareButton = event.target.closest("[data-share-album]");
     if (shareButton) { const album = albums.find(item => String(item.id) === shareButton.dataset.shareAlbum); if (album) share(album); }
-    const playButton = event.target.closest("[data-album-play]");
-    
   });
   (async () => {
     try {
