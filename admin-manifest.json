@@ -1,9 +1,9 @@
 {
-  "id": "./admin.html",
-  "name": "Lousic Entertainment Admin",
-  "short_name": "Lousic Admin",
-  "description": "Private administration dashboard for Lousic Entertainment.",
-  "start_url": "./admin.html",
+  "id": "/lousic-entertainment/admin.html?app=studio",
+  "name": "Lousic Studio",
+  "short_name": "Lousic Studio",
+  "description": "Private artist and release management workspace for Lousic Entertainment.",
+  "start_url": "./admin.html?app=studio",
   "scope": "./",
   "display": "standalone",
   "display_override": [
