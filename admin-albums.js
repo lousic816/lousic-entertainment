@@ -323,9 +323,10 @@
       const coverPath = coverFile
         ? `albums/${crypto.randomUUID()}-${safeName(coverFile.name)}`
         : new URL("icons/lousic.svg", window.location.href).href;
+      let publicCoverUrl = coverPath;
 
       if (coverFile) {
-        const publicCoverUrl = await uploadFile(coverFile, coverPath);
+        publicCoverUrl = await uploadFile(coverFile, coverPath);
         uploadedPaths.push(coverPath);
       }
 
