@@ -325,7 +325,7 @@
         : new URL("icons/lousic.svg", window.location.href).href;
 
       if (coverFile) {
-        await uploadFile(coverFile, coverPath);
+        const publicCoverUrl = await uploadFile(coverFile, coverPath);
         uploadedPaths.push(coverPath);
       }
 
@@ -337,7 +337,7 @@
           release_type: type,
           genre: genre || null,
           release_date: releaseDate,
-          cover_path: coverPath
+          cover_path: coverFile ? publicCoverUrl : coverPath
         })
         .select("id")
         .single();
