@@ -188,3 +188,8 @@ body.admin-body{background:radial-gradient(ellipse at 80% 0%,#123a68 0%,transpar
 #song-form .artist-credit-block input::placeholder{color:#91aaca;opacity:1}
 #song-form .artist-credit-block.primary-artist-block{border-color:#438bd0;background:linear-gradient(145deg,#102d4e,#0a1b31)}
 #song-form .artist-credit-block.primary-artist-block>input{border-color:#5799d8}
+
+
+/* Keep inactive release-wizard steps hidden even when global admin styles set display. */
+#song-form .release-step[hidden]{display:none!important}
+#song-form .release-step:not([hidden]){display:block}
