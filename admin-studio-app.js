@@ -135,7 +135,15 @@
     submit.textContent="Publish release";
     let current=0;
     const showStep=()=>{
-      steps.forEach((step,i)=>step.hidden=i!==current);
+      // Some global admin styles assign display values to sections and can override
+      // the browser's native [hidden] rule. Set display explicitly so only the
+      // active step is visible on desktop and mobile.
+      steps.forEach((step,i)=>{
+        const active=i===current;
+        step.hidden=!active;
+        step.style.display=active?"block":"none";
+        step.setAttribute("aria-hidden",String(!active));
+      });
       progress.querySelector(".release-progress-count").textContent="Step "+(current+1)+" of "+steps.length;
       progress.querySelector(".release-progress-track i").style.width=((current+1)/steps.length*100)+"%";
       progress.querySelectorAll("[data-tab]").forEach((tab,i)=>tab.classList.toggle("active",i===current));
