@@ -151,11 +151,26 @@
       actions.querySelector("[data-wizard-next]").hidden=current===steps.length-1;
       submit.hidden=current!==steps.length-1;
     };
-    const validate=()=>{
-      const required=[...steps[current].querySelectorAll("input[required],select[required],textarea[required]")];
-      for(const field of required){if(!field.reportValidity())return false;}
+    // Avoid native validation getting trapped on required controls in hidden steps.
+    // Validate each step ourselves and reveal any missing field before continuing.
+    form.noValidate=true;
+    const validateStep=(index)=>{
+      const required=[...steps[index].querySelectorAll("input[required],select[required],textarea[required]")];
+      for(const field of required){
+        if(!field.checkValidity()){
+          current=index;showStep();
+          requestAnimationFrame(()=>field.reportValidity());
+          return false;
+        }
+      }
       return true;
     };
+    const validate=()=>validateStep(current);
+    submit.addEventListener("click",event=>{
+      for(let i=0;i<steps.length;i++){
+        if(!validateStep(i)){event.preventDefault();event.stopImmediatePropagation();return;}
+      }
+    },true);
     actions.querySelector("[data-wizard-back]").addEventListener("click",()=>{if(current>0){current--;showStep();}});
     actions.querySelector("[data-wizard-next]").addEventListener("click",()=>{if(!validate())return;if(current<steps.length-1){current++;showStep();steps[current].querySelector("input,select,textarea")?.focus({preventScroll:true});}});
     showStep();
