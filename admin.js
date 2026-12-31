@@ -454,11 +454,13 @@
       const links = [$("song-spotify").value.trim(), $("song-youtube").value.trim(), $("song-audiomack").value.trim()];
       if (links.some(v => v && !validUrl(v))) throw new Error("One of your streaming links is not a valid http/https URL.");
       const publishAt = $("song-publish-at").value;
+      // Snapshot credits before form.reset() clears the artist chips and hidden legacy field.
+      const credits = window.lousicCollectReleaseCredits?.() || { primary_artist: $("song-artist").value.trim(), featured_artists: [] };
       const payload = {
         title: $("song-title").value.trim(),
         artist: $("song-artist").value.trim(),
-        featured_artists: (window.lousicCollectReleaseCredits?.().featured_artists || []).join(", ") || null,
-        credits_json: JSON.stringify(window.lousicCollectReleaseCredits?.() || { primary_artist: $("song-artist").value.trim() }),
+        featured_artists: (credits.featured_artists || []).join(", ") || null,
+        credits_json: JSON.stringify(credits),
         genre: $("song-genre").value.trim() || null,
         lyrics: $("song-lyrics").value.trim() || null,
         audio_url: mediaUrl(audioPath),
@@ -490,7 +492,7 @@
       button.disabled = false;
       window.dispatchEvent(new CustomEvent("lousic:song-saved", { detail: { id: savedSong.id } }));
       Promise.allSettled([
-        saveFeaturedArtistLinks(savedSong.id, payload.title, payload.artist, $("featured-artists-text")?.value || ""),
+        saveFeaturedArtistLinks(savedSong.id, payload.title, payload.artist, (credits.featured_artists || []).join(", ")),
         loadManage(),
         loadAnalytics()
       ]).then(results => {
