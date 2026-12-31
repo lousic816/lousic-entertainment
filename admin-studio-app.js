@@ -102,81 +102,9 @@
     });
   }
 
-  // Turn the existing, working single-song form into a guided multi-step release flow.
+  // Stable single-page release form: required controls stay visible to mobile browsers.
   const form=document.getElementById("song-form");
-  if(form&&!form.dataset.wizardBuilt){
-    form.dataset.wizardBuilt="1";
-    const labels=[...form.children].filter(node=>node.tagName==="LABEL"||node.classList.contains("artist-credits-field"));
-    const groups=[
-      {title:"01 · Release identity",hint:"Start with the song's identity.",ids:["song-title","song-genre"]},
-      {title:"02 · Artist credits",hint:"Enter the primary artist first, then add any secondary or featured artists.",ids:["song-artist","featured-artists-text"]},
-      {title:"03 · Audio & artwork",hint:"Choose the master audio and cover image.",ids:["song-audio","song-cover"]},
-      {title:"04 · Release details",hint:"Add optional lyrics, links or a publishing time.",ids:["song-lyrics","song-publish-at","song-spotify","song-youtube","song-audiomack"]}
-    ];
-    const steps=groups.map((group,index)=>{
-      const panel=document.createElement("section");panel.className="release-step";panel.dataset.step=String(index);
-      panel.innerHTML='<div class="release-step-heading"><span>'+group.title+'</span><p>'+group.hint+'</p></div>';
-      form.insertBefore(panel,form.querySelector('button[type="submit"]'));
-      return panel;
-    });
-    const assigned=new Set();
-    labels.forEach(node=>{
-      const ids=[...node.querySelectorAll("[id]")].map(el=>el.id);
-      const stepIndex=groups.findIndex(group=>group.ids.some(id=>ids.includes(id)) || (node.classList.contains("featured-artist-field")&&group.ids.includes("song-artist")));
-      if(stepIndex>=0){steps[stepIndex].appendChild(node);ids.forEach(id=>assigned.add(id));}
-    });
-    const progress=document.createElement("div");progress.className="release-wizard-progress";
-    progress.innerHTML='<div class="release-progress-copy"><b>Release setup</b><span class="release-progress-count">Step 1 of 4</span></div><div class="release-progress-track"><i></i></div><div class="release-progress-tabs">'+groups.map((g,i)=>'<span data-tab="'+i+'">'+g.title.split(" · ")[1]+'</span>').join("")+'</div>';
-    form.insertBefore(progress,form.firstChild);
-    const actions=document.createElement("div");actions.className="release-wizard-actions";
-    actions.innerHTML='<button type="button" class="button button-outline" data-wizard-back disabled>Back</button><button type="button" class="button button-primary" data-wizard-next>Continue</button>';
-    form.insertBefore(actions,form.querySelector('button[type="submit"]'));
-    const submit=form.querySelector('button[type="submit"]');
-    submit.textContent="Publish release";
-    let current=0;
-    const showStep=()=>{
-      // Some global admin styles assign display values to sections and can override
-      // the browser's native [hidden] rule. Set display explicitly so only the
-      // active step is visible on desktop and mobile.
-      steps.forEach((step,i)=>{
-        const active=i===current;
-        step.hidden=!active;
-        step.style.display=active?"block":"none";
-        step.setAttribute("aria-hidden",String(!active));
-      });
-      progress.querySelector(".release-progress-count").textContent="Step "+(current+1)+" of "+steps.length;
-      progress.querySelector(".release-progress-track i").style.width=((current+1)/steps.length*100)+"%";
-      progress.querySelectorAll("[data-tab]").forEach((tab,i)=>tab.classList.toggle("active",i===current));
-      actions.querySelector("[data-wizard-back]").disabled=current===0;
-      actions.querySelector("[data-wizard-next]").hidden=current===steps.length-1;
-      submit.hidden=current!==steps.length-1;
-    };
-    // Avoid native validation getting trapped on required controls in hidden steps.
-    // Validate each step ourselves and reveal any missing field before continuing.
-    form.noValidate=true;
-    const validateStep=(index)=>{
-      const required=[...steps[index].querySelectorAll("input[required],select[required],textarea[required]")];
-      for(const field of required){
-        if(!field.checkValidity()){
-          current=index;showStep();
-          requestAnimationFrame(()=>field.reportValidity());
-          return false;
-        }
-      }
-      return true;
-    };
-    const validate=()=>validateStep(current);
-    submit.addEventListener("click",event=>{
-      for(let i=0;i<steps.length;i++){
-        if(!validateStep(i)){event.preventDefault();event.stopImmediatePropagation();return;}
-      }
-    },true);
-    actions.querySelector("[data-wizard-back]").addEventListener("click",()=>{if(current>0){current--;showStep();}});
-    actions.querySelector("[data-wizard-next]").addEventListener("click",()=>{if(!validate())return;if(current<steps.length-1){current++;showStep();steps[current].querySelector("input,select,textarea")?.focus({preventScroll:true});}});
-    showStep();
-    form.addEventListener("reset",()=>{current=0;showStep();});
-
-    // Bind the separate artist fields rendered directly in admin.html.
+  if(form){
     const creditField=form.querySelector(".artist-credits-field");
     const legacy=document.getElementById("featured-artists-text");
     if(creditField&&legacy&&!form.dataset.creditsBound){
@@ -184,6 +112,7 @@
       const lists={secondary:[],featured:[]};
       const renderList=(role)=>{
         const target=creditField.querySelector("[data-credit-list='"+role+"']");
+        if(!target)return;
         target.replaceChildren();
         lists[role].forEach((name,index)=>{
           const chip=document.createElement("span");chip.className="credit-chip";
@@ -201,12 +130,13 @@
           if(!lists[role].some(name=>name.toLowerCase()===value.toLowerCase()))lists[role].push(value);
           input.value="";renderList(role);syncFeatured();input.focus();
         };
-        creditField.querySelector("[data-credit-add='"+role+"']").addEventListener("click",add);
-        input.addEventListener("keydown",event=>{if(event.key==="Enter"){event.preventDefault();add();}});
+        creditField.querySelector("[data-credit-add='"+role+"']")?.addEventListener("click",add);
+        input?.addEventListener("keydown",event=>{if(event.key==="Enter"){event.preventDefault();add();}});
       });
       form.addEventListener("reset",()=>{
         Object.keys(lists).forEach(role=>{lists[role].splice(0);renderList(role);});
-        creditField.querySelectorAll("[data-credit-single]").forEach(input=>input.value="");syncFeatured();
+        creditField.querySelectorAll("[data-credit-single]").forEach(input=>input.value="");
+        syncFeatured();
       });
       window.lousicCollectReleaseCredits=()=>{
         const single={};
