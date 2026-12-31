@@ -1,0 +1,23 @@
+/* Lousic Entertainment · New Year 2027 celebration */
+#lousic-new-year{position:fixed;inset:0;z-index:99999;display:grid;place-items:center;padding:22px;background:radial-gradient(ellipse at 50% 45%,rgba(17,67,139,.78),rgba(3,12,29,.94) 72%);color:#fff;overflow:hidden;isolation:isolate;animation:ly-overlay-in .55s ease both}
+#lousic-new-year[hidden]{display:none}
+#lousic-new-year .ly-card{position:relative;z-index:2;width:min(92vw,560px);text-align:center;padding:34px 22px 28px;border:1px solid rgba(255,255,255,.22);border-radius:28px;background:linear-gradient(145deg,rgba(12,43,88,.94),rgba(4,17,42,.94));box-shadow:0 24px 90px rgba(0,0,0,.42);animation:ly-card-pop .8s cubic-bezier(.2,.8,.2,1) both}
+#lousic-new-year .ly-kicker{font-size:12px;letter-spacing:.28em;text-transform:uppercase;color:#b8d8ff;font-weight:800}
+#lousic-new-year h2{font-size:clamp(34px,9vw,62px);line-height:1.02;margin:13px 0 8px;font-weight:900;letter-spacing:-.045em}
+#lousic-new-year .ly-year{display:block;font-size:clamp(64px,17vw,112px);line-height:.98;font-weight:950;letter-spacing:-.07em;background:linear-gradient(180deg,#fff,#8fc5ff 70%,#4c91ef);color:transparent;background-clip:text;-webkit-background-clip:text;text-shadow:0 8px 40px rgba(61,144,255,.22)}
+#lousic-new-year p{margin:17px auto 22px;max-width:390px;color:#d8e8ff;font-size:15px;line-height:1.6}
+#lousic-new-year .ly-close{border:0;border-radius:999px;padding:12px 25px;background:#fff;color:#09234a;font-weight:850;font-size:14px;cursor:pointer}
+#lousic-new-year .ly-close:focus-visible{outline:3px solid #8fc5ff;outline-offset:4px}
+#lousic-new-year .ly-spark{position:absolute;width:7px;height:7px;border-radius:50%;background:#fff;box-shadow:0 0 12px 4px #77baff;animation:ly-sparkle 1.7s ease-in-out infinite}
+#lousic-new-year .ly-spark:nth-child(1){top:13%;left:13%}
+#lousic-new-year .ly-spark:nth-child(2){top:22%;right:14%;animation-delay:.35s}
+#lousic-new-year .ly-spark:nth-child(3){bottom:17%;left:18%;animation-delay:.7s}
+#lousic-new-year .ly-spark:nth-child(4){bottom:20%;right:17%;animation-delay:1s}
+#lousic-new-year .ly-burst{position:absolute;width:180px;height:180px;border-radius:50%;opacity:0;pointer-events:none;background:repeating-conic-gradient(from 0deg,rgba(142,198,255,0) 0deg 8deg,rgba(142,198,255,.9) 9deg 10deg,rgba(142,198,255,0) 11deg 18deg);mask:radial-gradient(circle,transparent 0 12%,#000 14% 16%,transparent 18%);animation:ly-firework 2.8s ease-out infinite}
+#lousic-new-year .ly-burst.one{top:4%;left:4%}
+#lousic-new-year .ly-burst.two{right:2%;bottom:2%;animation-delay:1.1s;transform:scale(.7)}
+@keyframes ly-overlay-in{from{opacity:0}to{opacity:1}}
+@keyframes ly-card-pop{0%{opacity:0;transform:translateY(22px) scale(.92)}100%{opacity:1;transform:translateY(0) scale(1)}}
+@keyframes ly-sparkle{0%,100%{opacity:.25;transform:scale(.5)}50%{opacity:1;transform:scale(1.7)}}
+@keyframes ly-firework{0%{opacity:0;transform:scale(.1) rotate(0)}18%{opacity:.8}75%{opacity:.25;transform:scale(1.25) rotate(45deg)}100%{opacity:0;transform:scale(1.5) rotate(70deg)}}
+@media(prefers-reduced-motion:reduce){#lousic-new-year,#lousic-new-year *{animation:none!important;transition:none!important}}
