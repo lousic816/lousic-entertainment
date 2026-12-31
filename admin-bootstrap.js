@@ -25,7 +25,7 @@ const scripts = [
   "admin-platform-upgrades.js","admin-performance-insights.js?v=2","admin-content-manager.js?v=20261221-appwrite",
   "admin-albums.js?v=4","admin-release-subscribers.js","admin-theme.js",
   "admin-command-center.js?v=3","problem-reports.js","admin-search.js","admin-organization.js",
-  "pwa-install.js","mobile-navigation.js?v=2","admin-studio-app.js?v=10"
+  "pwa-install.js","mobile-navigation.js?v=2","admin-studio-app.js?v=11"
 ];
 for (const src of scripts) {
   await new Promise((resolve, reject) => {
