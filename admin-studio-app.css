@@ -101,3 +101,22 @@ body.admin-body{margin:0;min-height:100vh;background:var(--studio-bg)!important;
  .admin-body .studio-content .manage-row{align-items:flex-start;flex-wrap:wrap}
 }
 @media(prefers-reduced-motion:reduce){.admin-body *{scroll-behavior:auto!important;transition:none!important;animation:none!important}}
+
+/* Release uploader gets the full work area, with clear distributor-style sections. */
+.admin-body .studio-content>.admin-columns:has(#song-upload-panel){grid-template-columns:minmax(0,1fr)!important}
+.admin-body #song-upload-panel #song-form{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:15px}
+.admin-body #song-upload-panel #song-form>.artist-credits-field,
+.admin-body #song-upload-panel #song-form>h3,
+.admin-body #song-upload-panel #song-form>p,
+.admin-body #song-upload-panel #song-form>button{grid-column:1/-1}
+.admin-body #song-upload-panel #song-form>.artist-credits-field{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.admin-body #song-upload-panel #song-form>.artist-credits-field>.primary-artist-block,
+.admin-body #song-upload-panel #song-form>.artist-credits-field>.credit-grid{grid-column:1/-1}
+.admin-body #song-upload-panel #song-form>.artist-credits-field .artist-credit-block{min-width:0}
+.admin-body #song-upload-panel #song-form>label{align-content:start}
+.admin-body #song-upload-panel #song-form>button[type=submit]{min-height:48px;background:var(--studio-blue)!important;color:#fff!important}
+.admin-body .mobile-menu-toggle{display:none!important}
+@media(max-width:700px){
+ .admin-body #song-upload-panel #song-form{grid-template-columns:1fr}
+ .admin-body #song-upload-panel #song-form>.artist-credits-field{grid-template-columns:1fr}
+}
