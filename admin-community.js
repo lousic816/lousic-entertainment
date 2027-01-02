@@ -19,9 +19,20 @@
     const panel = document.createElement("section");
     panel.id = "community-comments-admin";
     panel.className = "admin-panel content-manager";
-    panel.hidden = new URLSearchParams(location.search).get("page") !== "community";
+    panel.hidden = true;
     panel.innerHTML = '<p class="eyebrow">COMMUNITY</p><h2>Comment moderation</h2><p id="community-mod-status" class="message">Loading pending comments…</p><div id="community-mod-list"></div>';
-    dashboard.appendChild(panel);
+    const studioContent = dashboard.querySelector(".studio-content");
+    (studioContent || dashboard).appendChild(panel);
+    const moderationLink = dashboard.querySelector('#admin-sections-menu a[href="#community-comments-admin"]');
+    if (moderationLink) moderationLink.addEventListener("click", event => {
+      event.preventDefault();
+      const content = dashboard.querySelector(".studio-content");
+      if (content) [...content.children].forEach(child => { child.hidden = child !== panel; });
+      panel.hidden = false;
+      dashboard.querySelectorAll("#admin-sections-menu a").forEach(link => link.classList.toggle("active", link === moderationLink));
+      panel.scrollIntoView({ behavior: "smooth", block: "start" });
+      dashboard.querySelector(".studio-sidebar")?.classList.remove("studio-sidebar-open");
+    });
 
     async function load() {
       const target = document.getElementById("community-mod-list");
