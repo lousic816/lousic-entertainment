@@ -9,7 +9,7 @@ try {
     sdk.onerror = () => reject(new Error("Appwrite SDK download failed"));
     document.head.appendChild(sdk);
   });
-  await import("./appwrite-bridge.js?v=8");
+  await import("./appwrite-bridge.js?v=20270102");
 } catch (error) {
   console.error("Lousic admin startup error:", error);
   const message = document.getElementById("login-message");
@@ -21,11 +21,11 @@ try {
 }
 
 const scripts = [
-  "admin.js?v=10","admin-pages.js?v=4","admin-community.js?v=3.1","admin-features.js?v=2",
-  "admin-platform-upgrades.js","admin-performance-insights.js?v=2","admin-content-manager.js?v=20261221-appwrite",
-  "admin-albums.js?v=4","admin-release-subscribers.js","admin-theme.js",
-  "admin-command-center.js?v=3","problem-reports.js","admin-search.js","admin-organization.js",
-  "pwa-install.js","mobile-navigation.js?v=2","admin-studio-app.js?v=12"
+  "admin.js?v=20270102","admin-pages.js?v=20270102","admin-community.js?v=20270102","admin-features.js?v=20270102",
+  "admin-platform-upgrades.js?v=20270102","admin-performance-insights.js?v=20270102","admin-content-manager.js?v=20270102",
+  "admin-albums.js?v=20270102","admin-release-subscribers.js?v=20270102","admin-theme.js?v=20270102",
+  "admin-command-center.js?v=20270102","problem-reports.js?v=20270102","admin-search.js?v=20270102","admin-organization.js?v=20270102",
+  "pwa-install.js?v=20270102","mobile-navigation.js?v=20270102","admin-studio-app.js?v=20270102"
 ];
 for (const src of scripts) {
   await new Promise((resolve, reject) => {
